@@ -237,6 +237,13 @@ async def generate_fhir_data(
             and ``examples/meta-restricted.yaml`` show real-world shapes.
         max_resources_returned: Cap on resources inlined in the response (full set
             is always written to NDJSON). Use ``get_run`` to fetch the rest.
+        seed: Optional integer for best-effort reproducible generation. Forwarded
+            to the model; pass when the user asks for repeatable/deterministic
+            output. (LLM seeding is best-effort, not bit-identical across model
+            versions — the replayable script is the hard guarantee.)
+        cache: When True, cache this LLM call on prompt+model+params so an
+            identical repeat request costs $0 tokens. Pass when the user asks to
+            cache, cut cost, or re-run cheaply.
     """
     from fhir_synth.bundle import (
         split_resources_by_patient,
@@ -408,6 +415,13 @@ async def validate_fhir_bundle(
                   - a FHIR Bundle (``{"resourceType": "Bundle", "entry": [...]}``)
                   - a list of resources (``[{...}, {...}]``)
                   - NDJSON (one JSON object per line)
+        validate: When True, additionally check every code against a live FHIR
+            terminology server's ``$validate-code`` — catches hallucinated
+            LOINC/RxNorm/SNOMED/CVX codes that structural validation cannot.
+            Off by default (adds network calls); degrades gracefully if the
+            server is unreachable (affected codes reported as ``unknown``).
+        tx_server: FHIR terminology server base URL used when ``validate`` is
+            True. Defaults to the public HL7 server ``https://tx.fhir.org/r4``.
     """
     from fhir_synth.validation_report import report_validation_results
 
