@@ -1,0 +1,13 @@
+{
+  "name": "fhir-synth-marketplace",
+  "owner": {
+    "name": "Alvin Henrick"
+  },
+  "plugins": [
+    {
+      "name": "fhir-synth",
+      "source": "./plugins/fhir-synth",
+      "description": "Generate synthetic FHIR data from natural language, inside Claude Code."
+    }
+  ]
+}

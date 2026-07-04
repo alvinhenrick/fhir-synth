@@ -61,3 +61,6 @@ uv.lock
 /skills/
 /examples/meta-bwell.yaml
 /runs/
+
+# LiteLLM disk cache (created by --cache)
+.litellm_cache/

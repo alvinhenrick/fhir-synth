@@ -157,10 +157,16 @@ mcp = FastMCP(
 )
 
 
-def _get_llm() -> Any:
+def _get_llm(cache: bool = False, seed: int | None = None) -> Any:
     from fhir_synth.llm import get_provider
 
-    return get_provider(_PROVIDER, aws_profile=_AWS_PROFILE, aws_region=_AWS_REGION)
+    return get_provider(
+        _PROVIDER,
+        aws_profile=_AWS_PROFILE,
+        aws_region=_AWS_REGION,
+        cache=cache,
+        seed=seed,
+    )
 
 
 # ── Tool 1: generate_fhir_data ───────────────────────────────────────────────
@@ -175,6 +181,8 @@ async def generate_fhir_data(
     compiled_program: str | None = None,
     meta_config: dict[str, Any] | None = None,
     max_resources_returned: int = 200,
+    seed: int | None = None,
+    cache: bool = False,
     ctx: Context[Any, Any, Any] | None = None,
 ) -> dict[str, Any]:
     """Generate synthetic FHIR data from a natural language prompt.
@@ -268,7 +276,7 @@ async def generate_fhir_data(
         f"({discovery['builtin']} built-in, {discovery['user']} user)"
     )
 
-    llm = _get_llm()
+    llm = _get_llm(cache=cache, seed=seed)
     executor = get_executor(_EXECUTOR)
     await reporter.info(f"🤖 LLM: {_PROVIDER}")
     await reporter.info(f"   Executor: {_EXECUTOR}")
@@ -384,7 +392,10 @@ async def generate_fhir_data(
 
 @mcp.tool()
 async def validate_fhir_bundle(
-    bundle: str, ctx: Context[Any, Any, Any] | None = None
+    bundle: str,
+    validate: bool = False,
+    tx_server: str = "https://tx.fhir.org/r4",
+    ctx: Context[Any, Any, Any] | None = None,
 ) -> dict[str, Any]:
     """Validate an existing FHIR payload (Bundle, list of resources, or NDJSON).
 
@@ -431,7 +442,9 @@ async def validate_fhir_bundle(
 
     await reporter.info(f"📥 Parsed {len(resources)} resource(s) from input")
     await reporter.progress(1, 2, "input parsed")
-    quality = await report_validation_results(resources, reporter)
+    quality = await report_validation_results(
+        resources, reporter, validate=validate, tx_server=tx_server
+    )
     await reporter.progress(2, 2, "validation done")
 
     return {"input_resource_count": len(resources), **quality}

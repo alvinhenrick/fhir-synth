@@ -33,6 +33,24 @@ fhir-synth generate "10 patients"
 fhir-synth generate "10 patients" -p claude-3-opus-20240229
 ```
 
+### Missing an API key?
+
+`fhir-synth` checks for the provider's key **before** calling the LLM, so a
+missing key fails fast with an actionable message instead of a provider stack
+trace:
+
+```
+❌ Missing API key: OPENAI_API_KEY
+   Add it to a .env file (e.g. `echo "OPENAI_API_KEY=sk-..." > .env`)
+   Or try without a key: --provider mock
+```
+
+The `mock` provider needs no key and is ideal for testing and CI:
+
+```bash
+fhir-synth generate "5 patients" --provider mock
+```
+
 ## AWS Bedrock
 
 Bedrock uses your existing AWS credentials instead of API keys.

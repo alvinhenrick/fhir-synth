@@ -118,6 +118,24 @@ def generate(
             "a path to your own compiled JSON, or 'none' for the unoptimized default."
         ),
     ),
+    validate: bool = typer.Option(
+        False,
+        "--validate/--no-validate",
+        help="Check generated codes against a FHIR terminology server (off by default)",
+    ),
+    cache: bool = typer.Option(
+        False,
+        "--cache/--no-cache",
+        help="Cache LLM calls on prompt+model+params so re-runs cost $0 tokens",
+    ),
+    seed: int | None = typer.Option(
+        None, "--seed", help="Seed for best-effort reproducible generation"
+    ),
+    tx_server: str = typer.Option(
+        "https://tx.fhir.org/r4",
+        "--tx-server",
+        help="FHIR terminology server base URL (used with --validate)",
+    ),
 ) -> None:
     """Generate synthetic FHIR data end-to-end: prompt → LLM → code → execute → NDJSON.
 
@@ -214,6 +232,10 @@ def generate(
             context=context,
             pipeline=pipeline,
             compiled_program=compiled_program,
+            validate=validate,
+            cache=cache,
+            seed=seed,
+            tx_server=tx_server,
         )
     )
 
@@ -238,8 +260,25 @@ async def _run_generate(
     context: str | None,
     pipeline: str,
     compiled_program: str | None,
+    validate: bool = False,
+    cache: bool = False,
+    seed: int | None = None,
+    tx_server: str = "https://tx.fhir.org/r4",
 ) -> None:
     reporter = TyperReporter()
+
+    # ── API-key preflight: fail fast with an actionable message ─────────
+    from fhir_synth.llm import check_environment
+
+    missing = check_environment(provider)
+    if missing:
+        await reporter.error(f"❌ Missing API key: {', '.join(missing)}")
+        await reporter.error(
+            '   Add it to a .env file (e.g. `echo "OPENAI_API_KEY=sk-..." > .env`)'
+        )
+        await reporter.error("   Or try without a key: --provider mock")
+        sys.exit(1)
+
     try:
         from fhir_synth.code_generator import CodeGenerator, get_executor
         from fhir_synth.llm import get_provider
@@ -301,7 +340,13 @@ async def _run_generate(
         await reporter.info(f"🤖 LLM: {provider}")
         await reporter.info(f"   Executor: {executor_backend}")
 
-        llm = get_provider(provider, aws_profile=aws_profile, aws_region=aws_region)
+        llm = get_provider(
+            provider,
+            aws_profile=aws_profile,
+            aws_region=aws_region,
+            cache=cache,
+            seed=seed,
+        )
         executor = get_executor(executor_backend)
         code_gen = CodeGenerator(
             llm,
@@ -409,7 +454,13 @@ async def _run_generate(
         # Steps 2.1–2.3 — FHIR / reference / US Core validation reports
         from fhir_synth.validation_report import report_validation_results
 
-        await report_validation_results(resources, reporter, fhir_version=fhir_version)
+        await report_validation_results(
+            resources,
+            reporter,
+            fhir_version=fhir_version,
+            validate=validate,
+            tx_server=tx_server,
+        )
 
         # Step 2.5 — apply metadata from YAML config if specified
         if metadata_config and "meta" in metadata_config:

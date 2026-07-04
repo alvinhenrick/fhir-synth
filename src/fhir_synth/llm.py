@@ -15,6 +15,8 @@ class LLMProvider:
         api_base: str | None = None,
         aws_profile_name: str | None = None,
         aws_region_name: str | None = None,
+        cache: bool = False,
+        seed: int | None = None,
         **kwargs: Any,
     ) -> None:
         """Initialize LLM provider with LiteLLM.
@@ -25,6 +27,8 @@ class LLMProvider:
             api_base: Custom API base URL (optional)
             aws_profile_name: AWS profile name for Bedrock (optional, uses ~/.aws/credentials)
             aws_region_name: AWS region for Bedrock (optional, e.g., "us-east-1")
+            cache: Enable LiteLLM disk cache so identical calls cost $0 tokens.
+            seed: Best-effort determinism seed forwarded to litellm.completion().
             **kwargs: Additional arguments passed to litellm.completion()
         """
         self.model = model
@@ -32,6 +36,8 @@ class LLMProvider:
         self.api_base = api_base
         self.aws_profile_name = aws_profile_name
         self.aws_region_name = aws_region_name
+        self.cache = cache
+        self.seed = seed
         self.extra_kwargs = kwargs
 
     def _is_bedrock(self) -> bool:
@@ -106,6 +112,16 @@ class LLMProvider:
         if json_schema:
             kwargs["response_format"] = {"type": "json_object"}
 
+        # Best-effort determinism + opt-in caching (both off by default)
+        if self.seed is not None:
+            kwargs["seed"] = self.seed
+        if self.cache:
+            from litellm.caching.caching import Cache
+
+            if litellm.cache is None:
+                litellm.cache = Cache(type="disk")  # type: ignore[arg-type]
+            kwargs["caching"] = True
+
         response = litellm.completion(**kwargs)
         return response.choices[0].message.content or ""
 
@@ -179,6 +195,8 @@ def get_provider(
     api_key: str | None = None,
     aws_profile: str | None = None,
     aws_region: str | None = None,
+    cache: bool = False,
+    seed: int | None = None,
     **kwargs: Any,
 ) -> LLMProvider:
     """Get LLM provider.
@@ -213,5 +231,23 @@ def get_provider(
         api_key=api_key,
         aws_profile_name=aws_profile,
         aws_region_name=aws_region,
+        cache=cache,
+        seed=seed,
         **kwargs,
     )
+
+
+def check_environment(provider: str) -> list[str]:
+    """Return the env-var names required by ``provider`` that are missing.
+
+    An empty list means the provider is ready to use. ``mock`` needs nothing.
+    Used by the CLI to fail fast with an actionable message instead of a raw
+    provider stack trace on the first LLM call.
+    """
+    if provider == "mock":
+        return []
+
+    import litellm
+
+    result = litellm.validate_environment(provider)
+    return list(result.get("missing_keys", []))

@@ -1,0 +1,8 @@
+{
+  "name": "fhir-synth",
+  "description": "Dynamic FHIR synthetic data generator (prompt → code → FHIR). Exposes generate_fhir_data, validate_fhir_bundle, list_skills, list_runs, get_run as MCP tools.",
+  "version": "1.21.0",
+  "author": {
+    "name": "Alvin Henrick"
+  }
+}

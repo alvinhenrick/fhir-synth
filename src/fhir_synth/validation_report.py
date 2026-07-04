@@ -16,6 +16,10 @@ async def report_validation_results(
     resources: list[dict[str, Any]],
     reporter: ProgressReporter,
     fhir_version: str = "R4B",
+    *,
+    validate: bool = False,
+    tx_server: str = "https://tx.fhir.org/r4",
+    http_get: Any = None,
 ) -> dict[str, Any]:
     """Validate ``resources`` and stream the results through ``reporter``.
 
@@ -78,7 +82,7 @@ async def report_validation_results(
                 missing = ", ".join(w["missing_must_support"][:3])
                 await reporter.error(f"      ↳ {w['resourceType']}/{w['id']}: missing {missing}")
 
-    return {
+    quality: dict[str, Any] = {
         "fhir_total": vr.total,
         "fhir_valid": vr.valid,
         "fhir_invalid": vr.invalid,
@@ -92,6 +96,24 @@ async def report_validation_results(
         "fhir_errors_sample": vr.errors[:5],
         "reference_errors_sample": ref_errors[:3],
     }
+
+    # ── Terminology (opt-in, pure-Python) ──────────────────────────────────
+    if validate:
+        from fhir_synth.code_generator.terminology import validate_terminology
+
+        tx = validate_terminology(resources, tx_server=tx_server, http_get=http_get)
+        if tx.is_valid:
+            await reporter.info(f"   ✅ Terminology — {tx.total} codes valid")
+        else:
+            await reporter.warning(f"   ⚠️  Terminology — {tx.invalid} invalid/unknown code(s)")
+            for err in tx.errors[:3]:
+                await reporter.error(
+                    f"      ↳ {err['resourceType']}/{err['id']}: {'; '.join(err['errors'][:2])}"
+                )
+        quality["terminology_total"] = tx.total
+        quality["terminology_invalid"] = tx.invalid
+
+    return quality
 
 
 __all__ = ["report_validation_results"]

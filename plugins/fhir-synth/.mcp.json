@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "fhir-synth": {
+      "command": "fhir-synth-mcp",
+      "env": {
+        "FHIR_SYNTH_PROVIDER": "gpt-4"
+      }
+    }
+  }
+}

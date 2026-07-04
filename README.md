@@ -136,6 +136,37 @@ Then wire it into your Claude client:
 
 Claude can now call `generate_fhir_data`, `validate_fhir_bundle`, `list_skills`, `list_runs`, and `get_run`. Each generation returns both the FHIR resources AND a self-contained Python script — commit the script and replay forever without another LLM call. See the [MCP guide](docs/guide/mcp.md) for the full setup.
 
+#### One-step install (Claude Code plugin)
+
+Skip the manual JSON — install the bundled plugin and its MCP server auto-starts:
+
+```
+/plugin marketplace add alvinhenrick/fhir-synth
+/plugin install fhir-synth@fhir-synth-marketplace
+```
+
+Set your API key in the environment (e.g. `OPENAI_API_KEY`) and you're ready.
+
+#### Codex CLI
+
+Codex consumes MCP servers too. One-liner:
+
+```bash
+codex mcp add fhir-synth --env OPENAI_API_KEY=sk-... -- fhir-synth-mcp
+```
+
+Or add it to `~/.codex/config.toml` (bump `startup_timeout_sec` for cold pip/uvx starts):
+
+```toml
+[mcp_servers.fhir-synth]
+command = "fhir-synth-mcp"
+startup_timeout_sec = 30
+
+[mcp_servers.fhir-synth.env]
+OPENAI_API_KEY = "sk-..."
+FHIR_SYNTH_PROVIDER = "gpt-4"
+```
+
 ### Output Structure
 
 Each run auto-generates a unique Docker-style name and saves all artifacts in a directory:

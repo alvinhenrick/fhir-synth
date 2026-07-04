@@ -43,8 +43,51 @@ runs/brave_phoenix/
 | `--context` | — | Path to NDJSON/JSON with existing resources for stateful generation |
 | `--pipeline` | `default` | Generation pipeline: `default` (single-stage) or `dspy` (two-stage clinical planning) |
 | `--compiled-program` | — | Path to compiled DSPy program JSON (from `dspy.save`). Only used with `--pipeline dspy`. |
+| `--validate` / `--no-validate` | off | Check generated codes against a FHIR terminology server (see [Terminology validation](#terminology-validation)) |
+| `--tx-server` | `https://tx.fhir.org/r4` | FHIR terminology server base URL (used with `--validate`) |
+| `--cache` / `--no-cache` | off | Cache LLM calls on prompt + model + params so re-runs cost **$0 tokens** |
+| `--seed` | — | Seed for best-effort reproducible generation |
 
 All executor backends are powered by [smolagents](https://huggingface.co/docs/smolagents).
+
+### Terminology validation
+
+By default, generation runs offline structural validation (Pydantic models, US
+Core must-support, and cross-resource reference integrity). Pass `--validate` to
+additionally check every code against a live FHIR terminology server's
+`$validate-code` — this catches **hallucinated codes** (a code that is a valid
+string but not a real LOINC / RxNorm / SNOMED / CVX concept), which structural
+validation cannot detect.
+
+```bash
+# Verify all generated codes are real, via the public HL7 terminology server
+fhir-synth generate "10 diabetic patients with HbA1c labs" --validate
+
+# Point at your own terminology server
+fhir-synth generate "10 patients" --validate --tx-server https://tx.example.org/r4
+```
+
+It is **off by default** (it adds network calls) and degrades gracefully: if the
+terminology server is unreachable, affected codes are reported as `unknown`
+rather than failing the run.
+
+### Reproducibility & cost
+
+`fhir-synth` generates a **script** that produces your data, so the LLM cost is
+paid once per dataset *shape* — the same script then makes 10 or 10,000 records
+for free. Two flags sharpen that:
+
+```bash
+# Cache LLM calls — an identical prompt+model+params never hits the API twice
+fhir-synth generate "10 diabetic patients" --cache
+
+# Seed for best-effort reproducibility (forwarded to the model + generators)
+fhir-synth generate "10 diabetic patients" --seed 42
+```
+
+> **Note:** LLM `seed` is best-effort — providers do not guarantee bit-identical
+> output across model versions. The hard guarantee is that the *generated script*
+> replays to identical data every time.
 
 ### Examples
 

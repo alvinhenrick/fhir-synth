@@ -20,6 +20,19 @@ pip install "fhir-synth[all]"
 
 This adds a `fhir-synth-mcp` console script.
 
+## One-step install (Claude Code plugin)
+
+If you use Claude Code, skip the manual JSON below — install the bundled plugin
+and its MCP server **auto-starts** on enable:
+
+```
+/plugin marketplace add alvinhenrick/fhir-synth
+/plugin install fhir-synth@fhir-synth-marketplace
+```
+
+Then set your provider's API key in the environment (see
+[Configure your LLM provider](#configure-your-llm-provider)) and you're ready.
+
 ## Tools
 
 The server exposes five tools:
@@ -31,6 +44,14 @@ The server exposes five tools:
 | `list_skills` | Discover the clinical domains the generator knows about |
 | `list_runs` | Browse previously generated runs |
 | `get_run` | Fetch a run's prompt, code, and resources for replay |
+
+Optional per-call parameters:
+
+- `generate_fhir_data` accepts `seed` (best-effort reproducibility) and `cache`
+  (cache the LLM call so a repeat prompt costs $0 tokens).
+- `validate_fhir_bundle` accepts `validate=true` to additionally check every code
+  against a terminology server (`tx_server` sets the URL), catching hallucinated
+  LOINC / RxNorm / SNOMED / CVX codes that structural validation misses.
 
 ## Configure your LLM provider
 
@@ -100,6 +121,28 @@ Any [LiteLLM](https://docs.litellm.ai/docs/providers) model string works.
 ```
 
 Restart Claude. Type something like *"generate 10 diabetic patients with HbA1c labs"* — Claude calls `generate_fhir_data` and you'll get back a `runs/<name>/` directory with the script and NDJSON.
+
+## Wire into Codex CLI
+
+[Codex CLI](https://developers.openai.com/codex/mcp) consumes MCP servers too.
+One-liner:
+
+```bash
+codex mcp add fhir-synth --env OPENAI_API_KEY=sk-... -- fhir-synth-mcp
+```
+
+Or add it to `~/.codex/config.toml` directly (bump `startup_timeout_sec` — pip /
+uvx cold starts can exceed the 10s default):
+
+```toml
+[mcp_servers.fhir-synth]
+command = "fhir-synth-mcp"
+startup_timeout_sec = 30
+
+[mcp_servers.fhir-synth.env]
+OPENAI_API_KEY = "sk-..."
+FHIR_SYNTH_PROVIDER = "gpt-4"
+```
 
 ## Bundled compiled DSPy programs
 
