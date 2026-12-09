@@ -49,17 +49,17 @@ jobs:
           semantic-release version
 
       - name: Build package
-        if: steps.release.outcome == 'success'
+        if: steps.release.outputs.released == 'true'
         run: hatch build
 
       - name: Semantic Release — publish GitHub release
-        if: steps.release.outcome == 'success'
+        if: steps.release.outputs.released == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: semantic-release publish
 
       - name: Upload dist to GitHub Release
-        if: steps.release.outcome == 'success'
+        if: steps.release.outputs.released == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
