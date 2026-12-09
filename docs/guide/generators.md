@@ -50,6 +50,13 @@ fhir-synth run gen.py [-n N] [--seed S] [-v R4B|STU3] [-e local|docker|process]
 
 The pipeline, and the `stage` a failure reports:
 
+```mermaid
+flowchart LR
+    G["gen.py"] --> C["checks"] --> E["execute<br/>n, seed"] --> D["execute again<br/>same digest?"] --> V["repair refs<br/>validate"] --> OK(["ok: true<br/>write run dir"])
+    C & E & D & V -- fail --> F(["ok: false<br/>stage + problems"])
+    F -. "agent fixes, reruns" .-> G
+```
+
 | Stage | What happens |
 |---|---|
 | `checks` | Parse; require `generate_resources(n, seed)`; flag non-deterministic calls and bad `fhir.resources` import paths with a fix |

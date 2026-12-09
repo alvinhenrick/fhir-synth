@@ -7,17 +7,18 @@ generator for the cohort you asked for. fhir-synth gives it the FHIR knowledge t
 well, then checks, runs and validates it. The generator is the artifact: commit it, review it, and rerun
 it with a different `n` or `seed` whenever you need more data.
 
-```
-"20 patients with CKD stage 3, eGFR and creatinine over 2 years"
-        │
-        ▼  agent reads skills + spec, writes gen.py
-generate_resources(n=20, seed=0) -> list[dict]
-        │
-        ▼  fhir-synth run gen.py
-static checks → execute (sandboxed) → execute again (determinism) → repair refs → validate
-        │
-        ▼
-runs/<name>/  generator.py  resources.ndjson  run.json  [bundles/]
+```mermaid
+flowchart TB
+    U(["You: '20 patients with CKD stage 3, eGFR and creatinine over 2 years'"])
+    A["Your coding agent<br/>Claude Code, Codex, Cursor, PyCharm"]
+    F["fhir-synth (MCP or CLI, no LLM)<br/>skills · FHIR spec · run_generator"]
+    O[("runs/&lt;name&gt;/<br/>generator.py · resources.ndjson · run.json")]
+    U --> A
+    A -- "1 · read skills + spec" --> F
+    A -- "2 · run gen.py" --> F
+    F -- "problems + fixes" --> A
+    F -- "3 · ok" --> O
+    O -. "rerun at any n, seed — no agent" .-> F
 ```
 
 No LLM runs inside fhir-synth unless you ask for one. The agent you already use does the writing.

@@ -6,6 +6,31 @@ fhir-synth mcp [--runs-dir runs] [-e local|docker|process] [--skills-dir DIR ...
 
 Stdio transport. Needs the `mcp` extra. See [Getting started](../getting-started.md) for client config.
 
+## How an agent uses it
+
+```mermaid
+sequenceDiagram
+    actor U as You
+    participant A as Agent
+    participant F as fhir-synth MCP
+    U->>A: "10 patients with T2DM and quarterly HbA1c"
+    A->>F: get_skill("fhir-synth")
+    F-->>A: workflow, contract, FHIR traps
+    A->>F: get_skill("vitals-and-labs"), get_skill("patient-variation")
+    A->>F: fhir_spec(["Observation", "Condition"])
+    F-->>A: fields, types, import paths
+    A->>A: write gen.py
+    A->>F: run_generator(path="gen.py", n=10)
+    F-->>A: ok: false, stage: checks, "uuid4() is non-deterministic, use ..."
+    A->>A: fix gen.py
+    A->>F: run_generator(path="gen.py", n=10)
+    F-->>A: ok: true, counts, sample, run_dir
+    A-->>U: generator + data in runs/<name>/
+```
+
+In the eval, 14 of 15 agents passed on their first `run_generator` call. The retry loop is
+there for when they don't.
+
 ## Tools
 
 | Tool | Arguments | Returns |
