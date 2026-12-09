@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Dynamic FHIR synthetic data generator using LLM-powered code generation and declarative rules (supports R4B, STU3)">
+        <meta name="description" content="Deterministic synthetic FHIR data from agent-written generators (R4B, STU3)">
       
       
       
@@ -14,7 +14,7 @@
       
       
       
-        <link rel="next" href="getting-started/installation/">
+        <link rel="next" href="getting-started/">
       
       
         
@@ -245,54 +245,14 @@
   
   
   
-    
-    
-      <li class="md-tabs__item">
-        <a href="getting-started/installation/" class="md-tabs__link">
-          
-  
-  
-  Getting Started
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="guide/cli/" class="md-tabs__link">
-          
-  
-  
-  User Guide
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
     <li class="md-tabs__item">
-      <a href="architecture/" class="md-tabs__link">
+      <a href="getting-started/" class="md-tabs__link">
         
   
   
     
   
-  Architecture
+  Getting started
 
       </a>
     </li>
@@ -307,11 +267,31 @@
     
     
       <li class="md-tabs__item">
-        <a href="api/code_generator/" class="md-tabs__link">
+        <a href="guide/generators/" class="md-tabs__link">
           
   
   
-  API Reference
+  Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="design/v2-simplify/" class="md-tabs__link">
+          
+  
+  
+  Design
 
         </a>
       </li>
@@ -450,10 +430,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#how-it-works" class="md-nav__link">
+  <a href="#why-a-generator-and-not-data" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How It Works
+        Why a generator and not data
       
     </span>
   </a>
@@ -461,43 +441,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#features" class="md-nav__link">
+  <a href="#where-to-go-next" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Features
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#install" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Install
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#quick-example" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Quick Example
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#next-steps" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Next Steps
+        Where to go next
       
     </span>
   </a>
@@ -518,67 +465,15 @@
   
   
   
-    
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
-        
-          
-          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Getting Started
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Getting Started
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
     <li class="md-nav__item">
-      <a href="getting-started/installation/" class="md-nav__link">
+      <a href="getting-started/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Installation
+    Getting started
   
 
     
@@ -587,42 +482,6 @@
   
 
       </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="getting-started/quickstart/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Quick Start
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
     </li>
   
 
@@ -657,7 +516,7 @@
   <span class="md-ellipsis">
     
   
-    User Guide
+    Guide
   
 
     
@@ -673,7 +532,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    User Guide
+    Guide
   
 
           </label>
@@ -686,14 +545,14 @@
   
   
     <li class="md-nav__item">
-      <a href="guide/cli/" class="md-nav__link">
+      <a href="guide/generators/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    CLI Reference
+    Generators
   
 
     
@@ -721,7 +580,7 @@
   <span class="md-ellipsis">
     
   
-    MCP Server
+    MCP server
   
 
     
@@ -749,63 +608,7 @@
   <span class="md-ellipsis">
     
   
-    Skills System
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="guide/pipeline/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    DSPy Pipeline
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="guide/api/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Python API
+    Skills
   
 
     
@@ -833,7 +636,7 @@
   <span class="md-ellipsis">
     
   
-    Metadata Configuration
+    Metadata
   
 
     
@@ -854,14 +657,14 @@
   
   
     <li class="md-nav__item">
-      <a href="guide/metadata-reference/" class="md-nav__link">
+      <a href="guide/headless/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Metadata Quick Reference
+    Headless mode
   
 
     
@@ -882,42 +685,14 @@
   
   
     <li class="md-nav__item">
-      <a href="guide/providers/" class="md-nav__link">
+      <a href="guide/python/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    LLM Providers
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="guide/code-quality/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Code Quality & Robustness
+    Python API
   
 
     
@@ -944,33 +719,6 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="architecture/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Architecture
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
     
     
     
@@ -985,17 +733,17 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
         
           
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
             
   
   
   <span class="md-ellipsis">
     
   
-    API Reference
+    Design
   
 
     
@@ -1006,12 +754,12 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
             <span class="md-nav__icon md-icon"></span>
             
   
-    API Reference
+    Design
   
 
           </label>
@@ -1024,154 +772,14 @@
   
   
     <li class="md-nav__item">
-      <a href="api/code_generator/" class="md-nav__link">
+      <a href="design/v2-simplify/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Code Generator
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="api/pipeline/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Pipeline
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="api/bundle/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Bundle
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="api/fhir_utils/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FHIR Utils
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="api/llm/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    LLM
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="api/fhir_spec/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FHIR Spec
+    v2 simplification
   
 
     
@@ -1246,10 +854,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#how-it-works" class="md-nav__link">
+  <a href="#why-a-generator-and-not-data" class="md-nav__link">
     <span class="md-ellipsis">
       
-        How It Works
+        Why a generator and not data
       
     </span>
   </a>
@@ -1257,43 +865,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#features" class="md-nav__link">
+  <a href="#where-to-go-next" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Features
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#install" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Install
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#quick-example" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Quick Example
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#next-steps" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Next Steps
+        Where to go next
       
     </span>
   </a>
@@ -1320,63 +895,37 @@
   
 
 
-<h1 id="fhir-synth">FHIR Synth<a class="headerlink" href="#fhir-synth" title="Permanent link">&para;</a></h1>
-<p>Dynamic FHIR synthetic data generator using LLM-powered code generation and declarative rules (supports R4B, STU3).</p>
-<p>Generate realistic synthetic healthcare data from natural language prompts. Tell it what you want, and it generates the code to create it.</p>
-<blockquote>
-<p><em>Inspired by <a href="https://github.com/synthetichealth/synthea">Synthea</a>. Created and designed by human. Code guided by AI, for AI.</em></p>
-</blockquote>
-<h2 id="how-it-works">How It Works<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Your Prompt
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    ↓
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>Skills Selection (keyword fuzzy matching / FAISS semantic)
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    ↓
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>Code Generation (LLM via LiteLLM)          ── or ── DSPy Two-Stage Pipeline
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    ↓                                                  Stage 1: Clinical Plan
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>FHIR Resources (Patient, Condition, etc.)              Stage 2: Code Synthesis
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    ↓
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>FHIR Validation + Reference Integrity + US Core
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    ↓
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>FHIR Bundles (JSON + NDJSON) — R4B or STU3
-</code></pre></div>
-<h2 id="features">Features<a class="headerlink" href="#features" title="Permanent link">&para;</a></h2>
+<h1 id="fhir-synth">fhir-synth<a class="headerlink" href="#fhir-synth" title="Permanent link">&para;</a></h1>
+<p>Synthetic FHIR test data you can describe in a sentence and reproduce byte for byte.</p>
+<p>Your coding agent writes a small Python generator for the cohort you asked for. fhir-synth
+gives it the FHIR knowledge to write that generator well, then checks, runs and validates it.
+The generator is the artifact: commit it, review it, and rerun it with a different <code>n</code> or
+<code>seed</code> whenever you need more data.</p>
+<pre class="mermaid"><code>flowchart TB
+    U(["You: '20 patients with CKD stage 3, eGFR and creatinine over 2 years'"])
+    A["Your coding agent&lt;br/&gt;Claude Code, Codex, Cursor, PyCharm"]
+    F["fhir-synth (MCP or CLI, no LLM)&lt;br/&gt;skills · FHIR spec · run_generator"]
+    O[("runs/&amp;lt;name&amp;gt;/&lt;br/&gt;generator.py · resources.ndjson · run.json")]
+    U --&gt; A
+    A -- "1 · read skills + spec" --&gt; F
+    A -- "2 · run gen.py" --&gt; F
+    F -- "problems + fixes" --&gt; A
+    F -- "3 · ok" --&gt; O
+    O -. "rerun at any n, seed — no agent" .-&gt; F</code></pre>
+<p>No LLM runs inside fhir-synth unless you ask for one (<a href="guide/headless/">headless mode</a>).</p>
+<h2 id="why-a-generator-and-not-data">Why a generator and not data<a class="headerlink" href="#why-a-generator-and-not-data" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Natural Language → FHIR</strong>: Describe what you need in plain English, get valid FHIR Bundles (R4B or STU3)</li>
-<li><strong>Two-Stage Pipeline (DSPy)</strong>: Optional clinical planning → code synthesis pipeline with <a href="https://dspy.ai/">DSPy</a> for structured output and prompt optimization</li>
-<li><strong>Skills System</strong>: 16 built-in domain skills with fuzzy keyword matching (typo-tolerant) for realistic data</li>
-<li><strong>LLM-Powered Code Generation</strong>: Uses GPT-4, Claude, Bedrock, or 100+ providers via <a href="https://docs.litellm.ai/">LiteLLM</a></li>
-<li><strong>Self-Healing Execution</strong>: If generated code fails, errors are sent back to the LLM for automatic retry (up to 2 retries)</li>
-<li><strong>Enhanced FHIR Validation</strong>: Offline validation using <code>fhir.resources</code> Pydantic models — required fields, choice-type [x] checks, reference integrity, and US Core compliance</li>
-<li><strong>Pluggable Executor Backends</strong>: Local interpreter (default), Docker, E2B, or Blaxel cloud sandboxes via <a href="https://huggingface.co/docs/smolagents">smolagents</a></li>
-<li><strong>Faker Integration</strong>: Uses <a href="https://faker.readthedocs.io/">Faker</a> for realistic demographic and clinical data</li>
-<li><strong>EMPI Support</strong>: Generate Person → Patient linkages across EMR systems</li>
-<li><strong>Custom Metadata</strong>: Add security labels, tags, profiles, and source via YAML config</li>
-<li><strong>Multi-Version Support</strong>: R4B (default) and STU3 via <code>--fhir-version</code> flag (case-insensitive)</li>
+<li><strong>Reproducible.</strong> Same <code>n</code> and <code>seed</code> give the same bytes. Bugs found against the data can be replayed.</li>
+<li><strong>Reviewable.</strong> A 150-line script is easier to check than 10,000 JSON resources.</li>
+<li><strong>Cheap at scale.</strong> The LLM is involved once. Going from 10 patients to 10,000 is a rerun.</li>
+<li><strong>Typed.</strong> Resources are built with <a href="https://github.com/nazrulworld/fhir.resources"><code>fhir.resources</code></a> models, so a wrong field fails while the generator runs.</li>
 </ul>
-<h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Install from GitHub (latest release) — includes AWS Bedrock (boto3) and the</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># DSPy two-stage pipeline (dspy&gt;=3.2.1) as core dependencies.</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>pip<span class="w"> </span>install<span class="w"> </span>git+https://github.com/alvinhenrick/fhir-synth.git@main
-</code></pre></div>
-<h2 id="quick-example">Quick Example<a class="headerlink" href="#quick-example" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Generate 10 diabetic patients with labs (R4B by default)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># → runs/brave_phoenix/ with prompt.txt, .py, .ndjson</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>fhir-synth<span class="w"> </span>generate<span class="w"> </span><span class="s2">&quot;10 diabetic patients with HbA1c observations&quot;</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Generate STU3 resources instead</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>fhir-synth<span class="w"> </span>generate<span class="w"> </span><span class="s2">&quot;10 patients with diabetes&quot;</span><span class="w"> </span>--fhir-version<span class="w"> </span>stu3
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Try without an API key (mock LLM for testing)</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>fhir-synth<span class="w"> </span>generate<span class="w"> </span><span class="s2">&quot;5 patients&quot;</span><span class="w"> </span>--provider<span class="w"> </span>mock
-</code></pre></div>
-<h2 id="next-steps">Next Steps<a class="headerlink" href="#next-steps" title="Permanent link">&para;</a></h2>
+<h2 id="where-to-go-next">Where to go next<a class="headerlink" href="#where-to-go-next" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="getting-started/installation/">Installation</a> — Set up FHIR Synth</li>
-<li><a href="getting-started/quickstart/">Quick Start</a> — Generate your first data</li>
-<li><a href="guide/skills/">Skills System</a> — Learn about built-in skills and create custom ones</li>
-<li><a href="guide/cli/">CLI Reference</a> — All commands and flags</li>
-<li><a href="guide/pipeline/">DSPy Pipeline</a> — Two-stage clinical planning with DSPy optimization</li>
-<li><a href="architecture/">Architecture</a> — System design and data flows</li>
+<li><a href="getting-started/">Getting started</a>: connect Claude Code, Codex, VS Code, Cursor or PyCharm.</li>
+<li><a href="guide/generators/">Generators</a>: the contract, <code>fhir-synth run</code>, output, sandboxing.</li>
+<li><a href="guide/mcp/">MCP server</a>: tools and the skills extension.</li>
+<li><a href="guide/skills/">Skills</a>: what ships, and how to write your own.</li>
 </ul>
 
 

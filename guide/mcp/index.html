@@ -6,14 +6,14 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Dynamic FHIR synthetic data generator using LLM-powered code generation and declarative rules (supports R4B, STU3)">
+        <meta name="description" content="Deterministic synthetic FHIR data from agent-written generators (R4B, STU3)">
       
       
       
         <link rel="canonical" href="https://alvinhenrick.github.io/fhir-synth/guide/mcp/">
       
       
-        <link rel="prev" href="../cli/">
+        <link rel="prev" href="../generators/">
       
       
         <link rel="next" href="../skills/">
@@ -27,7 +27,7 @@
     
     
       
-        <title>MCP Server - FHIR Synth</title>
+        <title>MCP server - FHIR Synth</title>
       
     
     
@@ -114,7 +114,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              MCP Server
+              MCP server
             
           </span>
         </div>
@@ -245,18 +245,17 @@
   
   
   
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../getting-started/installation/" class="md-tabs__link">
-          
+    <li class="md-tabs__item">
+      <a href="../../getting-started/" class="md-tabs__link">
+        
   
   
-  Getting Started
+    
+  
+  Getting started
 
-        </a>
-      </li>
-    
+      </a>
+    </li>
   
 
       
@@ -270,11 +269,11 @@
     
     
       <li class="md-tabs__item md-tabs__item--active">
-        <a href="../cli/" class="md-tabs__link">
+        <a href="../generators/" class="md-tabs__link">
           
   
   
-  User Guide
+  Guide
 
         </a>
       </li>
@@ -287,33 +286,14 @@
   
   
   
-    <li class="md-tabs__item">
-      <a href="../../architecture/" class="md-tabs__link">
-        
-  
-  
-    
-  
-  Architecture
-
-      </a>
-    </li>
-  
-
-      
-        
-  
-  
-  
-  
     
     
       <li class="md-tabs__item">
-        <a href="../../api/code_generator/" class="md-tabs__link">
+        <a href="../../design/v2-simplify/" class="md-tabs__link">
           
   
   
-  API Reference
+  Design
 
         </a>
       </li>
@@ -418,67 +398,15 @@
   
   
   
-    
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
-        
-          
-          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Getting Started
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Getting Started
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
     <li class="md-nav__item">
-      <a href="../../getting-started/installation/" class="md-nav__link">
+      <a href="../../getting-started/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Installation
+    Getting started
   
 
     
@@ -487,42 +415,6 @@
   
 
       </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../getting-started/quickstart/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Quick Start
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
     </li>
   
 
@@ -562,7 +454,7 @@
   <span class="md-ellipsis">
     
   
-    User Guide
+    Guide
   
 
     
@@ -578,7 +470,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    User Guide
+    Guide
   
 
           </label>
@@ -591,14 +483,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../cli/" class="md-nav__link">
+      <a href="../generators/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    CLI Reference
+    Generators
   
 
     
@@ -635,7 +527,7 @@
   <span class="md-ellipsis">
     
   
-    MCP Server
+    MCP server
   
 
     
@@ -653,7 +545,7 @@
   <span class="md-ellipsis">
     
   
-    MCP Server
+    MCP server
   
 
     
@@ -679,21 +571,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#why" class="md-nav__link">
+  <a href="#how-an-agent-uses-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Why
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#install" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Install
+        How an agent uses it
       
     </span>
   </a>
@@ -712,107 +593,13 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#configure-your-llm-provider" class="md-nav__link">
+  <a href="#skills-extension" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Configure your LLM provider
+        Skills extension
       
     </span>
   </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#wire-into-claude-desktop" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Wire into Claude Desktop
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#wire-into-claude-code" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Wire into Claude Code
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#bundled-compiled-dspy-programs" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Bundled compiled DSPy programs
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#environment-variables" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Environment variables
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#replaying-generated-code-without-the-llm" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Replaying generated code without the LLM
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#troubleshooting" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Troubleshooting
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Troubleshooting">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#authenticationerror-from-litellm" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        AuthenticationError from LiteLLM
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#compiled-program-version-warnings" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Compiled program version warnings
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -839,63 +626,7 @@
   <span class="md-ellipsis">
     
   
-    Skills System
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../pipeline/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    DSPy Pipeline
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../api/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Python API
+    Skills
   
 
     
@@ -923,7 +654,7 @@
   <span class="md-ellipsis">
     
   
-    Metadata Configuration
+    Metadata
   
 
     
@@ -944,14 +675,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../metadata-reference/" class="md-nav__link">
+      <a href="../headless/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Metadata Quick Reference
+    Headless mode
   
 
     
@@ -972,42 +703,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../providers/" class="md-nav__link">
+      <a href="../python/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    LLM Providers
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../code-quality/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Code Quality & Robustness
+    Python API
   
 
     
@@ -1034,33 +737,6 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../../architecture/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Architecture
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
     
     
     
@@ -1075,17 +751,17 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
         
           
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
             
   
   
   <span class="md-ellipsis">
     
   
-    API Reference
+    Design
   
 
     
@@ -1096,12 +772,12 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
             <span class="md-nav__icon md-icon"></span>
             
   
-    API Reference
+    Design
   
 
           </label>
@@ -1114,154 +790,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../api/code_generator/" class="md-nav__link">
+      <a href="../../design/v2-simplify/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Code Generator
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/pipeline/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Pipeline
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/bundle/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Bundle
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/fhir_utils/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FHIR Utils
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/llm/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    LLM
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/fhir_spec/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FHIR Spec
+    v2 simplification
   
 
     
@@ -1336,21 +872,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#why" class="md-nav__link">
+  <a href="#how-an-agent-uses-it" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Why
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#install" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Install
+        How an agent uses it
       
     </span>
   </a>
@@ -1369,107 +894,13 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#configure-your-llm-provider" class="md-nav__link">
+  <a href="#skills-extension" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Configure your LLM provider
+        Skills extension
       
     </span>
   </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#wire-into-claude-desktop" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Wire into Claude Desktop
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#wire-into-claude-code" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Wire into Claude Code
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#bundled-compiled-dspy-programs" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Bundled compiled DSPy programs
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#environment-variables" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Environment variables
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#replaying-generated-code-without-the-llm" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Replaying generated code without the LLM
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#troubleshooting" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Troubleshooting
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Troubleshooting">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#authenticationerror-from-litellm" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        AuthenticationError from LiteLLM
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#compiled-program-version-warnings" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Compiled program version warnings
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -1493,201 +924,80 @@
   
 
 
-<h1 id="mcp-server">MCP Server<a class="headerlink" href="#mcp-server" title="Permanent link">&para;</a></h1>
-<p>FHIR Synth ships an <a href="https://modelcontextprotocol.io/">MCP (Model Context Protocol)</a> server so Claude (Desktop, Code, or any MCP client) can generate synthetic FHIR data on demand.</p>
-<h2 id="why">Why<a class="headerlink" href="#why" title="Permanent link">&para;</a></h2>
-<p>The MCP server returns <strong>both the generated Python code AND the executed FHIR resources</strong>. The script is self-contained — commit it to your repo and call <code>generate_resources()</code> from pytest fixtures forever after, with no LLM round-trip for replay.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>LLM runs once to author the code  →  the code runs forever.
+<h1 id="mcp-server">MCP server<a class="headerlink" href="#mcp-server" title="Permanent link">&para;</a></h1>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>fhir-synth<span class="w"> </span>mcp<span class="w"> </span><span class="o">[</span>--runs-dir<span class="w"> </span>runs<span class="o">]</span><span class="w"> </span><span class="o">[</span>-e<span class="w"> </span>local<span class="p">|</span>docker<span class="p">|</span>process<span class="o">]</span><span class="w"> </span><span class="o">[</span>--skills-dir<span class="w"> </span>DIR<span class="w"> </span>...<span class="o">]</span>
 </code></pre></div>
-<h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">&quot;fhir-synth[mcp]&quot;</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># Or get everything (DSPy two-stage, Bedrock, semantic skills, sandboxes):</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">&quot;fhir-synth[all]&quot;</span>
-</code></pre></div>
-<p>This adds a <code>fhir-synth-mcp</code> console script.</p>
+<p>Stdio transport. Needs the <code>mcp</code> extra. See <a href="../../getting-started/">Getting started</a> for client config.</p>
+<h2 id="how-an-agent-uses-it">How an agent uses it<a class="headerlink" href="#how-an-agent-uses-it" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>sequenceDiagram
+    actor U as You
+    participant A as Agent
+    participant F as fhir-synth MCP
+    U-&gt;&gt;A: "10 patients with T2DM and quarterly HbA1c"
+    A-&gt;&gt;F: get_skill("fhir-synth")
+    F--&gt;&gt;A: workflow, contract, FHIR traps
+    A-&gt;&gt;F: get_skill("vitals-and-labs"), get_skill("patient-variation")
+    A-&gt;&gt;F: fhir_spec(["Observation", "Condition"])
+    F--&gt;&gt;A: fields, types, import paths
+    A-&gt;&gt;A: write gen.py
+    A-&gt;&gt;F: run_generator(path="gen.py", n=10)
+    F--&gt;&gt;A: ok: false, stage: checks, "uuid4() is non-deterministic, use ..."
+    A-&gt;&gt;A: fix gen.py
+    A-&gt;&gt;F: run_generator(path="gen.py", n=10)
+    F--&gt;&gt;A: ok: true, counts, sample, run_dir
+    A--&gt;&gt;U: generator + data in runs/&lt;name&gt;/</code></pre>
+<p>In the eval, 14 of 15 agents passed on their first <code>run_generator</code> call. The retry loop is
+there for when they don't.</p>
 <h2 id="tools">Tools<a class="headerlink" href="#tools" title="Permanent link">&para;</a></h2>
-<p>The server exposes five tools:</p>
 <table>
 <thead>
 <tr>
 <th>Tool</th>
-<th>Purpose</th>
+<th>Arguments</th>
+<th>Returns</th>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>generate_fhir_data</code></td>
-<td>Prompt → Python code + executed FHIR resources + quality report</td>
-</tr>
-<tr>
-<td><code>validate_fhir_bundle</code></td>
-<td>Validate any FHIR JSON / Bundle / NDJSON payload (Pydantic + reference integrity + US Core)</td>
-</tr>
 <tr>
 <td><code>list_skills</code></td>
-<td>Discover the clinical domains the generator knows about</td>
+<td></td>
+<td>Name and description of every skill</td>
 </tr>
 <tr>
-<td><code>list_runs</code></td>
-<td>Browse previously generated runs</td>
+<td><code>get_skill</code></td>
+<td><code>name</code>, <code>file="SKILL.md"</code></td>
+<td>A skill's body or one of its reference files</td>
 </tr>
 <tr>
-<td><code>get_run</code></td>
-<td>Fetch a run's prompt, code, and resources for replay</td>
+<td><code>fhir_spec</code></td>
+<td><code>resource_types</code>, <code>fhir_version="R4B"</code></td>
+<td>Field names, types, cardinality, then exact import paths</td>
+</tr>
+<tr>
+<td><code>run_generator</code></td>
+<td><code>path</code> or <code>code</code>, <code>n</code>, <code>seed</code>, <code>fhir_version</code>, <code>meta</code>, <code>bundles</code></td>
+<td><code>ok</code>, <code>stage</code>, <code>problems</code>, validation summary, a 3-resource sample, and <code>run_dir</code> on success</td>
+</tr>
+<tr>
+<td><code>validate_fhir</code></td>
+<td><code>payload</code> or <code>path</code></td>
+<td>Validation summary for a Bundle, list, resource or NDJSON</td>
 </tr>
 </tbody>
 </table>
-<h2 id="configure-your-llm-provider">Configure your LLM provider<a class="headerlink" href="#configure-your-llm-provider" title="Permanent link">&para;</a></h2>
-<p>The server reads provider settings from environment variables — each user brings their own credentials.</p>
-<p><strong>Anthropic direct:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>FHIR_SYNTH_PROVIDER=claude-sonnet-4-5
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ANTHROPIC_API_KEY=sk-ant-...
-</code></pre></div>
-<p><strong>AWS Bedrock:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>FHIR_SYNTH_PROVIDER=bedrock/anthropic.claude-3-5-sonnet-20241022-v2:0
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>AWS_PROFILE=my-profile
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>AWS_REGION=us-east-1
-</code></pre></div>
-<p><strong>OpenAI / codex:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>FHIR_SYNTH_PROVIDER=gpt-5.2-codex
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>OPENAI_API_KEY=sk-...
-</code></pre></div>
-<p>Any <a href="https://docs.litellm.ai/docs/providers">LiteLLM</a> model string works.</p>
-<h2 id="wire-into-claude-desktop">Wire into Claude Desktop<a class="headerlink" href="#wire-into-claude-desktop" title="Permanent link">&para;</a></h2>
-<p><code>~/Library/Application Support/Claude/claude_desktop_config.json</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">{</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">&quot;mcpServers&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="nt">&quot;fhir-synth&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">      </span><span class="nt">&quot;command&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;fhir-synth-mcp&quot;</span><span class="p">,</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">      </span><span class="nt">&quot;env&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">        </span><span class="nt">&quot;FHIR_SYNTH_PROVIDER&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;claude-sonnet-4-5&quot;</span><span class="p">,</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">        </span><span class="nt">&quot;ANTHROPIC_API_KEY&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;sk-ant-...&quot;</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">      </span><span class="p">}</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">  </span><span class="p">}</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="p">}</span>
-</code></pre></div>
-<h2 id="wire-into-claude-code">Wire into Claude Code<a class="headerlink" href="#wire-into-claude-code" title="Permanent link">&para;</a></h2>
-<p><code>~/.claude/settings.json</code> (or project <code>.claude/settings.json</code>):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="p">{</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="nt">&quot;mcpServers&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">    </span><span class="nt">&quot;fhir-synth&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">      </span><span class="nt">&quot;command&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;fhir-synth-mcp&quot;</span><span class="p">,</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">      </span><span class="nt">&quot;env&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">        </span><span class="nt">&quot;FHIR_SYNTH_PROVIDER&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;bedrock/anthropic.claude-3-5-sonnet-20241022-v2:0&quot;</span><span class="p">,</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">        </span><span class="nt">&quot;AWS_PROFILE&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;my-profile&quot;</span><span class="p">,</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">        </span><span class="nt">&quot;AWS_REGION&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;us-east-1&quot;</span><span class="p">,</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">        </span><span class="nt">&quot;FHIR_SYNTH_PIPELINE&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;dspy&quot;</span><span class="p">,</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">        </span><span class="nt">&quot;FHIR_SYNTH_COMPILED&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;miprov2&quot;</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="w">      </span><span class="p">}</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="w">  </span><span class="p">}</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="p">}</span>
-</code></pre></div>
-<p>Restart Claude. Type something like <em>"generate 10 diabetic patients with HbA1c labs"</em> — Claude calls <code>generate_fhir_data</code> and you'll get back a <code>runs/&lt;name&gt;/</code> directory with the script and NDJSON.</p>
-<h2 id="bundled-compiled-dspy-programs">Bundled compiled DSPy programs<a class="headerlink" href="#bundled-compiled-dspy-programs" title="Permanent link">&para;</a></h2>
-<p>Two pre-optimized <a href="../pipeline/">DSPy</a> programs ship inside the wheel:</p>
-<table>
-<thead>
-<tr>
-<th>Short name</th>
-<th>What it is</th>
-<th>When to pick it</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>miprov2</code></td>
-<td>MIPROv2-optimized program (default)</td>
-<td>Best quality, recommended</td>
-</tr>
-<tr>
-<td><code>bootstrap</code></td>
-<td>BootstrapFewShot program</td>
-<td>Faster, smaller few-shot context</td>
-</tr>
-</tbody>
-</table>
-<p>Enable via env vars:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>FHIR_SYNTH_PIPELINE=dspy
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>FHIR_SYNTH_COMPILED=miprov2     # or &quot;bootstrap&quot;, or &quot;/path/to/your.json&quot;, or &quot;none&quot;
-</code></pre></div>
-<p>Requires <code>pip install "fhir-synth[mcp]"</code> (DSPy is included as a core dependency).</p>
-<p>Override per call from a prompt — the tool also accepts <code>pipeline</code> and <code>compiled_program</code> parameters, so a user can say <em>"regenerate using the bootstrap program"</em> and Claude will pass <code>compiled_program="bootstrap"</code> for that one call without touching the env config.</p>
-<h2 id="environment-variables">Environment variables<a class="headerlink" href="#environment-variables" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Variable</th>
-<th>Default</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>FHIR_SYNTH_PROVIDER</code></td>
-<td><code>claude-sonnet-4-5</code></td>
-<td>LiteLLM model string</td>
-</tr>
-<tr>
-<td><code>ANTHROPIC_API_KEY</code></td>
-<td>–</td>
-<td>Anthropic credentials</td>
-</tr>
-<tr>
-<td><code>OPENAI_API_KEY</code></td>
-<td>–</td>
-<td>OpenAI credentials</td>
-</tr>
-<tr>
-<td><code>AWS_PROFILE</code> / <code>AWS_REGION</code></td>
-<td>–</td>
-<td>Bedrock credentials</td>
-</tr>
-<tr>
-<td><code>FHIR_SYNTH_PIPELINE</code></td>
-<td><code>default</code></td>
-<td><code>default</code> (single-stage) or <code>dspy</code> (two-stage)</td>
-</tr>
-<tr>
-<td><code>FHIR_SYNTH_COMPILED</code></td>
-<td><code>miprov2</code></td>
-<td>Bundled short name, filesystem path, or <code>none</code></td>
-</tr>
-<tr>
-<td><code>FHIR_SYNTH_EXECUTOR</code></td>
-<td><code>local</code></td>
-<td><code>local</code>, <code>docker</code>, <code>e2b</code>, <code>blaxel</code></td>
-</tr>
-<tr>
-<td><code>FHIR_SYNTH_RUNS_DIR</code></td>
-<td><code>runs</code></td>
-<td>Where run artefacts are written</td>
-</tr>
-</tbody>
-</table>
-<h2 id="replaying-generated-code-without-the-llm">Replaying generated code without the LLM<a class="headerlink" href="#replaying-generated-code-without-the-llm" title="Permanent link">&para;</a></h2>
-<p>The killer feature: every <code>generate_fhir_data</code> call writes a self-contained Python script. Drop it into your repo and your tests no longer need an LLM round-trip:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># conftest.py</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">runs.brave_phoenix.brave_phoenix</span><span class="w"> </span><span class="kn">import</span> <span class="n">generate_resources</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="nd">@pytest</span><span class="o">.</span><span class="n">fixture</span><span class="p">(</span><span class="n">scope</span><span class="o">=</span><span class="s2">&quot;session&quot;</span><span class="p">)</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="k">def</span><span class="w"> </span><span class="nf">fhir_patients</span><span class="p">():</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>    <span class="k">return</span> <span class="n">generate_resources</span><span class="p">()</span>   <span class="c1"># pure Python, deterministic, no API call</span>
-</code></pre></div>
-<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
-<h3 id="authenticationerror-from-litellm"><code>AuthenticationError</code> from LiteLLM<a class="headerlink" href="#authenticationerror-from-litellm" title="Permanent link">&para;</a></h3>
-<p>The provider-appropriate env var isn't set or isn't visible to the MCP process. Confirm with:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$ANTHROPIC_API_KEY</span><span class="s2">&quot;</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-c<span class="w"> </span><span class="m">10</span>
-</code></pre></div>
-<p>Then re-launch your Claude client so it picks up the env.</p>
-<h3 id="compiled-program-version-warnings">Compiled program version warnings<a class="headerlink" href="#compiled-program-version-warnings" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>WARNING dspy.primitives.base_module: There is a mismatch of dspy version between
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>saved model and current environment.
-</code></pre></div>
-<p>This is informational — the bundled <code>miprov2.json</code> was compiled against a slightly older DSPy version. Quality is unaffected; suppress by re-running <code>fhir-synth optimize</code> against your current DSPy and pointing <code>FHIR_SYNTH_COMPILED</code> at the result.</p>
+<p><code>run_generator</code> writes to <code>--runs-dir</code>. Pass <code>path</code> when the agent has written the file to
+disk: the run then validates the same file you'll commit.</p>
+<h2 id="skills-extension">Skills extension<a class="headerlink" href="#skills-extension" title="Permanent link">&para;</a></h2>
+<p>The server also implements the <a href="https://github.com/modelcontextprotocol/ext-skills">MCP skills extension</a>
+(<code>io.modelcontextprotocol/skills</code>, SEP-2640):</p>
+<ul>
+<li><code>skills/list</code> returns each skill's URI, frontmatter, and every file with a <code>sha256</code> digest and size.</li>
+<li><code>skills/get</code> returns one skill by URI.</li>
+<li>Every file is a readable resource at <code>skill://&lt;name&gt;/&lt;path&gt;</code>, for example
+  <code>skill://fhir-synth/references/terminology.md</code>.</li>
+</ul>
+<p>Clients that support the extension can load skills natively and cache them by digest. The
+<code>list_skills</code> and <code>get_skill</code> tools carry the same content for clients that don't.</p>
 
 
 

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Dynamic FHIR synthetic data generator using LLM-powered code generation and declarative rules (supports R4B, STU3)">
+        <meta name="description" content="Deterministic synthetic FHIR data from agent-written generators (R4B, STU3)">
       
       
       
@@ -16,7 +16,7 @@
         <link rel="prev" href="../mcp/">
       
       
-        <link rel="next" href="../pipeline/">
+        <link rel="next" href="../metadata/">
       
       
         
@@ -27,7 +27,7 @@
     
     
       
-        <title>Skills System - FHIR Synth</title>
+        <title>Skills - FHIR Synth</title>
       
     
     
@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#skills-system" class="md-skip">
+        <a href="#skills" class="md-skip">
           Skip to content
         </a>
       
@@ -114,7 +114,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Skills System
+              Skills
             
           </span>
         </div>
@@ -245,18 +245,17 @@
   
   
   
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../getting-started/installation/" class="md-tabs__link">
-          
+    <li class="md-tabs__item">
+      <a href="../../getting-started/" class="md-tabs__link">
+        
   
   
-  Getting Started
+    
+  
+  Getting started
 
-        </a>
-      </li>
-    
+      </a>
+    </li>
   
 
       
@@ -270,11 +269,11 @@
     
     
       <li class="md-tabs__item md-tabs__item--active">
-        <a href="../cli/" class="md-tabs__link">
+        <a href="../generators/" class="md-tabs__link">
           
   
   
-  User Guide
+  Guide
 
         </a>
       </li>
@@ -287,33 +286,14 @@
   
   
   
-    <li class="md-tabs__item">
-      <a href="../../architecture/" class="md-tabs__link">
-        
-  
-  
-    
-  
-  Architecture
-
-      </a>
-    </li>
-  
-
-      
-        
-  
-  
-  
-  
     
     
       <li class="md-tabs__item">
-        <a href="../../api/code_generator/" class="md-tabs__link">
+        <a href="../../design/v2-simplify/" class="md-tabs__link">
           
   
   
-  API Reference
+  Design
 
         </a>
       </li>
@@ -418,67 +398,15 @@
   
   
   
-    
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
-        
-          
-          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Getting Started
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Getting Started
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
     <li class="md-nav__item">
-      <a href="../../getting-started/installation/" class="md-nav__link">
+      <a href="../../getting-started/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Installation
+    Getting started
   
 
     
@@ -487,42 +415,6 @@
   
 
       </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../getting-started/quickstart/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Quick Start
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
     </li>
   
 
@@ -562,7 +454,7 @@
   <span class="md-ellipsis">
     
   
-    User Guide
+    Guide
   
 
     
@@ -578,7 +470,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    User Guide
+    Guide
   
 
           </label>
@@ -591,14 +483,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../cli/" class="md-nav__link">
+      <a href="../generators/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    CLI Reference
+    Generators
   
 
     
@@ -626,7 +518,7 @@
   <span class="md-ellipsis">
     
   
-    MCP Server
+    MCP server
   
 
     
@@ -663,7 +555,7 @@
   <span class="md-ellipsis">
     
   
-    Skills System
+    Skills
   
 
     
@@ -681,7 +573,7 @@
   <span class="md-ellipsis">
     
   
-    Skills System
+    Skills
   
 
     
@@ -707,10 +599,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#overview" class="md-nav__link">
+  <a href="#built-in" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Overview
+        Built-in
       
     </span>
   </a>
@@ -718,232 +610,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#built-in-skills" class="md-nav__link">
+  <a href="#writing-your-own" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Built-in Skills
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#skill-selection" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Skill Selection
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Skill Selection">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#semantic-selector-default" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Semantic Selector (Default)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#keyword-selector-manual-override" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keyword Selector (Manual Override)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#when-to-pick-which" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        When to pick which
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#custom-skills" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Custom Skills
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Custom Skills">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#skill-structure" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Skill Structure
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#skillmd-format" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SKILL.md Format
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#frontmatter-fields" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Frontmatter Fields
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#using-custom-skills" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Using Custom Skills
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#best-practices" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Best Practices
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Best Practices">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#writing-effective-skills" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Writing Effective Skills
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#when-to-mark-always-true" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        When to Mark always: true
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#troubleshooting" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Troubleshooting
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Troubleshooting">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#skills-not-being-selected" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Skills Not Being Selected
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#embedding-model-download-issues" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Embedding Model Download Issues
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#viewing-selected-skills" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Viewing Selected Skills
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#api-usage" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        API Usage
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#next-steps" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Next Steps
+        Writing your own
       
     </span>
   </a>
@@ -966,62 +636,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../pipeline/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    DSPy Pipeline
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../api/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Python API
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../metadata/" class="md-nav__link">
         
   
@@ -1029,7 +643,7 @@
   <span class="md-ellipsis">
     
   
-    Metadata Configuration
+    Metadata
   
 
     
@@ -1050,14 +664,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../metadata-reference/" class="md-nav__link">
+      <a href="../headless/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Metadata Quick Reference
+    Headless mode
   
 
     
@@ -1078,42 +692,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../providers/" class="md-nav__link">
+      <a href="../python/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    LLM Providers
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../code-quality/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Code Quality & Robustness
+    Python API
   
 
     
@@ -1140,33 +726,6 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../../architecture/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Architecture
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
     
     
     
@@ -1181,17 +740,17 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
         
           
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
             
   
   
   <span class="md-ellipsis">
     
   
-    API Reference
+    Design
   
 
     
@@ -1202,12 +761,12 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
             <span class="md-nav__icon md-icon"></span>
             
   
-    API Reference
+    Design
   
 
           </label>
@@ -1220,154 +779,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../api/code_generator/" class="md-nav__link">
+      <a href="../../design/v2-simplify/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Code Generator
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/pipeline/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Pipeline
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/bundle/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Bundle
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/fhir_utils/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FHIR Utils
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/llm/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    LLM
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/fhir_spec/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FHIR Spec
+    v2 simplification
   
 
     
@@ -1442,10 +861,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#overview" class="md-nav__link">
+  <a href="#built-in" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Overview
+        Built-in
       
     </span>
   </a>
@@ -1453,232 +872,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#built-in-skills" class="md-nav__link">
+  <a href="#writing-your-own" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Built-in Skills
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#skill-selection" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Skill Selection
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Skill Selection">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#semantic-selector-default" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Semantic Selector (Default)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#keyword-selector-manual-override" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keyword Selector (Manual Override)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#when-to-pick-which" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        When to pick which
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#custom-skills" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Custom Skills
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Custom Skills">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#skill-structure" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Skill Structure
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#skillmd-format" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        SKILL.md Format
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#frontmatter-fields" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Frontmatter Fields
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#using-custom-skills" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Using Custom Skills
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#best-practices" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Best Practices
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Best Practices">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#writing-effective-skills" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Writing Effective Skills
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#when-to-mark-always-true" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        When to Mark always: true
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#troubleshooting" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Troubleshooting
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Troubleshooting">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#skills-not-being-selected" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Skills Not Being Selected
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#embedding-model-download-issues" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Embedding Model Download Issues
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#viewing-selected-skills" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Viewing Selected Skills
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#api-usage" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        API Usage
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#next-steps" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Next Steps
+        Writing your own
       
     </span>
   </a>
@@ -1705,357 +902,101 @@
   
 
 
-<h1 id="skills-system">Skills System<a class="headerlink" href="#skills-system" title="Permanent link">&para;</a></h1>
-<p>FHIR Synth uses a <strong>skills system</strong> to inject domain-specific FHIR knowledge into the LLM context. Skills are modular, self-contained Markdown files following the <a href="https://agentskills.io/specification">agentskills.io</a> specification.</p>
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>Each skill is a folder containing a <code>SKILL.md</code> file with:</p>
-<ul>
-<li><strong>YAML frontmatter</strong> — Metadata for discovery and selection</li>
-<li><strong>Markdown body</strong> — Domain-specific guidance for the LLM</li>
-</ul>
-<p>Per the agentskills.io spec, <strong><code>description</code> is the selection signal</strong> — selectors tokenize or embed it to decide when the skill applies. FHIR Synth adds one extension field, <code>resource_types</code>, that gives the selector a precise structural signal when the user names a FHIR resource type directly.</p>
-<p>Skills are automatically selected based on your prompt and injected into the system context, ensuring the LLM generates realistic, compliant FHIR data.</p>
-<h2 id="built-in-skills">Built-in Skills<a class="headerlink" href="#built-in-skills" title="Permanent link">&para;</a></h2>
-<p>FHIR Synth ships 17 production-ready skills covering core healthcare domains:</p>
+<h1 id="skills">Skills<a class="headerlink" href="#skills" title="Permanent link">&para;</a></h1>
+<p>A skill is a folder with a <code>SKILL.md</code>: YAML frontmatter plus markdown the agent reads before
+writing a generator. The format follows <a href="https://agentskills.io">agentskills.io</a>.</p>
+<h2 id="built-in">Built-in<a class="headerlink" href="#built-in" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>fhir-synth<span class="w"> </span>skills<span class="w">              </span><span class="c1"># list</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>fhir-synth<span class="w"> </span>skills<span class="w"> </span>vitals-and-labs
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>fhir-synth<span class="w"> </span>skills<span class="w"> </span>fhir-synth<span class="w"> </span>--file<span class="w"> </span>references/terminology.md
+</code></pre></div>
 <table>
 <thead>
 <tr>
 <th>Skill</th>
-<th>Description</th>
-<th>Resource Types</th>
+<th>Covers</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>patient-variation</strong></td>
-<td>Demographics, age distribution, race, ethnicity, language diversity</td>
-<td><code>Patient</code></td>
+<td><code>fhir-synth</code></td>
+<td>The workflow, generator contract, sandbox rules, FHIR field traps. Always read first</td>
 </tr>
 <tr>
-<td><strong>medications</strong></td>
-<td>Full medication family — RxNorm, dosing, dispensing, administration, statements</td>
-<td><code>Medication</code>, <code>MedicationRequest</code>, <code>MedicationDispense</code>, <code>MedicationAdministration</code>, <code>MedicationStatement</code>, <code>MedicationKnowledge</code></td>
+<td><code>patient-variation</code></td>
+<td>Demographics, identifiers, US Core Patient fields</td>
 </tr>
 <tr>
-<td><strong>vitals-and-labs</strong></td>
-<td>LOINC codes, normal ranges, temporal patterns</td>
-<td><code>Observation</code></td>
+<td><code>vitals-and-labs</code>, <code>comorbidity</code>, <code>medications</code>, <code>allergies-immunizations</code>, <code>procedures</code>, <code>encounters</code></td>
+<td>Clinical content with LOINC, SNOMED, ICD-10, RxNorm, CVX, CPT codes</td>
 </tr>
 <tr>
-<td><strong>comorbidity</strong></td>
-<td>Disease clustering, chronic condition patterns</td>
-<td><code>Condition</code></td>
+<td><code>careplan-goals</code>, <code>care-team</code>, <code>diagnostics-documents</code>, <code>family-history</code>, <code>sdoh</code></td>
+<td>Care coordination and context</td>
 </tr>
 <tr>
-<td><strong>encounters</strong></td>
-<td>Visit types, coding systems, class progression</td>
-<td><code>Encounter</code></td>
+<td><code>coverage</code>, <code>claims-eob</code></td>
+<td>Payers, claims, EOBs</td>
 </tr>
 <tr>
-<td><strong>coverage</strong></td>
-<td>Insurance diversity (Medicare, Medicaid, commercial)</td>
-<td><code>Coverage</code></td>
+<td><code>longitudinal</code>, <code>edge-cases</code>, <code>provenance-data-quality</code></td>
+<td>Time, unusual patients, messy data</td>
 </tr>
 <tr>
-<td><strong>allergies-immunizations</strong></td>
-<td>CVX codes, contraindications, vaccine schedules</td>
-<td><code>AllergyIntolerance</code>, <code>Immunization</code></td>
-</tr>
-<tr>
-<td><strong>careplan-goals</strong></td>
-<td>Care coordination, goal tracking, service requests</td>
-<td><code>CarePlan</code>, <code>Goal</code>, <code>ServiceRequest</code></td>
-</tr>
-<tr>
-<td><strong>care-team</strong></td>
-<td>Care team composition and roles</td>
-<td><code>CareTeam</code>, <code>Practitioner</code>, <code>PractitionerRole</code>, <code>Organization</code>, <code>Location</code></td>
-</tr>
-<tr>
-<td><strong>diagnostics-documents</strong></td>
-<td>Imaging, reports, diagnostic procedures</td>
-<td><code>DiagnosticReport</code>, <code>DocumentReference</code></td>
-</tr>
-<tr>
-<td><strong>procedures</strong></td>
-<td>Surgical and non-surgical procedures</td>
-<td><code>Procedure</code></td>
-</tr>
-<tr>
-<td><strong>claims-eob</strong></td>
-<td>Claims and explanation of benefits</td>
-<td><code>Claim</code>, <code>ExplanationOfBenefit</code></td>
-</tr>
-<tr>
-<td><strong>sdoh</strong></td>
-<td>Social determinants of health (housing, food, employment)</td>
-<td><code>Observation</code></td>
-</tr>
-<tr>
-<td><strong>longitudinal</strong></td>
-<td>Multi-encounter timelines, disease progression, treatment response</td>
-<td>All</td>
-</tr>
-<tr>
-<td><strong>edge-cases</strong></td>
-<td>Missing data, ambiguous records, real-world messiness</td>
-<td>All</td>
-</tr>
-<tr>
-<td><strong>provenance-data-quality</strong></td>
-<td>Audit trails, data quality flags, source attribution</td>
-<td><code>Provenance</code></td>
-</tr>
-<tr>
-<td><strong>family-history</strong></td>
-<td>Genetic conditions, family relationships</td>
-<td><code>FamilyMemberHistory</code></td>
+<td><code>empi</code></td>
+<td>One person across several EMRs: Person → Patient links</td>
 </tr>
 </tbody>
 </table>
-<p>Skills marked <strong><code>always: true</code></strong> in their frontmatter (patient-variation, edge-cases, provenance-data-quality) are included in every generation.</p>
-<h2 id="skill-selection">Skill Selection<a class="headerlink" href="#skill-selection" title="Permanent link">&para;</a></h2>
-<h3 id="semantic-selector-default">Semantic Selector (Default)<a class="headerlink" href="#semantic-selector-default" title="Permanent link">&para;</a></h3>
-<p>The default selector uses <strong>local ONNX embeddings via <a href="https://github.com/qdrant/fastembed">fastembed</a></strong> and <code>numpy</code> cosine similarity to match the prompt against each skill's <code>name</code> + <code>description</code> + <code>resource_types</code>. This handles synonyms naturally: "blood sugar" ≈ "HbA1c", "HTN" ≈ "hypertension".</p>
-<p><code>fastembed</code> and <code>numpy</code> are core dependencies — no extras needed.</p>
-<p><strong>How it works:</strong></p>
-<ol>
-<li>On first run: downloads the embedding model → embeds every skill → caches vectors to <code>~/.cache/fhir-synth/skills/</code></li>
-<li>Subsequent runs: loads cached vectors from disk (milliseconds)</li>
-<li>Embeds your prompt → cosine-similarity search → returns top-K skills above the threshold</li>
-<li><strong>Safe fallback</strong>: if no skill clears the threshold (or the model fails), all skills are included</li>
-</ol>
-<p><strong>Default model:</strong> <code>BAAI/bge-small-en-v1.5</code> (384-dim, ~130 MB ONNX). Strong on short-text retrieval, beats <code>all-MiniLM-L6-v2</code> on MTEB.</p>
-<p><strong>Usage:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Default — semantic selection just works</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>fhir-synth<span class="w"> </span>generate<span class="w"> </span><span class="s2">&quot;10 patients with diabetes&quot;</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Adjust cosine similarity threshold (0.0–1.0, default 0.5)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>fhir-synth<span class="w"> </span>generate<span class="w"> </span><span class="s2">&quot;5 patients&quot;</span><span class="w"> </span>--score-threshold<span class="w"> </span><span class="m">0</span>.6
+<h2 id="writing-your-own">Writing your own<a class="headerlink" href="#writing-your-own" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>my-skills/
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  oncology-staging/
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    SKILL.md
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    references/        optional supporting files
 </code></pre></div>
-<p><strong>Configuration (Python API):</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">fhir_synth.skills</span><span class="w"> </span><span class="kn">import</span> <span class="n">SemanticSelector</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">selector</span> <span class="o">=</span> <span class="n">SemanticSelector</span><span class="p">(</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="n">model_name</span><span class="o">=</span><span class="s2">&quot;BAAI/bge-small-en-v1.5&quot;</span><span class="p">,</span>  <span class="c1"># or &quot;BAAI/bge-base-en-v1.5&quot; for higher quality</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">score_threshold</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">top_k</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>---
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>name: oncology-staging
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>description: Cancer conditions with TNM staging observations and treatment. Use when the request mentions cancer, oncology, tumor, staging, TNM, chemotherapy or radiation.
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="gu">resource_types: [Condition, Observation, Procedure]</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="gu">---</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="gh"># Oncology staging</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>...
 </code></pre></div>
-<h3 id="keyword-selector-manual-override">Keyword Selector (Manual Override)<a class="headerlink" href="#keyword-selector-manual-override" title="Permanent link">&para;</a></h3>
-<p>The keyword selector scores skills by <strong>token overlap between the prompt and the skill's <code>description</code> + <code>name</code></strong>, with a fuzzy fallback for typo tolerance via Python's built-in <code>difflib</code>. Zero ML dependencies and fully deterministic — useful for tests, air-gapped environments, or when you want to skip the embedding model download.</p>
-<p><strong>How it works:</strong></p>
-<ol>
-<li>Resource-type substring hit (e.g. user wrote "MedicationRequest") → <strong>+2 points</strong></li>
-<li>Token overlap between prompt and skill description/name → <strong>+1 per shared token</strong></li>
-<li>Fuzzy fallback (≥85% similarity) when score is still 0 → <strong>+1 point</strong></li>
-<li>Skills scoring ≥ <code>min_score</code> (default 1) are selected</li>
-<li><strong>Safe fallback</strong>: if nothing matches, all skills are included</li>
-</ol>
-<p><strong>Usage:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Opt out of embeddings explicitly</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>fhir-synth<span class="w"> </span>generate<span class="w"> </span><span class="s2">&quot;10 patients with diabetes&quot;</span><span class="w"> </span>--selector<span class="w"> </span>keyword
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Description-token match</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>fhir-synth<span class="w"> </span>generate<span class="w"> </span><span class="s2">&quot;10 patients with diabetes and medications&quot;</span><span class="w"> </span>--selector<span class="w"> </span>keyword
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="c1"># → Selects: medications, comorbidity</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Typo tolerance via fuzzy fallback</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>fhir-synth<span class="w"> </span>generate<span class="w"> </span><span class="s2">&quot;10 patients with diabtes and medicaton&quot;</span><span class="w"> </span>--selector<span class="w"> </span>keyword
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="c1"># → Still selects: medications, comorbidity</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c1"># Resource-type matching</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>fhir-synth<span class="w"> </span>generate<span class="w"> </span><span class="s2">&quot;Generate 20 Observation resources&quot;</span><span class="w"> </span>--selector<span class="w"> </span>keyword
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1"># → Selects: vitals-and-labs, sdoh</span>
-</code></pre></div>
-<p><strong>Configuration:</strong></p>
-<p>The default fuzzy threshold is 0.85 (85% similarity). Tune via <code>KeywordSelector(fuzzy_threshold=0.8)</code> for more tolerant matching.</p>
-<h3 id="when-to-pick-which">When to pick which<a class="headerlink" href="#when-to-pick-which" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Use case</th>
-<th>Selector</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Default — works for most prompts</td>
-<td><strong>semantic</strong></td>
-</tr>
-<tr>
-<td>Synonym-heavy prompts ("blood sugar" ↔ "HbA1c")</td>
-<td><strong>semantic</strong></td>
-</tr>
-<tr>
-<td>Large custom skill catalog (50+)</td>
-<td><strong>semantic</strong></td>
-</tr>
-<tr>
-<td>Air-gapped / no model download possible</td>
-<td><strong>keyword</strong></td>
-</tr>
-<tr>
-<td>Deterministic, reproducible CI tests</td>
-<td><strong>keyword</strong></td>
-</tr>
-</tbody>
-</table>
-<h2 id="custom-skills">Custom Skills<a class="headerlink" href="#custom-skills" title="Permanent link">&para;</a></h2>
-<p>Create your own skills to extend FHIR Synth with domain-specific knowledge.</p>
-<h3 id="skill-structure">Skill Structure<a class="headerlink" href="#skill-structure" title="Permanent link">&para;</a></h3>
-<p>Each skill is a directory with a <code>SKILL.md</code> file:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>~/.fhir-synth/skills/
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>├── oncology-staging/
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>│   └── SKILL.md
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>└── genomics/
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    └── SKILL.md
-</code></pre></div>
-<h3 id="skillmd-format">SKILL.md Format<a class="headerlink" href="#skillmd-format" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nn">---</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">oncology-staging</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Generate cancer conditions with TNM staging observations and treatment plans. Use when user mentions cancer, oncology, tumor, staging, TNM, metastasis, chemotherapy, or radiation.</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nt">resource_types</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">Condition</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Observation</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">MedicationRequest</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Procedure</span><span class="p p-Indicator">]</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nt">always</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nn">---</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Oncology Staging</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="l l-Scalar l-Scalar-Plain">Generate cancer patients with realistic staging and treatment data.</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="l l-Scalar l-Scalar-Plain">## Primary Cancer Conditions</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="l l-Scalar l-Scalar-Plain">Use SNOMED CT codes for cancer diagnoses</span><span class="p p-Indicator">:</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">93655004 — Primary malignant neoplasm of lung</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">254837009 — Malignant neoplasm of breast</span>
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">363418001 — Malignant neoplasm of colon</span>
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="c1">## TNM Staging</span>
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="nt">Create TNM staging observations using LOINC 21908-9 (Stage group)</span><span class="p">:</span>
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Use components for T (tumor), N (node), M (metastasis)</span>
-<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">Example</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">T2N1M0 = Stage IIB</span>
-<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a>
-<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a><span class="c1">## Treatment Plans</span>
-<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a>
-<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a><span class="nt">Include appropriate treatments</span><span class="p">:</span>
-<a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">Chemotherapy</span><span class="p">:</span><span class="w"> </span><span class="err">`</span><span class="l l-Scalar l-Scalar-Plain">MedicationRequest` with RxNorm codes</span>
-<a id="__codelineno-4-29" name="__codelineno-4-29" href="#__codelineno-4-29"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">Radiation</span><span class="p">:</span><span class="w"> </span><span class="err">`</span><span class="l l-Scalar l-Scalar-Plain">Procedure` with SNOMED codes</span>
-<a id="__codelineno-4-30" name="__codelineno-4-30" href="#__codelineno-4-30"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">Surgery</span><span class="p">:</span><span class="w"> </span><span class="err">`</span><span class="l l-Scalar l-Scalar-Plain">Procedure` with ICD-10-PCS codes</span>
-</code></pre></div>
-<h3 id="frontmatter-fields">Frontmatter Fields<a class="headerlink" href="#frontmatter-fields" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
 <th>Field</th>
 <th>Required</th>
-<th>Type</th>
-<th>Description</th>
+<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>name</code></td>
-<td>✓</td>
-<td>string</td>
-<td>Unique identifier (lowercase, hyphens, max 64 chars)</td>
+<td>yes</td>
+<td>Lowercase, hyphens, unique. A user skill with a built-in's name replaces it</td>
 </tr>
 <tr>
 <td><code>description</code></td>
-<td>✓</td>
-<td>string</td>
-<td>What the skill does and when to use it. <strong>This is the selection signal</strong> — bake your trigger terms (conditions, drugs, code systems, resource type names) into the natural-language description. Max 1024 chars.</td>
+<td>yes</td>
+<td>What it covers and when to use it. This is what the agent decides on, so name the conditions, codes and resource types</td>
 </tr>
 <tr>
 <td><code>resource_types</code></td>
-<td></td>
-<td>list</td>
-<td>FHIR resource types this skill covers — gives the selector a precise structural signal when the user names a FHIR type directly</td>
+<td>no</td>
+<td>FHIR types it covers. Headless mode loads their spec into the prompt</td>
 </tr>
 <tr>
 <td><code>always</code></td>
-<td></td>
-<td>boolean</td>
-<td>Include in every generation (default: false)</td>
+<td>no</td>
+<td>Headless mode always includes it (default false)</td>
 </tr>
 </tbody>
 </table>
-<div class="admonition note">
-<p class="admonition-title">Migrating from older skills with <code>keywords:</code></p>
-<p>Earlier versions of fhir-synth used a separate <code>keywords:</code> field for matching. That field is now a deviation from the agentskills.io spec and has been removed — the loader silently ignores any legacy <code>keywords:</code> you leave in place, so old skills keep working. To get the same matching power, <strong>fold your keywords into the description as natural language</strong> (see the "Use when user mentions …" pattern used by every built-in skill).</p>
-</div>
-<h3 id="using-custom-skills">Using Custom Skills<a class="headerlink" href="#using-custom-skills" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Use a custom skills directory</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>fhir-synth<span class="w"> </span>generate<span class="w"> </span><span class="s2">&quot;5 lung cancer patients&quot;</span><span class="w"> </span>--skills-dir<span class="w"> </span>~/.fhir-synth/skills
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Custom skills override built-in skills with the same name</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># Priority: user skills &gt; built-in skills</span>
-</code></pre></div>
-<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
-<h3 id="writing-effective-skills">Writing Effective Skills<a class="headerlink" href="#writing-effective-skills" title="Permanent link">&para;</a></h3>
-<ol>
-<li><strong>Front-load triggers in <code>description</code>.</strong> The first 1–2 sentences should name the conditions, drugs, code systems, and resource types a user might mention. The selector sees this verbatim.</li>
-<li><strong>Use the "Use when user mentions …" pattern.</strong> Built-in descriptions end with that clause — it concentrates trigger terms where both the keyword and FAISS selectors will pick them up.</li>
-<li><strong>Be specific in the body.</strong> Include exact LOINC / SNOMED / RxNorm codes, value sets, units, status enums.</li>
-<li><strong>Provide examples.</strong> Show realistic data patterns and resource cross-references.</li>
-<li><strong>Note edge cases.</strong> Missing data, unusual values, contraindications.</li>
-<li><strong>Keep skills focused.</strong> One skill per clinical domain.</li>
-</ol>
-<h3 id="when-to-mark-always-true">When to Mark <code>always: true</code><a class="headerlink" href="#when-to-mark-always-true" title="Permanent link">&para;</a></h3>
-<p>Use <code>always: true</code> sparingly. Reserve it for:</p>
-<ul>
-<li><strong>Foundational skills</strong> everyone needs (patient demographics)</li>
-<li><strong>Data-quality guidelines</strong> that apply to every generation</li>
-<li><strong>Compliance requirements</strong> (provenance, audit trails)</li>
-</ul>
-<p>Most skills should be <code>always: false</code> and selected based on the prompt.</p>
-<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
-<h3 id="skills-not-being-selected">Skills Not Being Selected<a class="headerlink" href="#skills-not-being-selected" title="Permanent link">&para;</a></h3>
-<p>If your prompt doesn't match any skills:</p>
-<ol>
-<li>Check that trigger terms (drug names, conditions, resource types) appear in the skill's <code>description</code> — not just the body.</li>
-<li>Verify <code>resource_types</code> matches what the prompt asks for (e.g. include <code>Observation</code> if users ask for "labs").</li>
-<li>Try more specific terms in your prompt, or lower <code>--score-threshold</code> (semantic, default 0.5) / <code>KeywordSelector(fuzzy_threshold=0.8)</code> (keyword).</li>
-<li>As a safe fallback, all skills are included when nothing matches.</li>
-</ol>
-<h3 id="embedding-model-download-issues">Embedding Model Download Issues<a class="headerlink" href="#embedding-model-download-issues" title="Permanent link">&para;</a></h3>
-<p>The semantic selector downloads its ONNX model on first use to <code>~/.cache/fastembed/</code>. If you're offline or behind a strict proxy:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Opt out of embeddings — falls back to keyword matching, no network needed</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>fhir-synth<span class="w"> </span>generate<span class="w"> </span><span class="s2">&quot;5 patients&quot;</span><span class="w"> </span>--selector<span class="w"> </span>keyword
-</code></pre></div>
-<h3 id="viewing-selected-skills">Viewing Selected Skills<a class="headerlink" href="#viewing-selected-skills" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">LOG_LEVEL</span><span class="o">=</span>DEBUG
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>fhir-synth<span class="w"> </span>generate<span class="w"> </span><span class="s2">&quot;10 patients with diabetes&quot;</span>
-</code></pre></div>
-<p>Look for:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>INFO Selected 3/17 skills: medications, comorbidity, vitals-and-labs
-</code></pre></div>
-<h2 id="api-usage">API Usage<a class="headerlink" href="#api-usage" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">fhir_synth.skills</span><span class="w"> </span><span class="kn">import</span> <span class="n">SkillLoader</span><span class="p">,</span> <span class="n">SemanticSelector</span><span class="p">,</span> <span class="n">KeywordSelector</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="c1"># Discover skills</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="n">loader</span> <span class="o">=</span> <span class="n">SkillLoader</span><span class="p">(</span><span class="n">user_dirs</span><span class="o">=</span><span class="p">[</span><span class="n">Path</span><span class="p">(</span><span class="s2">&quot;~/.fhir-synth/skills&quot;</span><span class="p">)])</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="n">all_skills</span> <span class="o">=</span> <span class="n">loader</span><span class="o">.</span><span class="n">discover</span><span class="p">()</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="c1"># Select with semantic matcher (default)</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="n">selector</span> <span class="o">=</span> <span class="n">SemanticSelector</span><span class="p">(</span><span class="n">score_threshold</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">top_k</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="n">selected</span> <span class="o">=</span> <span class="n">selector</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">&quot;10 diabetic patients with labs&quot;</span><span class="p">,</span> <span class="n">all_skills</span><span class="p">)</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="c1"># Or use the keyword matcher for zero-ML, deterministic selection</span>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="n">keyword_selector</span> <span class="o">=</span> <span class="n">KeywordSelector</span><span class="p">(</span><span class="n">min_score</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">fuzzy_threshold</span><span class="o">=</span><span class="mf">0.85</span><span class="p">)</span>
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="n">selected</span> <span class="o">=</span> <span class="n">keyword_selector</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">&quot;10 diabetic patients with labs&quot;</span><span class="p">,</span> <span class="n">all_skills</span><span class="p">)</span>
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a><span class="c1"># Get skill bodies for LLM context</span>
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a><span class="n">skill_context</span> <span class="o">=</span> <span class="s2">&quot;</span><span class="se">\n\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">body</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">selected</span><span class="p">)</span>
-</code></pre></div>
-<h2 id="next-steps">Next Steps<a class="headerlink" href="#next-steps" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Browse <a href="https://github.com/alvinhenrick/fhir-synth/tree/main/src/fhir_synth/skills/builtin">built-in skills source</a></li>
-<li>Explore the <a href="https://agentskills.io/specification">agentskills.io specification</a></li>
-<li>Check out <a href="../cli/">CLI Reference</a> for all skill-related flags</li>
-<li>Learn about <a href="../providers/">LLM Providers</a> that work best with skills</li>
-</ul>
+<p>Load them with <code>--skills-dir</code> on <code>mcp</code>, <code>skills</code> or <code>generate</code>. Write codes you have checked
+against the code system. A wrong code in a skill turns into a wrong code in every generator
+that reads it.</p>
 
 
 
