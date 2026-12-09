@@ -1,7 +1,7 @@
 # Restricted confidentiality metadata — for sensitive data (HIV, mental health, etc.)
 #
 # Usage:
-#   fhir-synth generate "10 HIV patients" --meta-config examples/meta-restricted.yaml -o output.json
+#   fhir-synth run gen.py --meta examples/meta-restricted.yaml
 
 meta:
   security:

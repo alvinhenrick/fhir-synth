@@ -1,6 +1,6 @@
 """Tests for repair_references() in fhir_validation."""
 
-from fhir_synth.code_generator.fhir_validation import repair_references, validate_references
+from fhir_synth.validation.fhir import repair_references, validate_references
 
 
 def _make_patient(pid: str) -> dict:

@@ -1,6 +1,6 @@
 """Tests for US Core must-support field validation."""
 
-from fhir_synth.code_generator.us_core_validation import USCoreResult, validate_us_core
+from fhir_synth.validation.us_core import USCoreResult, validate_us_core
 
 # ── Patient ──────────────────────────────────────────────────────────────────
 

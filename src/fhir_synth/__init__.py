@@ -1,29 +1,23 @@
-"""FHIR Synth - Dynamic FHIR synthetic data generator (supports R4B, STU3)."""
+"""fhir-synth: deterministic synthetic FHIR data from generator scripts.
 
-from dotenv import load_dotenv
+An author (you, Claude Code, Codex, an IDE agent, or `fhir-synth generate`)
+writes `generate_resources(n, seed) -> list[dict]`. fhir-synth checks it, runs
+it in a sandbox, repairs dangling references, validates every resource, and
+writes NDJSON / per-patient bundles.
+"""
 
-from fhir_synth.fhir_spec import (
-    class_to_module,
-    get_resource_class,
-    import_guide,
-    required_fields,
-    resource_names,
-    spec_summary,
-)
+from fhir_synth.runner import RunReport, run_generator
+from fhir_synth.spec import get_fhir_version, set_fhir_version, spec_summary
+from fhir_synth.validation import validate
 
 __version__ = "1.21.0"
 
-# Load environment variables from .env file at package init
-# This ensures API keys and other env vars are available when using as a library
-load_dotenv()
-
-
 __all__ = [
+    "RunReport",
     "__version__",
-    "class_to_module",
-    "get_resource_class",
-    "import_guide",
-    "resource_names",
-    "required_fields",
+    "get_fhir_version",
+    "run_generator",
+    "set_fhir_version",
     "spec_summary",
+    "validate",
 ]

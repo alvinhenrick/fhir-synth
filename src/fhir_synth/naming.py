@@ -6,7 +6,7 @@ for each generation run, so users never need to specify `--out`.
 
 from pathlib import Path
 
-from coolname import generate_slug  # type: ignore[import-untyped]
+from coolname import generate_slug
 
 
 def generate_run_name(n_words: int = 2) -> str:

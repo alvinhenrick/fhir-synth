@@ -1,0 +1,101 @@
+---
+name: fhir-synth
+description: Write a deterministic Python generator for synthetic FHIR R4B/STU3 test data (patients, conditions, labs, meds, encounters, claims, ...). Use whenever someone asks for synthetic, fake, sample or test FHIR / healthcare data. Covers the generator contract, sandbox rules, field-name traps, and how to check the result with fhir-synth.
+always: true
+---
+
+# fhir-synth: write a generator, not data
+
+You write **one Python file** that produces FHIR resources. fhir-synth runs it in a
+sandbox, repairs dangling references, validates every resource, and writes NDJSON.
+The file is the deliverable: it gets committed and replayed with any `n` and `seed`,
+without an LLM.
+
+## Workflow
+
+1. Read the domain skills that match the request (list them with `fhir-synth skills`
+   or the MCP `list_skills` tool). Don't read all of them. Any request with patients
+   needs `patient-variation`: identifiers, demographics, US Core fields.
+2. When unsure of a field name or type, look it up: `fhir-synth spec Encounter`
+   (MCP: `fhir_spec`). Don't guess. Field names are where most failures come from.
+3. Write `gen.py` following the contract below.
+4. Run it: `fhir-synth run gen.py` (MCP: `run_generator`). Fix what it reports and
+   re-run until it says `"ok": true`.
+
+## The contract
+
+```python
+from datetime import date, datetime, timedelta, timezone
+import random
+import uuid
+
+from faker import Faker
+from fhir.resources.R4B.patient import Patient
+
+ANCHOR = datetime(2025, 1, 1, tzinfo=timezone.utc)   # "today" for the dataset. Never datetime.now().
+
+
+def generate_resources(n: int = 5, seed: int = 0) -> list[dict]:
+    rng = random.Random(seed)
+    fake = Faker()
+    fake.seed_instance(seed)
+
+    def new_id() -> str:
+        return str(uuid.UUID(int=rng.getrandbits(128), version=4))
+
+    resources: list[dict] = []
+    for _ in range(n):
+        patient = Patient(id=new_id(), gender=rng.choice(["male", "female"]), ...)
+        resources.append(patient.model_dump(exclude_none=True, mode="json"))
+    return resources
+```
+
+- **Signature:** `generate_resources(n: int = <requested count>, seed: int = 0) -> list[dict]`.
+  `n` is the number of patients (or the request's top-level subject). The default is
+  the count the user asked for.
+- **Deterministic:** same `(n, seed)` gives identical output. Use `rng = random.Random(seed)`
+  for every random choice, `fake.seed_instance(seed)`, and ids from `rng`.
+  **Never** `uuid4()`, `datetime.now()`, `date.today()` or module-level `random.*`.
+  Avoid Faker's relative-date helpers (`date_of_birth`, `date_between("-30y", "today")`,
+  `date_time_this_year`): they depend on today's date, so the data drifts day to day.
+  Derive every date from `ANCHOR` with `rng`. fhir-synth runs the script twice and
+  rejects it if the outputs differ.
+- **Output:** a flat `list[dict]`. Build each resource with the `fhir.resources` model,
+  then `.model_dump(exclude_none=True, mode="json")`.
+- **Exactly what was asked:** exactly `n` Patients. No Person, Organization or other
+  extras unless the request needs them (a Claim needs an insurer Organization, for example).
+
+## Sandbox
+
+Imports allowed: `fhir.resources.*`, `faker`, `random`, `uuid`, `datetime`, `dateutil`,
+`decimal`, `math`, `json`, `re`, `string`, `typing`, `collections`, `itertools`,
+`functools`, `copy`, `enum`, `base64`, `hashlib`, `time`, `pydantic`.
+No `open`, `eval`, `exec`, `__import__`, network or filesystem. No `from __future__`.
+
+## Traps that fail validation
+
+- **Python field names differ from JSON names** when the JSON name is a Python keyword:
+  `Encounter(class_fhir=Coding(...))`, not `class_` or `class`. Check with `fhir_spec`.
+- **Choice types `[x]`:** use the suffixed name (`valueQuantity`, `effectiveDateTime`,
+  `onsetDateTime`, `medicationCodeableConcept`) and set exactly one variant per group.
+- **Lists:** any field typed `list[...]` takes a list, even for one item
+  (`category=[CodeableConcept(...)]`).
+- **Exact types:** where the spec says `Age`, `Duration` or `Money`, use that class, not `Quantity`.
+- **Timezones:** every dateTime or instant with a time part needs a timezone.
+  Date-only fields (`birthDate`) use `date(...).isoformat()`.
+- **Attachments:** `Attachment.data` is base64 (`base64.b64encode(text.encode()).decode()`).
+- **References:** every `Reference(reference="Type/id")` must point to a resource you
+  returned. Create in dependency order: Organization/Practitioner → Patient → Coverage →
+  Encounter → clinical resources → CarePlan/Goal → Claim → EOB → Provenance.
+
+## Realism
+
+- Use real codes only: ICD-10-CM and SNOMED CT for conditions, LOINC for observations,
+  RxNorm for meds, CVX for vaccines, CPT for procedures and claims, UCUM for units.
+  System URIs and common codes are in `references/terminology.md`.
+- Vary demographics, dates and values with `rng`. Keep values clinically consistent
+  (HbA1c tracks diabetes control, meds match the conditions).
+- Reference fields by resource: `references/reference-map.md`.
+- Fill the US Core must-support fields `fhir-synth run` reports as missing (Patient
+  identifier/MRN, Condition category, MedicationRequest requester). They're advisory,
+  but real test data has them.

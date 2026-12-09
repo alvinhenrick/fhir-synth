@@ -1,7 +1,7 @@
 # Normal confidentiality metadata — applied to ALL generated resources
 #
 # Usage:
-#   fhir-synth generate "10 diabetic patients" --meta-config examples/meta-normal.yaml -o output.json
+#   fhir-synth run gen.py --meta examples/meta-normal.yaml
 
 meta:
   security:

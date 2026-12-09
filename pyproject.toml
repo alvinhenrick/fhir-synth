@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "fhir-synth"
 version = "1.21.0"
-description = "Dynamic FHIR synthetic data generator using LLM-powered code generation and declarative rules (supports R4B, STU3)"
+description = "Deterministic synthetic FHIR data: an agent writes a seeded generator script, fhir-synth checks, runs and validates it (R4B, STU3)"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
@@ -22,37 +22,26 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Medical Science Apps.",
 ]
 dependencies = [
-    "pydantic~=2.0",
-    "pyyaml~=6.0",
-    "typer~=0.25",
-    "python-dateutil~=2.8",
-    "fhir.resources~=8.0",
-    "litellm~=1.84",
-    "python-dotenv~=1.2",
-    "faker~=37.0",
-    "smolagents~=1.25",
-    "coolname~=2.0",
-    "fastembed~=0.8",
-    "numpy~=2.0",
-    "boto3>=1.28",
-    "dspy>=3.2.1",
+    "fhir.resources>=8.0,<9",
+    "pydantic>=2.0,<3",
+    "faker>=37",
+    "python-dateutil>=2.8",
+    "smolagents>=1.25,<2",
+    "typer>=0.25",
+    "pyyaml>=6.0",
+    "coolname>=2.2",
 ]
 
 [project.optional-dependencies]
-docker = [
-    "smolagents[docker]",
-]
-e2b = [
-    "smolagents[e2b]",
-]
-blaxel = [
-    "smolagents[blaxel]",
+llm = [
+    "litellm>=1.113",
+    "python-dotenv>=1.2",
 ]
 mcp = [
-    "mcp>=1.0",
+    "mcp>=2.3,<3",
 ]
 all = [
-    "fhir-synth[docker,e2b,blaxel,mcp]",
+    "fhir-synth[llm,mcp]",
 ]
 docs = [
     "mkdocs>=1.6,<2",
@@ -70,19 +59,14 @@ Issues = "https://github.com/alvinhenrick/fhir-synth/issues"
 
 [project.scripts]
 fhir-synth = "fhir_synth.cli:app"
-fhir-synth-mcp = "fhir_synth.mcp.server:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/fhir_synth"]
 
-[tool.hatch.build.targets.wheel.force-include]
-"src/fhir_synth/data/miprov2.json" = "fhir_synth/data/miprov2.json"
-"src/fhir_synth/data/bootstrap_few_shot.json" = "fhir_synth/data/bootstrap_few_shot.json"
-
 [tool.hatch.envs.default]
 installer = "uv"
 dependency-groups = ["dev"]
-features = ["docker", "e2b", "blaxel"]
+features = ["llm", "mcp"]
 
 [tool.hatch.envs.default.scripts]
 test = "pytest {args}"
@@ -144,15 +128,7 @@ disallow_untyped_defs = true
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = "boto3"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
-module = ["smolagents", "smolagents.*"]
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
-module = ["dspy"]
+module = ["smolagents.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

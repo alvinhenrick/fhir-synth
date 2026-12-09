@@ -1,6 +1,6 @@
 """Tests for FHIR resource validation."""
 
-from fhir_synth.code_generator.fhir_validation import (
+from fhir_synth.validation.fhir import (
     ValidationResult,
     _check_choice_type_fields,
     validate_resource,

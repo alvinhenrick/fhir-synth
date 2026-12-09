@@ -2,7 +2,7 @@
 name: edge-cases
 description: Generate edge-case patient scenarios for robustness including neonates, pregnant patients, elderly with polypharmacy, behavioral health, disability, rare diseases, multi-organ conditions, and deceased patients. Use when user mentions neonates, pregnancy, elderly, behavioral health, mental health, substance use, rare disease, cancer, disability, or deceased.
 resource_types: [Patient, Condition, Observation, MedicationRequest]
-always: true
+always: false
 ---
 
 # Edge Cases

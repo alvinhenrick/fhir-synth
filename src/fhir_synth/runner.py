@@ -1,0 +1,155 @@
+"""Run a generator script end to end and say exactly what's wrong with it.
+
+    check → execute → execute again (determinism) → repair refs → meta → validate
+
+This is the one operation every surface (CLI, MCP, headless `generate`) shares.
+No LLM involved.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import time
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any
+
+from fhir_synth.output import apply_meta, write_ndjson, write_patient_bundles
+from fhir_synth.sandbox import check_script, fix_common_imports, get_executor
+from fhir_synth.spec import set_fhir_version
+from fhir_synth.validation import repair_references, validate
+
+
+@dataclass
+class RunReport:
+    ok: bool
+    stage: str  # where it stopped: checks | execute | determinism | validate | done
+    problems: list[str] = field(default_factory=list)
+    resources: list[dict[str, Any]] = field(default_factory=list)
+    validation: dict[str, Any] = field(default_factory=dict)
+    deterministic: bool | None = None
+    references_repaired: int = 0
+    n: int | None = None
+    seed: int = 0
+    fhir_version: str = "R4B"
+    code_sha256: str = ""
+    seconds: float = 0.0
+
+    def summary(self, sample: int = 0) -> dict[str, Any]:
+        """JSON-able report without the full resource list (plus *sample* resources)."""
+        d = asdict(self)
+        d.pop("resources")
+        d["resource_count"] = len(self.resources)
+        if sample:
+            d["sample"] = self.resources[:sample]
+        return d
+
+
+def _digest(resources: list[dict[str, Any]]) -> str:
+    return hashlib.sha256(json.dumps(resources, sort_keys=True).encode()).hexdigest()
+
+
+def _first_difference(a: list[dict[str, Any]], b: list[dict[str, Any]]) -> str:
+    if len(a) != len(b):
+        return f"run 1 returned {len(a)} resources, run 2 returned {len(b)}"
+    for x, y in zip(a, b, strict=True):
+        if x != y:
+            keys = [k for k in sorted(set(x) | set(y)) if x.get(k) != y.get(k)]
+            return f"first difference in {x.get('resourceType')} at field(s) {', '.join(keys[:5])}"
+    return "outputs differ"
+
+
+def run_generator(
+    code: str,
+    *,
+    n: int | None = None,
+    seed: int = 0,
+    fhir_version: str = "R4B",
+    executor: str = "local",
+    check_determinism: bool = True,
+    meta: dict[str, Any] | None = None,
+    timeout: int = 120,
+) -> RunReport:
+    """Run `generate_resources(n, seed)` from *code* and validate the output.
+
+    Args:
+        code: Python source defining `generate_resources(n, seed) -> list[dict]`.
+        n: Number of patients. None uses the script's own default.
+        seed: Seed passed to the script. Same (code, n, seed) ⇒ same output.
+        fhir_version: "R4B" or "STU3".
+        executor: "local" (sandboxed interpreter), "docker" (isolated) or
+            "process" (trusted, full speed — reviewed scripts only).
+        check_determinism: Run twice and fail if outputs differ.
+        meta: FHIR Meta fragment stamped on every resource (security/tag/profile/source).
+        timeout: Seconds per execution.
+    """
+    started = time.monotonic()
+    set_fhir_version(fhir_version)
+    code = fix_common_imports(code)
+    base: dict[str, Any] = {
+        "n": n,
+        "seed": seed,
+        "fhir_version": fhir_version,
+        "code_sha256": hashlib.sha256(code.encode()).hexdigest(),
+    }
+
+    def done(**kw: Any) -> RunReport:
+        return RunReport(**base, **kw, seconds=round(time.monotonic() - started, 2))
+
+    problems = check_script(code)
+    if problems:
+        return done(ok=False, stage="checks", problems=problems)
+
+    kwargs = {"seed": seed} | ({"n": n} if n is not None else {})
+    ex = get_executor(executor)
+    try:
+        first = ex.execute(code, kwargs, timeout=timeout).resources
+    except Exception as exc:  # noqa: BLE001 — surfaced to the author verbatim
+        return done(ok=False, stage="execute", problems=[f"{type(exc).__name__}: {exc}"])
+
+    deterministic = None
+    if check_determinism:
+        try:
+            second = ex.execute(code, kwargs, timeout=timeout).resources
+        except Exception as exc:  # noqa: BLE001
+            return done(ok=False, stage="execute", problems=[f"second run: {exc}"])
+        deterministic = _digest(first) == _digest(second)
+        if not deterministic:
+            return done(
+                ok=False,
+                stage="determinism",
+                deterministic=False,
+                resources=first,
+                problems=[
+                    f"Two runs with seed={seed} produced different output "
+                    f"({_first_difference(first, second)}). Seed every source of randomness: "
+                    "rng = random.Random(seed), fake.seed_instance(seed), ids from rng, "
+                    "dates from a fixed ANCHOR (not Faker's relative dates or now())."
+                ],
+            )
+
+    resources, repair = repair_references(first)
+    if meta:
+        apply_meta(resources, meta)
+    report = validate(resources)
+    return done(
+        ok=report["ok"],
+        stage="done" if report["ok"] else "validate",
+        problems=report["errors"],
+        resources=resources,
+        validation=report,
+        deterministic=deterministic,
+        references_repaired=repair["repaired"],
+    )
+
+
+def write_run(report: RunReport, code: str, out_dir: Path, *, bundles: bool = False) -> Path:
+    """Persist a run: generator.py, resources.ndjson, run.json (+ per-patient bundles)."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "generator.py").write_text(code)
+    write_ndjson(report.resources, out_dir / "resources.ndjson")
+    if bundles:
+        write_patient_bundles(report.resources, out_dir / "bundles")
+    (out_dir / "run.json").write_text(json.dumps(report.summary(), indent=2))
+    return out_dir

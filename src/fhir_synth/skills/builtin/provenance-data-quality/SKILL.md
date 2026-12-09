@@ -2,7 +2,7 @@
 name: provenance-data-quality
 description: Generate Provenance resources for audit trails with agents, activities, entities, and security labels. Model realistic EHR data quality variation with missing fields, sparse records, data-absent reasons, duplicate records, and correction workflows. Use when user mentions provenance, audit, data quality, data origin, missing data, sparse records, data completeness, data lineage, correction, amendment, or data governance.
 resource_types: [Provenance]
-always: true
+always: false
 ---
 
 # Provenance and Data Quality

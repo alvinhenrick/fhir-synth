@@ -1,167 +1,142 @@
-"""Tests for the MCP server's skill-directory resolution.
+"""MCP server over the real protocol, in-process."""
 
-Covers ``_resolve_skill_dirs`` and ``_file_uri_to_path`` — the helpers that
-combine global, MCP-roots, and env-var sources into the list passed to
-``SkillLoader``. The MCP tool entry points themselves call out to real LLMs
-and aren't tested here.
-"""
+from __future__ import annotations
 
 import asyncio
-import os
+import hashlib
+import json
 from pathlib import Path
+from typing import Any, Literal
 
 import pytest
-from pytest_mock import MockerFixture
 
-from fhir_synth.mcp import server
+pytest.importorskip("mcp")
 
+from mcp import Client  # noqa: E402
+from mcp_types import PaginatedRequestParams, Request  # noqa: E402
+from pydantic import TypeAdapter  # noqa: E402
 
-def _resolve(ctx: object) -> list[Path]:
-    """Sync wrapper around the async ``_resolve_skill_dirs`` — avoids a pytest-asyncio dep."""
-    return asyncio.run(server._resolve_skill_dirs(ctx))  # type: ignore[arg-type]
-
-
-# ── _file_uri_to_path ────────────────────────────────────────────────────
+from fhir_synth.mcp_server import SKILLS_EXTENSION, GetSkillParams, build_server  # noqa: E402
 
 
-def test_file_uri_to_path_basic() -> None:
-    assert server._file_uri_to_path("file:///Users/alice/repo") == Path("/Users/alice/repo")
+class ListSkills(Request[PaginatedRequestParams | None, Literal["skills/list"]]):
+    method: Literal["skills/list"] = "skills/list"
+    params: PaginatedRequestParams | None = None
 
 
-def test_file_uri_to_path_url_decoded() -> None:
-    # Spaces in workspace paths come through as %20.
-    assert server._file_uri_to_path("file:///tmp/My%20Project") == Path("/tmp/My Project")
+class GetSkill(Request[GetSkillParams, Literal["skills/get"]]):
+    method: Literal["skills/get"] = "skills/get"
+    params: GetSkillParams
 
 
-def test_file_uri_to_path_non_file_scheme() -> None:
-    assert server._file_uri_to_path("https://example.com/x") is None
-    assert server._file_uri_to_path("not-a-uri") is None
+_DICT = TypeAdapter(dict[str, Any])
 
 
-# ── _resolve_skill_dirs ──────────────────────────────────────────────────
+def _run(coro_fn: Any, tmp_path: Path) -> Any:
+    async def main() -> Any:
+        async with Client(build_server(runs_dir=tmp_path / "runs")) as client:
+            return await coro_fn(client)
+
+    return asyncio.run(main())
 
 
-def _make_ctx_with_roots(mocker: MockerFixture, *uris: str) -> object:
-    """Build a fake Context whose ``session.list_roots()`` returns the given URIs."""
-    roots = [mocker.MagicMock(uri=u) for u in uris]
-    result = mocker.MagicMock(roots=roots)
-    ctx = mocker.MagicMock()
-    ctx.session.list_roots = mocker.AsyncMock(return_value=result)
-    return ctx
+def _text(result: Any) -> str:
+    return "".join(c.text for c in result.content if getattr(c, "text", None))
 
 
-def _make_ctx_without_roots_support(mocker: MockerFixture) -> object:
-    """Build a fake Context whose ``list_roots()`` raises (e.g. Claude Desktop)."""
-    ctx = mocker.MagicMock()
-    ctx.session.list_roots = mocker.AsyncMock(side_effect=RuntimeError("roots not supported"))
-    return ctx
+def _json(result: Any) -> Any:
+    if result.structured_content is not None:
+        sc = result.structured_content
+        return sc.get("result", sc) if isinstance(sc, dict) else sc
+    return json.loads(_text(result))
 
 
-@pytest.fixture(autouse=True)
-def _isolate_module_state(mocker: MockerFixture) -> None:
-    """Default: no env-var override, no real global dirs. Tests opt in explicitly."""
-    mocker.patch.object(server, "_SKILLS_DIR_ENV", "")
-    mocker.patch.object(server, "_GLOBAL_SKILL_DIRS", ())
+def test_advertises_skills_extension(tmp_path: Path) -> None:
+    caps = _run(lambda c: asyncio.sleep(0, c.server_capabilities), tmp_path)
+    assert caps.resources is not None
+    assert SKILLS_EXTENSION in (caps.extensions or {})
 
 
-def test_resolve_empty_when_nothing_configured() -> None:
-    assert _resolve(ctx=None) == []
+def test_skills_list_matches_sep_2640(tmp_path: Path) -> None:
+    result = _run(lambda c: c.session.send_request(ListSkills(), _DICT), tmp_path)
+    assert result["resultType"] == "complete" and result["cacheScope"] == "public"
+    by_name = {s["frontmatter"]["name"]: s for s in result["skills"]}
+    meta = by_name["fhir-synth"]
+    assert meta["uri"] == "skill://fhir-synth/SKILL.md"
+    uris = {r["uri"] for r in meta["resources"]}
+    assert "skill://fhir-synth/references/terminology.md" in uris
+    entry = next(r for r in meta["resources"] if r["uri"] == meta["uri"])
+    on_disk = (
+        Path(__file__).parents[1] / "src/fhir_synth/skills/builtin/fhir-synth/SKILL.md"
+    ).read_bytes()
+    assert entry["digest"] == "sha256:" + hashlib.sha256(on_disk).hexdigest()
+    assert entry["size"] == len(on_disk)
 
 
-def test_resolve_global_dir_when_it_exists(tmp_path: Path, mocker: MockerFixture) -> None:
-    global_dir = tmp_path / "global_skills"
-    global_dir.mkdir()
-    mocker.patch.object(server, "_GLOBAL_SKILL_DIRS", (global_dir,))
+def test_skills_get_and_unknown_uri(tmp_path: Path) -> None:
+    async def go(c: Client) -> tuple[dict[str, Any], str]:
+        ok = await c.session.send_request(
+            GetSkill(params=GetSkillParams(uri="skill://empi/SKILL.md")), _DICT
+        )
+        try:
+            await c.session.send_request(
+                GetSkill(params=GetSkillParams(uri="skill://nope/SKILL.md")), _DICT
+            )
+            err = ""
+        except Exception as exc:  # noqa: BLE001
+            err = str(exc)
+        return ok, err
 
-    assert _resolve(ctx=None) == [global_dir.resolve()]
-
-
-def test_resolve_skips_global_dir_that_does_not_exist(
-    tmp_path: Path, mocker: MockerFixture
-) -> None:
-    mocker.patch.object(server, "_GLOBAL_SKILL_DIRS", (tmp_path / "missing",))
-    assert _resolve(ctx=None) == []
-
-
-def test_resolve_discovers_both_root_subdirs(tmp_path: Path, mocker: MockerFixture) -> None:
-    root = tmp_path / "workspace"
-    claude_dir = root / ".claude" / "skills"
-    dot_skills_dir = root / ".skills"
-    claude_dir.mkdir(parents=True)
-    dot_skills_dir.mkdir(parents=True)
-
-    ctx = _make_ctx_with_roots(mocker, f"file://{root}")
-    dirs = _resolve(ctx)
-
-    assert set(dirs) == {claude_dir.resolve(), dot_skills_dir.resolve()}
+    ok, err = _run(go, tmp_path)
+    assert ok["skill"]["frontmatter"]["name"] == "empi"
+    assert "Unknown skill URI" in err
 
 
-def test_resolve_skips_root_subdirs_that_dont_exist(tmp_path: Path, mocker: MockerFixture) -> None:
-    root = tmp_path / "empty_workspace"
-    root.mkdir()
-    ctx = _make_ctx_with_roots(mocker, f"file://{root}")
-    assert _resolve(ctx) == []
+def test_skill_resource_readable(tmp_path: Path) -> None:
+    result = _run(lambda c: c.read_resource("skill://fhir-synth/SKILL.md"), tmp_path)
+    assert "generate_resources(n: int" in result.contents[0].text
 
 
-def test_resolve_gracefully_handles_client_without_roots(mocker: MockerFixture) -> None:
-    # Client raises on roots/list — must not propagate; just yields no root dirs.
-    ctx = _make_ctx_without_roots_support(mocker)
-    assert _resolve(ctx) == []
+def test_tool_fallbacks_for_skills(tmp_path: Path) -> None:
+    async def go(c: Client) -> tuple[Any, str]:
+        listed = await c.call_tool("list_skills", {})
+        body = await c.call_tool(
+            "get_skill", {"name": "fhir-synth", "file": "references/reference-map.md"}
+        )
+        return _json(listed), _text(body)
+
+    listed, body = _run(go, tmp_path)
+    assert any(s["name"] == "fhir-synth" for s in listed)
+    assert "Encounter.subject" in body
 
 
-def test_resolve_ignores_non_file_root_uris(mocker: MockerFixture) -> None:
-    ctx = _make_ctx_with_roots(mocker, "https://example.com/repo")
-    assert _resolve(ctx) == []
+def test_fhir_spec_tool(tmp_path: Path) -> None:
+    text = _text(
+        _run(lambda c: c.call_tool("fhir_spec", {"resource_types": ["Encounter"]}), tmp_path)
+    )
+    assert "class_fhir" in text and "from fhir.resources.R4B.encounter import Encounter" in text
 
 
-def test_resolve_env_var_entries(tmp_path: Path, mocker: MockerFixture) -> None:
-    extra = tmp_path / "extra"
-    extra.mkdir()
-    mocker.patch.object(server, "_SKILLS_DIR_ENV", str(extra))
-
-    assert _resolve(ctx=None) == [extra.resolve()]
-
-
-def test_resolve_env_var_supports_multiple_paths(tmp_path: Path, mocker: MockerFixture) -> None:
-    a = tmp_path / "a"
-    b = tmp_path / "b"
-    a.mkdir()
-    b.mkdir()
-    mocker.patch.object(server, "_SKILLS_DIR_ENV", f"{a}{os.pathsep}{b}")
-
-    assert _resolve(ctx=None) == [a.resolve(), b.resolve()]
+def test_run_generator_tool_by_path(tmp_path: Path, good_generator: str) -> None:
+    script = tmp_path / "gen.py"
+    script.write_text(good_generator)
+    out = _json(
+        _run(
+            lambda c: c.call_tool("run_generator", {"path": str(script), "n": 2, "seed": 5}),
+            tmp_path,
+        )
+    )
+    assert out["ok"] and out["resource_count"] == 6 and len(out["sample"]) == 3
+    assert (Path(out["run_dir"]) / "resources.ndjson").exists()
 
 
-def test_resolve_priority_order_global_then_roots_then_env(
-    tmp_path: Path, mocker: MockerFixture
-) -> None:
-    # All three sources distinct — verify the documented ordering survives end to end.
-    global_dir = tmp_path / "global"
-    root_dir = tmp_path / "workspace"
-    root_claude = root_dir / ".claude" / "skills"
-    env_dir = tmp_path / "env"
-    global_dir.mkdir()
-    root_claude.mkdir(parents=True)
-    env_dir.mkdir()
-
-    mocker.patch.object(server, "_GLOBAL_SKILL_DIRS", (global_dir,))
-    mocker.patch.object(server, "_SKILLS_DIR_ENV", str(env_dir))
-    ctx = _make_ctx_with_roots(mocker, f"file://{root_dir}")
-
-    dirs = _resolve(ctx)
-    assert dirs == [global_dir.resolve(), root_claude.resolve(), env_dir.resolve()]
+def test_run_generator_tool_reports_problems(tmp_path: Path) -> None:
+    code = "def generate_resources():\n    return []"
+    out = _json(_run(lambda c: c.call_tool("run_generator", {"code": code}), tmp_path))
+    assert not out["ok"] and out["stage"] == "checks" and "run_dir" not in out
 
 
-def test_resolve_deduplicates_overlap_between_sources(
-    tmp_path: Path, mocker: MockerFixture
-) -> None:
-    # Same dir reachable through env *and* a root — must appear exactly once.
-    root = tmp_path / "workspace"
-    shared = root / ".claude" / "skills"
-    shared.mkdir(parents=True)
-
-    mocker.patch.object(server, "_SKILLS_DIR_ENV", str(shared))
-    ctx = _make_ctx_with_roots(mocker, f"file://{root}")
-
-    dirs = _resolve(ctx)
-    assert dirs == [shared.resolve()]
+def test_validate_fhir_tool(tmp_path: Path) -> None:
+    payload = json.dumps({"resourceType": "Patient", "id": "p", "birthDate": "yesterday"})
+    out = _json(_run(lambda c: c.call_tool("validate_fhir", {"payload": payload}), tmp_path))
+    assert not out["ok"] and out["invalid"] == 1

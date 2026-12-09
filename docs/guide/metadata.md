@@ -1,13 +1,14 @@
-# Metadata Configuration
+# Metadata
 
-Add security labels, tags, profiles, and other FHIR metadata to generated resources.
+## YAML Config File
 
-## YAML Configuration
+Stamp `meta.security`, `meta.tag`, `meta.profile` or `meta.source` on every resource a
+generator produces, without touching the generator. Write a YAML file and pass it to
+`fhir-synth run --meta` (MCP: the `meta` argument of `run_generator`). Entries are merged
+with whatever the generator already set, and duplicates are dropped.
 
-Create a metadata YAML file and pass it to the `generate` command:
-
+**meta-normal.yaml:**
 ```yaml
-# meta-normal.yaml
 meta:
   security:
     - system: "http://terminology.hl7.org/CodeSystem/v3-Confidentiality"
@@ -22,61 +23,182 @@ meta:
   source: "http://example.org/fhir-synth"
 ```
 
+**Usage:**
 ```bash
-fhir-synth generate "20 patients with conditions" --meta-config examples/meta-normal.yaml
+fhir-synth run gen.py --meta examples/meta-normal.yaml
 ```
 
-## Supported Fields
 
-| YAML Key | Description |
-|----------|-------------|
-| `security` | Security labels (confidentiality, sensitivity) — list of `{system, code, display}` |
-| `tag` | Tags for operational/workflow purposes — list of `{system, code, display}` |
-| `profile` | Profile URLs the resource conforms to — list of URL strings |
-| `source` | Source system URI — string |
+---
 
-## Restricted Data Example
+## Common Metadata Patterns
+
+### Security Labels (Confidentiality)
 
 ```yaml
-# meta-restricted.yaml
+# Normal confidentiality
+security:
+  - system: "http://terminology.hl7.org/CodeSystem/v3-Confidentiality"
+    code: "N"
+    display: "Normal"
+
+# Restricted access
+security:
+  - system: "http://terminology.hl7.org/CodeSystem/v3-Confidentiality"
+    code: "R"
+    display: "Restricted"
+
+# Very restricted (sensitive)
+security:
+  - system: "http://terminology.hl7.org/CodeSystem/v3-Confidentiality"
+    code: "V"
+    display: "Very restricted"
+```
+
+### Tags (Classification)
+
+```yaml
+# Synthetic data tag
+tag:
+  - system: "http://example.org/tags"
+    code: "synthetic-data"
+    display: "Synthetic Test Data"
+
+# Study enrollment tag
+tag:
+  - system: "http://example.org/study"
+    code: "STUDY-2026-001"
+    display: "Clinical Study 2026-001"
+
+# Data classification tag
+tag:
+  - system: "http://example.org/data-classification"
+    code: "test-only"
+    display: "Test Data Only"
+```
+
+### Profiles (Conformance)
+
+```yaml
+# US Core Patient
+profile:
+  - "http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient"
+
+# US Core Condition
+profile:
+  - "http://hl7.org/fhir/us/core/StructureDefinition/us-core-condition"
+
+# US Core Observation
+profile:
+  - "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation"
+
+# Multiple profiles
+profile:
+  - "http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient"
+  - "http://example.org/fhir/StructureDefinition/research-patient"
+```
+
+### Source System
+
+```yaml
+# EHR system
+source: "http://hospital-ehr.example.org/fhir"
+
+# Lab system
+source: "http://lab-system.example.org/fhir"
+
+# Research database
+source: "http://research-db.example.org/fhir"
+```
+
+### Version Tracking
+
+```yaml
+# Version and timestamp
+versionId: "v2.1"
+lastUpdated: "2026-02-23T12:00:00Z"
+```
+
+## Example Metadata Configs
+
+### examples/meta-normal.yaml (Normal Confidentiality)
+```yaml
+meta:
+  security:
+    - system: "http://terminology.hl7.org/CodeSystem/v3-Confidentiality"
+      code: "N"
+      display: "Normal"
+  tag:
+    - system: "http://example.org/tags"
+      code: "synthetic-data"
+      display: "Synthetic Test Data"
+  profile:
+    - "http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient"
+  source: "http://example.org/fhir-synth"
+```
+
+**Usage:**
+```bash
+fhir-synth run gen.py --meta examples/meta-normal.yaml
+```
+
+### examples/meta-restricted.yaml (Sensitive Data)
+```yaml
 meta:
   security:
     - system: "http://terminology.hl7.org/CodeSystem/v3-Confidentiality"
       code: "R"
       display: "Restricted"
     - system: "http://terminology.hl7.org/CodeSystem/v3-ActCode"
-      code: "ETH"
-      display: "Substance Abuse Related"
+      code: "HIV"
+      display: "HIV/AIDS Information"
   tag:
-    - system: "http://example.org/tags"
-      code: "restricted-synthetic"
-      display: "Restricted Synthetic Data"
+    - system: "http://example.org/data-classification"
+      code: "sensitive"
+      display: "Sensitive Information"
   profile:
-    - "http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient"
-  source: "http://example.org/fhir-synth/restricted"
+    - "http://hl7.org/fhir/us/core/StructureDefinition/us-core-condition"
+  source: "http://hospital-ehr.example.org/fhir"
 ```
 
-## Programmatic Metadata
+**Usage:**
+```bash
+fhir-synth run gen.py --meta examples/meta-restricted.yaml
+```
 
-You can also apply metadata programmatically using the `CodeGenerator.apply_metadata_to_resources()` static method:
+## Output Example
 
-```python
-from fhir_synth.code_generator import CodeGenerator
-
-# Generate resources
-resources = code_gen.execute_generated_code(code)
-
-# Apply metadata
-resources = CodeGenerator.apply_metadata_to_resources(
-    resources,
-    security=[{
+```json
+{
+  "resourceType": "Patient",
+  "id": "abc-123",
+  "name": [{"family": "Smith", "given": ["John"]}],
+  "meta": {
+    "security": [
+      {
         "system": "http://terminology.hl7.org/CodeSystem/v3-Confidentiality",
         "code": "N",
-        "display": "Normal",
-    }],
-    tag=[{"system": "http://example.org/tags", "code": "synthetic-data"}],
-    profile=["http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient"],
-    source="http://example.org/fhir-synth",
-)
+        "display": "Normal"
+      }
+    ],
+    "tag": [
+      {
+        "system": "http://example.org/study",
+        "code": "DIABETES-2026",
+        "display": "Diabetes Study 2026"
+      }
+    ],
+    "profile": [
+      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient"
+    ],
+    "source": "http://hospital.example.org/fhir"
+  }
+}
 ```
+
+## More Examples
+
+See:
+- `examples/meta-normal.yaml` — Normal confidentiality config
+- `examples/meta-restricted.yaml` — Restricted security for sensitive data
 
