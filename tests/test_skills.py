@@ -1,12 +1,9 @@
-"""Tests for the skills system — loader, selector, and prompt integration."""
+"""Tests for skill discovery and parsing."""
 
 import textwrap
 from pathlib import Path
 
-import pytest
-
-from fhir_synth.skills.loader import Skill, SkillLoader, _parse_skill_md
-from fhir_synth.skills.selector import KeywordSelector
+from fhir_synth.skills.loader import SkillLoader, _parse_skill_md
 
 # ── Fixtures ────────────────────────────────────────────────────────────
 
@@ -194,139 +191,6 @@ class TestSkillLoader:
         assert result1 is not result2
 
 
-# ── KeywordSelector ─────────────────────────────────────────────────────
-
-
-class TestKeywordSelector:
-    """Tests for description-driven skill selection (agentskills.io spec)."""
-
-    @pytest.fixture()
-    def skills(self) -> list[Skill]:
-        """Sample skill list mirroring real SKILL.md descriptions — trigger
-        terms (medication, RxNorm, HbA1c, Medicare, diabetes, etc.) live in
-        the description, since that is the selection signal in the spec.
-        """
-        return [
-            Skill(
-                name="patient-variation",
-                description=(
-                    "Patient demographics and diversity — age, gender, race, "
-                    "ethnicity, language. Use when user mentions patient, "
-                    "demographic, neonatal, pediatric, geriatric, or elderly."
-                ),
-                body="Patient body",
-                resource_types=["Patient"],
-                always=True,
-            ),
-            Skill(
-                name="medications",
-                description=(
-                    "Medication prescriptions with RxNorm codes, dosage, route, "
-                    "and polypharmacy. Use when user mentions medication, "
-                    "prescription, drug, pharmacy, RxNorm, insulin, or metformin."
-                ),
-                body="Medications body",
-                resource_types=["MedicationRequest"],
-                always=False,
-            ),
-            Skill(
-                name="vitals-and-labs",
-                description=(
-                    "Vital signs and lab panels with LOINC codes. Use when user "
-                    "mentions vital, lab, observation, blood pressure, HbA1c, or "
-                    "glucose."
-                ),
-                body="Vitals body",
-                resource_types=["Observation"],
-                always=False,
-            ),
-            Skill(
-                name="coverage",
-                description=(
-                    "Coverage and insurance with payer diversity. Use when user "
-                    "mentions coverage, insurance, payer, Medicare, or Medicaid."
-                ),
-                body="Coverage body",
-                resource_types=["Coverage"],
-                always=False,
-            ),
-            Skill(
-                name="comorbidity",
-                description=(
-                    "Comorbidity patterns with disease clustering. Use when user "
-                    "mentions comorbidity, condition, diagnosis, diabetes, "
-                    "hypertension, COPD, or heart failure."
-                ),
-                body="Comorbidity body",
-                resource_types=["Condition"],
-                always=False,
-            ),
-        ]
-
-    def test_always_on_included(self, skills: list[Skill]) -> None:
-        selector = KeywordSelector()
-        result = selector.select("diabetes medications", skills)
-        names = [s.name for s in result]
-        assert "patient-variation" in names  # always=True
-
-    def test_description_term_match(self, skills: list[Skill]) -> None:
-        selector = KeywordSelector()
-        result = selector.select("10 patients with diabetes medications", skills)
-        names = [s.name for s in result]
-        assert "medications" in names
-        assert "comorbidity" in names  # "diabetes" appears in description
-
-    def test_resource_type_match(self, skills: list[Skill]) -> None:
-        selector = KeywordSelector()
-        result = selector.select("Generate Observation resources", skills)
-        names = [s.name for s in result]
-        assert "vitals-and-labs" in names
-
-    def test_no_match_fallback(self, skills: list[Skill]) -> None:
-        """When nothing matches, all skills should be returned (safe fallback)."""
-        selector = KeywordSelector()
-        result = selector.select("xyzzy foobar", skills)
-        assert len(result) == len(skills)
-
-    def test_coverage_not_selected_for_diabetes(self, skills: list[Skill]) -> None:
-        selector = KeywordSelector()
-        result = selector.select("5 patients with diabetes", skills)
-        names = [s.name for s in result]
-        assert "coverage" not in names
-
-    def test_coverage_selected_for_insurance(self, skills: list[Skill]) -> None:
-        selector = KeywordSelector()
-        result = selector.select("patients with Medicare insurance", skills)
-        names = [s.name for s in result]
-        assert "coverage" in names
-
-    def test_multi_domain_match(self, skills: list[Skill]) -> None:
-        """Prompt mentioning multiple domains selects multiple skills."""
-        selector = KeywordSelector()
-        result = selector.select(
-            "elderly patients with diabetes, medications, and lab results", skills
-        )
-        names = [s.name for s in result]
-        assert "medications" in names
-        assert "vitals-and-labs" in names
-        assert "comorbidity" in names
-
-    def test_fuzzy_match_typo(self, skills: list[Skill]) -> None:
-        """Typos should still match via fuzzy matching against description tokens."""
-        selector = KeywordSelector(fuzzy_threshold=0.85)
-        # "medicaton" is close to "medication" (in the description)
-        result = selector.select("10 patients with medicaton", skills)
-        names = [s.name for s in result]
-        assert "medications" in names
-
-    def test_fuzzy_match_threshold(self, skills: list[Skill]) -> None:
-        """Very different words should not match even with fuzzy matching."""
-        selector = KeywordSelector(fuzzy_threshold=0.85)
-        result = selector.select("10 patients with xyzzy foobar", skills)
-        # Should fall back to all skills since nothing matched
-        assert len(result) == len(skills)
-
-
 # ── Built-in skills discovery ────────────────────────────────────────
 
 
@@ -349,11 +213,7 @@ class TestBuiltinSkills:
         loader = SkillLoader()
         skills = loader.discover()
         always_on = [s for s in skills if s.always]
-        assert len(always_on) >= 3
-        always_names = {s.name for s in always_on}
-        assert "patient-variation" in always_names
-        assert "edge-cases" in always_names
-        assert "provenance-data-quality" in always_names
+        assert {s.name for s in always_on} == {"fhir-synth", "patient-variation"}
 
     def test_all_builtin_are_builtin_source(self) -> None:
         loader = SkillLoader()

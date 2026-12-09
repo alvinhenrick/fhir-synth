@@ -1,0 +1,89 @@
+# Generators
+
+## The contract
+
+A generator is a Python file with one top-level function:
+
+```python
+from datetime import datetime, timedelta, timezone
+import random
+import uuid
+
+from faker import Faker
+from fhir.resources.R4B.patient import Patient
+
+ANCHOR = datetime(2025, 1, 1, tzinfo=timezone.utc)
+
+
+def generate_resources(n: int = 10, seed: int = 0) -> list[dict]:
+    rng = random.Random(seed)
+    fake = Faker()
+    fake.seed_instance(seed)
+
+    def new_id() -> str:
+        return str(uuid.UUID(int=rng.getrandbits(128), version=4))
+
+    out = []
+    for _ in range(n):
+        out.append(Patient(id=new_id(), gender=rng.choice(["male", "female"]), ...))
+    return [r.model_dump(exclude_none=True, mode="json") for r in out]
+```
+
+Rules:
+
+- `n` is the number of patients (or the top-level entity the request is about).
+- Same `n` and `seed` must give identical output. Use `rng` and `fake` only, never the
+  global `random`, `uuid4()`, `datetime.now()`, `date.today()` or Faker's relative-date
+  helpers. Derive dates from a fixed `ANCHOR`.
+- Return plain dicts, via `model_dump(exclude_none=True, mode="json")`.
+
+The full guidance the agent reads, including FHIR field-name traps and the sandbox import
+list, is the built-in `fhir-synth` skill: `fhir-synth skills fhir-synth`.
+
+## `fhir-synth run`
+
+```bash
+fhir-synth run gen.py [-n N] [--seed S] [-v R4B|STU3] [-e local|docker|process]
+                      [--out DIR] [--bundles] [--meta meta.yaml]
+                      [--no-determinism-check] [--timeout SECONDS]
+```
+
+The pipeline, and the `stage` a failure reports:
+
+| Stage | What happens |
+|---|---|
+| `checks` | Parse; require `generate_resources(n, seed)`; flag non-deterministic calls and bad `fhir.resources` import paths with a fix |
+| `execute` | Run in the chosen executor with `n` and `seed` |
+| `determinism` | Run again; fail if the output digest differs |
+| `validate` | Repair dangling references, validate every resource against its model and reference integrity. US Core gaps are reported but don't fail the run |
+| `done` | Write the run directory |
+
+Exit code is 1 on failure, so it works in CI.
+
+## Output
+
+```
+runs/brave-phoenix/
+  generator.py        the exact script
+  resources.ndjson    one resource per line
+  run.json            ok, stage, problems, validation summary, deterministic,
+                      code_sha256, n, seed, seconds
+  bundles/            with --bundles: patient_001.json, ... transaction Bundles
+```
+
+Bundle entries use `PUT Type/id`, so loading them twice into a FHIR server is safe.
+Shared resources (Organization, Practitioner, ...) go into every patient's bundle.
+
+## Executors
+
+| Executor | Isolation | Notes |
+|---|---|---|
+| `local` (default) | smolagents AST interpreter with an import allowlist. No filesystem, network or subprocess | Slower per operation than plain Python; fine up to thousands of patients |
+| `docker` | `docker run --network none --read-only --memory 1g --cpus 1 --pids-limit 128`, non-root | Builds a small image pinned to your `fhir.resources` and `faker` versions on first use |
+| `process` | None | A plain subprocess. Only for generators you've read |
+
+## Validate data you already have
+
+```bash
+fhir-synth validate data.ndjson   # or a Bundle, a JSON list, one resource
+```

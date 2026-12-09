@@ -1,0 +1,95 @@
+# Eval cases: each prompt carries checkable expectations.
+#   n        — exact number of Patient resources expected
+#   types    — resource types that must appear at least once
+#   codes    — groups of acceptable codes; each group must be hit by at least one
+#              Coding anywhere in the output. "E11*" means prefix match.
+cases:
+  - id: t2dm-a1c
+    prompt: "5 patients with type 2 diabetes, each with 3 HbA1c observations over the past year"
+    n: 5
+    types: [Patient, Condition, Observation]
+    codes: [["44054006", "E11*"], ["4548-4"]]
+
+  - id: htn-meds
+    prompt: "4 adult patients with hypertension, each with an office encounter, a blood pressure observation, and an antihypertensive medication request"
+    n: 4
+    types: [Patient, Condition, Encounter, Observation, MedicationRequest]
+    codes: [["38341003", "59621000", "I10*"], ["85354-9", "8480-6"]]
+
+  - id: peds-immunizations
+    prompt: "3 pediatric patients with immunization histories including MMR and DTaP"
+    n: 3
+    types: [Patient, Immunization]
+    codes: [["03"], ["20", "106", "107", "110", "120"]]
+
+  - id: penicillin-allergy
+    prompt: "3 patients with a documented penicillin allergy"
+    n: 3
+    types: [Patient, AllergyIntolerance]
+    codes: [["7980", "91936005", "764146007", "373270004"]]
+
+  - id: medicare-claims
+    prompt: "4 Medicare patients, each with insurance coverage and a claim for an office visit"
+    n: 4
+    types: [Patient, Coverage, Claim]
+    codes: []
+
+  - id: ckd-labs
+    prompt: "3 patients with chronic kidney disease stage 3 with eGFR and serum creatinine lab results"
+    n: 3
+    types: [Patient, Condition, Observation]
+    codes: [["433144002", "N18.3*", "700378005"], ["33914-3", "62238-1", "98979-8", "48642-3", "48643-1"], ["2160-0"]]
+
+  - id: pneumonia-inpatient
+    prompt: "2 patients each with an inpatient admission for pneumonia, including a chest x-ray procedure and a diagnostic report"
+    n: 2
+    types: [Patient, Encounter, Condition, Procedure, DiagnosticReport]
+    codes: [["233604007", "J18*", "J15*", "J13*"]]
+
+  - id: asthma-careplan
+    prompt: "4 patients with asthma, each with an albuterol prescription and an asthma care plan"
+    n: 4
+    types: [Patient, Condition, MedicationRequest, CarePlan]
+    codes: [["195967001", "J45*"]]
+
+  - id: sdoh-food
+    prompt: "3 patients with social determinants of health screening showing food insecurity"
+    n: 3
+    types: [Patient, Observation]
+    codes: [["88122-7", "88123-5", "88124-3", "88121-9"]]
+
+  - id: family-history
+    prompt: "3 patients with a family history of colon cancer"
+    n: 3
+    types: [Patient, FamilyMemberHistory]
+    codes: []
+
+  - id: vitals
+    prompt: "5 patients with vital signs: heart rate, body temperature, and BMI"
+    n: 5
+    types: [Patient, Observation]
+    codes: [["8867-4"], ["8310-5"], ["39156-5"]]
+
+  - id: depression-phq9
+    prompt: "3 patients with major depressive disorder and PHQ-9 total scores"
+    n: 3
+    types: [Patient, Condition, Observation]
+    codes: [["44261-6"]]
+
+  - id: careteam
+    prompt: "3 patients each with a care team that includes a primary care physician and their organization"
+    n: 3
+    types: [Patient, CareTeam, Practitioner, Organization]
+    codes: []
+
+  - id: longitudinal-copd
+    prompt: "2 patients with COPD followed over 3 years with yearly encounters and spirometry results"
+    n: 2
+    types: [Patient, Condition, Encounter, Observation]
+    codes: [["13645005", "J44*"]]
+
+  - id: mixed-cohort
+    prompt: "6 patients: 2 healthy, 2 with type 2 diabetes and hypertension, 2 with heart failure; include conditions and active medications"
+    n: 6
+    types: [Patient, Condition, MedicationRequest]
+    codes: [["44054006", "E11*"], ["38341003", "59621000", "I10*"], ["84114007", "I50*", "42343007"]]

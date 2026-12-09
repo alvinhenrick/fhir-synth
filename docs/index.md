@@ -1,69 +1,37 @@
-# FHIR Synth
+# fhir-synth
 
-Dynamic FHIR synthetic data generator using LLM-powered code generation and declarative rules (supports R4B, STU3).
+Synthetic FHIR test data you can describe in a sentence and reproduce byte for byte.
 
-Generate realistic synthetic healthcare data from natural language prompts. Tell it what you want, and it generates the code to create it.
-
-> *Inspired by [Synthea](https://github.com/synthetichealth/synthea). Created and designed by human. Code guided by AI, for AI.*
-
-## How It Works
+Your coding agent writes a small Python generator for the cohort you asked for. fhir-synth
+gives it the FHIR knowledge to write that generator well, then checks, runs and validates it.
+The generator is the artifact: commit it, review it, and rerun it with a different `n` or
+`seed` whenever you need more data.
 
 ```
-Your Prompt
-    ↓
-Skills Selection (keyword fuzzy matching / FAISS semantic)
-    ↓
-Code Generation (LLM via LiteLLM)          ── or ── DSPy Two-Stage Pipeline
-    ↓                                                  Stage 1: Clinical Plan
-FHIR Resources (Patient, Condition, etc.)              Stage 2: Code Synthesis
-    ↓
-FHIR Validation + Reference Integrity + US Core
-    ↓
-FHIR Bundles (JSON + NDJSON) — R4B or STU3
+"20 patients with CKD stage 3, eGFR and creatinine over 2 years"
+        │
+        ▼  agent reads skills + spec, writes gen.py
+generate_resources(n=20, seed=0) -> list[dict]
+        │
+        ▼  fhir-synth run gen.py
+static checks → execute (sandboxed) → execute again (determinism) → repair refs → validate
+        │
+        ▼
+runs/<name>/  generator.py  resources.ndjson  run.json  [bundles/]
 ```
 
-## Features
+No LLM runs inside fhir-synth unless you ask for one ([headless mode](guide/headless.md)).
 
-- **Natural Language → FHIR**: Describe what you need in plain English, get valid FHIR Bundles (R4B or STU3)
-- **Two-Stage Pipeline (DSPy)**: Optional clinical planning → code synthesis pipeline with [DSPy](https://dspy.ai/) for structured output and prompt optimization
-- **Skills System**: 16 built-in domain skills with fuzzy keyword matching (typo-tolerant) for realistic data
-- **LLM-Powered Code Generation**: Uses GPT-4, Claude, Bedrock, or 100+ providers via [LiteLLM](https://docs.litellm.ai/)
-- **Self-Healing Execution**: If generated code fails, errors are sent back to the LLM for automatic retry (up to 2 retries)
-- **Enhanced FHIR Validation**: Offline validation using `fhir.resources` Pydantic models — required fields, choice-type [x] checks, reference integrity, and US Core compliance
-- **Pluggable Executor Backends**: Local interpreter (default), Docker, E2B, or Blaxel cloud sandboxes via [smolagents](https://huggingface.co/docs/smolagents)
-- **Faker Integration**: Uses [Faker](https://faker.readthedocs.io/) for realistic demographic and clinical data
-- **EMPI Support**: Generate Person → Patient linkages across EMR systems
-- **Custom Metadata**: Add security labels, tags, profiles, and source via YAML config
-- **Multi-Version Support**: R4B (default) and STU3 via `--fhir-version` flag (case-insensitive)
+## Why a generator and not data
 
-## Install
+- **Reproducible.** Same `n` and `seed` give the same bytes. Bugs found against the data can be replayed.
+- **Reviewable.** A 150-line script is easier to check than 10,000 JSON resources.
+- **Cheap at scale.** The LLM is involved once. Going from 10 patients to 10,000 is a rerun.
+- **Typed.** Resources are built with [`fhir.resources`](https://github.com/nazrulworld/fhir.resources) models, so a wrong field fails while the generator runs.
 
-```bash
-# Install from GitHub (latest release) — includes AWS Bedrock (boto3) and the
-# DSPy two-stage pipeline (dspy>=3.2.1) as core dependencies.
-pip install git+https://github.com/alvinhenrick/fhir-synth.git@main
-```
+## Where to go next
 
-## Quick Example
-
-```bash
-# Generate 10 diabetic patients with labs (R4B by default)
-# → runs/brave_phoenix/ with prompt.txt, .py, .ndjson
-fhir-synth generate "10 diabetic patients with HbA1c observations"
-
-# Generate STU3 resources instead
-fhir-synth generate "10 patients with diabetes" --fhir-version stu3
-
-# Try without an API key (mock LLM for testing)
-fhir-synth generate "5 patients" --provider mock
-```
-
-## Next Steps
-
-- [Installation](getting-started/installation.md) — Set up FHIR Synth
-- [Quick Start](getting-started/quickstart.md) — Generate your first data
-- [Skills System](guide/skills.md) — Learn about built-in skills and create custom ones
-- [CLI Reference](guide/cli.md) — All commands and flags
-- [DSPy Pipeline](guide/pipeline.md) — Two-stage clinical planning with DSPy optimization
-- [Architecture](architecture.md) — System design and data flows
-
+- [Getting started](getting-started.md): connect Claude Code, Codex, VS Code, Cursor or PyCharm.
+- [Generators](guide/generators.md): the contract, `fhir-synth run`, output, sandboxing.
+- [MCP server](guide/mcp.md): tools and the skills extension.
+- [Skills](guide/skills.md): what ships, and how to write your own.

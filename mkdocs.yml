@@ -1,5 +1,5 @@
 site_name: FHIR Synth
-site_description: Dynamic FHIR synthetic data generator using LLM-powered code generation and declarative rules (supports R4B, STU3)
+site_description: Deterministic synthetic FHIR data from agent-written generators (R4B, STU3)
 site_url: https://alvinhenrick.github.io/fhir-synth/
 repo_url: https://github.com/alvinhenrick/fhir-synth
 repo_name: alvinhenrick/fhir-synth
@@ -70,26 +70,14 @@ markdown_extensions:
 
 nav:
   - Home: index.md
-  - Getting Started:
-      - Installation: getting-started/installation.md
-      - Quick Start: getting-started/quickstart.md
-  - User Guide:
-      - CLI Reference: guide/cli.md
-      - MCP Server: guide/mcp.md
-      - Skills System: guide/skills.md
-      - DSPy Pipeline: guide/pipeline.md
-      - Python API: guide/api.md
-      - Metadata Configuration: guide/metadata.md
-      - Metadata Quick Reference: guide/metadata-reference.md
-      - LLM Providers: guide/providers.md
-      - Code Quality & Robustness: guide/code-quality.md
-  - Architecture: architecture.md
-  - API Reference:
-      - Code Generator: api/code_generator.md
-      - Pipeline: api/pipeline.md
-      - Bundle: api/bundle.md
-      - FHIR Utils: api/fhir_utils.md
-      - LLM: api/llm.md
-      - FHIR Spec: api/fhir_spec.md
+  - Getting started: getting-started.md
+  - Guide:
+      - Generators: guide/generators.md
+      - MCP server: guide/mcp.md
+      - Skills: guide/skills.md
+      - Metadata: guide/metadata.md
+      - Headless mode: guide/headless.md
+      - Python API: guide/python.md
+  - Design:
+      - v2 simplification: design/v2-simplify.md
   - Changelog: changelog.md
-

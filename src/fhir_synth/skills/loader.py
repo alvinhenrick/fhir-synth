@@ -30,18 +30,17 @@ _BUILTIN_PACKAGE = "fhir_synth.skills.builtin"
 class Skill:
     """A parsed skill with metadata and body content.
 
-    Per the agentskills.io spec, ``description`` is the primary selection
-    signal — selectors tokenize / embed it to decide when the skill applies.
-    ``resource_types`` is an fhir-synth extension that gives the selector a
-    precise structural signal beyond the natural-language description.
+    Per the agentskills.io spec, ``description`` is what an agent (or the
+    headless model) reads to decide whether the skill applies.
+    ``resource_types`` is an fhir-synth extension: headless mode loads the
+    spec for these types into the prompt.
 
     Attributes:
         name: Unique skill identifier (lowercase, hyphens).
-        description: What the skill does and when to use it. Used by selectors
-            for matching.
+        description: What the skill does and when to use it.
         body: Markdown instruction body (loaded on demand).
         resource_types: FHIR resource types this skill covers.
-        always: Whether this skill is always included.
+        always: Whether headless mode always includes this skill.
         path: Filesystem path to the SKILL.md file.
         source: Origin of the skill (`"builtin"` or `"user"`).
     """
@@ -235,6 +234,10 @@ class SkillLoader:
             sum(1 for s in self._skills if s.source == "user"),
         )
         return self._skills
+
+    def get(self, name: str) -> Skill | None:
+        """Return the skill called *name*, or None."""
+        return next((s for s in self.discover() if s.name == name), None)
 
     def reset(self) -> None:
         """Clear the cached skill list, forcing re-discovery on next call."""
