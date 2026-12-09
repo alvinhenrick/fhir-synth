@@ -2,6 +2,27 @@
 
 <!-- version list -->
 
+## v2.0.0 (2026-12-09)
+
+### Documentation
+
+- Replace ASCII sketch with Mermaid diagrams
+  ([`e1d157a`](https://github.com/alvinhenrick/fhir-synth/commit/e1d157a5d11c0231853ffa26eeb1f41ed43de11f))
+
+### Features
+
+- Rebuild around agent-written, deterministic generators
+  ([`447da02`](https://github.com/alvinhenrick/fhir-synth/commit/447da026733ff9f5219819ff9886fec87374b4d3))
+
+### Breaking Changes
+
+- Removed the DSPy pipeline, `optimize`, `codegen` and `bundle` commands, the fhir-synth-mcp entry
+  point, FHIR_SYNTH_* env vars, the e2b/blaxel executors and bespoke Bedrock support. `generate` now
+  needs the [llm] extra and --model. Python modules moved: code_generator, pipeline, bundle,
+  fhir_utils and llm are gone; use fhir_synth.runner, fhir_synth.validation, fhir_synth.output and
+  fhir_synth.spec.
+
+
 ## v1.21.0 (2026-05-25)
 
 
