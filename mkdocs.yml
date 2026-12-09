@@ -78,6 +78,5 @@ nav:
       - Metadata: guide/metadata.md
       - Headless mode: guide/headless.md
       - Python API: guide/python.md
-  - Design:
-      - v2 simplification: design/v2-simplify.md
+  - Design: design.md
   - Changelog: changelog.md
