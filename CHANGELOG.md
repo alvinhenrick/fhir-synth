@@ -2,6 +2,24 @@
 
 <!-- version list -->
 
+## v2.1.0 (2026-12-10)
+
+### Continuous Integration
+
+- Only build and publish when semantic-release made a release
+  ([`4701130`](https://github.com/alvinhenrick/fhir-synth/commit/4701130c21981bdf21e371f6ef0c3bca8cb3c7c3))
+
+### Documentation
+
+- Present the design, drop the v2 working notes
+  ([`ffc730b`](https://github.com/alvinhenrick/fhir-synth/commit/ffc730b4e6dc0c21106bc7c99e3ef6a2307840ff))
+
+### Features
+
+- Reject codes that can't be real, and measure realism in the eval
+  ([`21dba3c`](https://github.com/alvinhenrick/fhir-synth/commit/21dba3c428dd808d445e41c7966924aef4bcc014))
+
+
 ## v2.0.0 (2026-12-09)
 
 ### Documentation
