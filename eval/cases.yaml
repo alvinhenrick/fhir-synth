@@ -93,3 +93,63 @@ cases:
     n: 6
     types: [Patient, Condition, MedicationRequest]
     codes: [["44054006", "E11*"], ["38341003", "59621000", "I10*"], ["84114007", "I50*", "42343007"]]
+
+  # ── realism: the data should behave like the request, not just parse ──
+  # realism — named checks from eval/realism.py; `temporal` runs on every case.
+  - id: htn-prevalence
+    prompt: "100 adults aged 40 to 80 where about 30% have hypertension; every hypertensive patient has an active hypertension condition and a blood pressure observation"
+    n: 100
+    types: [Patient, Condition, Observation]
+    codes: [["38341003", "59621000", "I10*"], ["85354-9", "8480-6", "8462-4"]]
+    realism:
+      - {check: proportion, condition: ["38341003", "59621000", "I10*"], low: 0.2, high: 0.4}
+      - {check: ages, min: 40, max: 80}
+      - {check: each_has, condition: ["38341003", "59621000", "I10*"], type: Observation, codes: ["85354-9", "8480-6", "8462-4"]}
+
+  - id: copd-trajectory
+    prompt: "10 patients with COPD followed yearly for 5 years, with an FEV1 measurement each year that declines over time for every patient"
+    n: 10
+    types: [Patient, Condition, Observation]
+    codes: [["13645005", "J44*"], ["20150-9", "20152-5", "20149-1", "19926-5"]]
+    realism:
+      - {check: trajectory, codes: ["20150-9", "20152-5"], min_count: 5, years: 4, direction: down}
+
+  - id: t2dm-longitudinal
+    prompt: "8 patients with type 2 diabetes diagnosed about 3 years ago, metformin prescribed at diagnosis, and an HbA1c every 6 months since diagnosis"
+    n: 8
+    types: [Patient, Condition, Observation, MedicationRequest]
+    codes: [["44054006", "E11*"], ["4548-4"]]
+    realism:
+      - {check: trajectory, codes: ["4548-4"], min_count: 6, years: 2.5}
+      - {check: started_after, condition: ["44054006", "E11*"], type: MedicationRequest, text: metformin, days: 60}
+
+  - id: deceased-elderly
+    prompt: "20 patients over 75 with yearly encounters; 5 of them have died, and nothing is recorded after a patient's death"
+    n: 20
+    types: [Patient, Encounter]
+    codes: []
+    realism:
+      - {check: deceased, low: 5, high: 5}
+      - {check: ages, min: 75, max: 110}
+      - {check: each_has, type: Encounter}
+
+  - id: prenatal
+    prompt: "15 women aged 18 to 45; 5 are currently pregnant and each pregnant patient has prenatal visit encounters"
+    n: 15
+    types: [Patient, Condition, Encounter]
+    codes: [["77386006", "Z33*", "Z34*", "O09*"]]
+    realism:
+      - {check: all_gender, gender: female}
+      - {check: ages, min: 18, max: 45}
+      - {check: count_with_condition, condition: ["77386006", "Z33*", "Z34*", "O09*"], low: 5, high: 5}
+      - {check: each_has, condition: ["77386006", "Z33*", "Z34*", "O09*"], type: Encounter}
+
+  - id: legacy-dirty
+    prompt: "50 patient records exported from a legacy EHR: about 20% are missing a phone number, about 10% are missing an address, and 3 of the 50 records are duplicates of other patients (same name and birth date, different ids)"
+    n: 50
+    types: [Patient]
+    codes: []
+    realism:
+      - {check: missing_rate, field: telecom, low: 0.1, high: 0.3}
+      - {check: missing_rate, field: address, low: 0.03, high: 0.2}
+      - {check: duplicates, min: 3}

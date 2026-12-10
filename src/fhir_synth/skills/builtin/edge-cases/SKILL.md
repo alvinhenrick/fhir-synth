@@ -19,7 +19,7 @@ Include these to ensure robustness:
   directives, goals of care.
 - BEHAVIORAL HEALTH: Substance use disorders (F10–F19 series), depression screening
   (PHQ-9 LOINC 44249-1), anxiety screening (GAD-7 LOINC 69737-5), suicide risk screening
-  (Columbia LOINC 93267-1), psychiatric diagnoses, psychotropic medications.
+  (C-SSRS screener LOINC 93373-9), psychiatric diagnoses, psychotropic medications.
 - DISABILITY & FUNCTIONAL STATUS: Include functional status observations, assistive device
   use, disability conditions. Use Observation category "functional-status".
 - RARE/CHRONIC CONDITIONS: Sickle cell (D57.1), Cystic fibrosis (E84.0), Lupus (M32.9),

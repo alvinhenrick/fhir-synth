@@ -45,6 +45,20 @@ def _track_cost() -> None:
     litellm.suppress_debug_info = True
 
 
+SCALE_N = 500
+
+
+def rerun_at_scale(code: str) -> dict[str, Any]:
+    """The generator is the product: the same code must stay valid at a much larger n."""
+    r = run_generator(code, n=SCALE_N, check_determinism=False)
+    patients = r.validation.get("resource_counts", {}).get("Patient", 0)
+    return {
+        "scale_ok": r.ok and patients >= SCALE_N,
+        "scale_seconds": r.seconds,
+        "scale_problem": "" if r.ok else "; ".join(r.problems)[:200],
+    }
+
+
 def run_generate(case: dict[str, Any], model: str) -> tuple[RunReport, int]:
     from fhir_synth.generate import generate
 
@@ -62,11 +76,16 @@ def run_host(case: dict[str, Any]) -> tuple[RunReport, int]:
     return run_generator(gen.read_text(), n=case["n"]), 0
 
 
+def _code_for(arm: str, case: dict[str, Any]) -> str:
+    return (HERE / "results" / arm / case["id"] / "gen.py").read_text()
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--arm", required=True, choices=["generate", "host"])
     ap.add_argument("--model", required=True)
     ap.add_argument("--only", nargs="*", default=None, help="case ids to run")
+    ap.add_argument("--no-scale", action="store_true", help=f"skip the n={SCALE_N} rerun")
     args = ap.parse_args()
 
     cases = yaml.safe_load((HERE / "cases.yaml").read_text())["cases"]
@@ -91,6 +110,8 @@ def main() -> None:
             row.update(ok=report.ok, stage=report.stage, attempts=attempts, **score(report, case))
             if not report.ok:
                 row["error"] = "; ".join(report.problems)[:300]
+            if report.ok and not args.no_scale:
+                row.update(rerun_at_scale(_code_for(args.arm, case)))
         except Exception as exc:  # noqa: BLE001
             row.update(ok=False, error=f"{type(exc).__name__}: {str(exc)[:300]}")
             traceback.print_exc()

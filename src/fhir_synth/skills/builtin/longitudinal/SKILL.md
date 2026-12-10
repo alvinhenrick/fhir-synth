@@ -124,7 +124,7 @@ Step 4: Spironolactone 25mg QD (RxNorm: 9997) → resistant HTN
 | Test | LOINC | Target |
 |---|---|---|
 | NT-proBNP | 33762-6 | <300 pg/mL (stable) |
-| LVEF (echo) | 18009-9 | >40% |
+| LVEF (echo) | 18043-0 | >40% |
 | Serum sodium | 2951-2 | 135–145 mEq/L |
 | BUN | 3094-0 | 7–20 mg/dL |
 | Weight | 29463-7 | Monitor daily (0.5kg increase = decompensation) |
