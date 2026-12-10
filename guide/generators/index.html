@@ -564,6 +564,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#terminology-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Terminology checks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#output" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -855,6 +866,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#terminology-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Terminology checks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#output" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -975,7 +997,7 @@ list, is the built-in <code>fhir-synth</code> skill: <code>fhir-synth skills fhi
 </tr>
 <tr>
 <td><code>validate</code></td>
-<td>Repair dangling references, validate every resource against its model and reference integrity. US Core gaps are reported but don't fail the run</td>
+<td>Repair dangling references; validate every resource against its model, reference integrity and the offline terminology checks. US Core gaps are reported but don't fail the run</td>
 </tr>
 <tr>
 <td><code>done</code></td>
@@ -984,6 +1006,35 @@ list, is the built-in <code>fhir-synth</code> skill: <code>fhir-synth skills fhi
 </tbody>
 </table>
 <p>Exit code is 1 on failure, so it works in CI.</p>
+<h2 id="terminology-checks">Terminology checks<a class="headerlink" href="#terminology-checks" title="Permanent link">&para;</a></h2>
+<p><code>validate</code> rejects codes that can't be right, offline:</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Catches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Required value sets</td>
+<td><code>gender: "robot"</code>, <code>status: "done"</code>, <code>telecom.use: "cell"</code>, with the allowed values in the message</td>
+</tr>
+<tr>
+<td>Check digits</td>
+<td>Invented LOINC and SNOMED CT codes, fake NPIs like <code>1234567890</code></td>
+</tr>
+<tr>
+<td>Code formats</td>
+<td>ICD-10-CM, RxNorm, CVX, CPT, HCPCS, NDC values that aren't shaped like codes</td>
+</tr>
+<tr>
+<td>System URIs</td>
+<td><code>http://www.loinc.org</code> and other near-misses, with the canonical URI</td>
+</tr>
+</tbody>
+</table>
+<p>A real code used for the wrong concept still passes. Catching that needs a terminology server.</p>
 <h2 id="output">Output<a class="headerlink" href="#output" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>runs/brave-phoenix/
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  generator.py        the exact script

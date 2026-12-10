@@ -970,9 +970,9 @@
 
 <h1 id="design">Design<a class="headerlink" href="#design" title="Permanent link">&para;</a></h1>
 <h2 id="the-idea">The idea<a class="headerlink" href="#the-idea" title="Permanent link">&para;</a></h2>
-<p>fhir-synth doesn't generate data. It helps an agent write a <strong>generator</strong>: a small, seeded Python
-script that produces the data. The agent brings the reasoning. fhir-synth brings FHIR knowledge
-and a strict judge. No LLM runs inside fhir-synth.</p>
+<p>You ask for a cohort and get the data right away, along with the <strong>generator</strong> that produced it: a
+small, seeded Python script that the agent writes and fhir-synth runs. The agent brings the
+reasoning. fhir-synth brings FHIR knowledge and a strict judge. No LLM runs inside fhir-synth.</p>
 <pre class="mermaid"><code>flowchart TB
     U(["You: '20 patients with CKD stage 3, eGFR and creatinine over 2 years'"])
     A["Your coding agent&lt;br/&gt;Claude Code, Codex, Cursor, PyCharm"]
@@ -984,7 +984,7 @@ and a strict judge. No LLM runs inside fhir-synth.</p>
     F -- "problems + fixes" --&gt; A
     F -- "3 · ok" --&gt; O
     O -. "rerun at any n, seed — no agent" .-&gt; F</code></pre>
-<p>Why a generator rather than data:</p>
+<p>Why the data comes with a generator:</p>
 <ul>
 <li><strong>Reproducible.</strong> Same <code>n</code> and <code>seed</code> give the same bytes, so a bug found against the data can be replayed.</li>
 <li><strong>Reviewable.</strong> A short script is easier to check than thousands of JSON resources.</li>
@@ -1027,7 +1027,7 @@ and a strict judge. No LLM runs inside fhir-synth.</p>
 </tr>
 <tr>
 <td><strong>Validation</strong></td>
-<td>Model validity and reference integrity. US Core coverage is reported but advisory</td>
+<td>Model validity, reference integrity, and offline terminology: required value sets, LOINC/SNOMED/NPI check digits, code formats. US Core coverage is reported but advisory</td>
 </tr>
 <tr>
 <td><strong>Output</strong></td>
@@ -1097,7 +1097,8 @@ second execution with the same seed catches anything that slips through.</p>
 </ul>
 <h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>fhir.resources</code> checks structure, not terminology. A made-up code in the right shape passes.</li>
+<li>Terminology checks are offline: they reject codes that can't be right, not real codes used for the
+  wrong concept.</li>
 <li>US Core coverage is advisory.</li>
 <li>R4B and STU3.</li>
 </ul>
