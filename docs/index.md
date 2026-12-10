@@ -2,10 +2,10 @@
 
 Synthetic FHIR test data you can describe in a sentence and reproduce byte for byte.
 
-Your coding agent writes a small Python generator for the cohort you asked for. fhir-synth
-gives it the FHIR knowledge to write that generator well, then checks, runs and validates it.
-The generator is the artifact: commit it, review it, and rerun it with a different `n` or
-`seed` whenever you need more data.
+Ask for a cohort and you get two things: the FHIR data, validated and ready to load, and the
+small Python generator that produced it. Your coding agent writes the generator. fhir-synth gives
+it the FHIR knowledge to write it well, then checks, runs and validates it. Keep the generator:
+rerun it with a different `n` or `seed` whenever you need more data, without the agent.
 
 ```mermaid
 flowchart TB
@@ -23,7 +23,7 @@ flowchart TB
 
 No LLM runs inside fhir-synth unless you ask for one ([headless mode](guide/headless.md)).
 
-## Why a generator and not data
+## Why the data comes with a generator
 
 - **Reproducible.** Same `n` and `seed` give the same bytes. Bugs found against the data can be replayed.
 - **Reviewable.** A 150-line script is easier to check than 10,000 JSON resources.

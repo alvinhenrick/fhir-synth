@@ -93,6 +93,20 @@ No `open`, `eval`, `exec`, `__import__`, network or filesystem. No `from __futur
 - Use real codes only: ICD-10-CM and SNOMED CT for conditions, LOINC for observations,
   RxNorm for meds, CVX for vaccines, CPT for procedures and claims, UCUM for units.
   System URIs and common codes are in `references/terminology.md`.
+- Codes are checked. `fhir-synth run` rejects LOINC, SNOMED CT and NPI values with a bad check
+  digit, malformed ICD-10/RxNorm/CVX/CPT codes, misspelled system URIs, and `code` fields
+  outside their required value set (`gender`, `status`, `intent`, ...). Take codes from the
+  skills; don't invent them. For NPIs, compute the check digit:
+
+  ```python
+  def npi(rng):
+      base = str(rng.randint(100000000, 999999999))
+      total = 0
+      for i, ch in enumerate(reversed("80840" + base)):
+          d = int(ch) * (2 if i % 2 == 0 else 1)
+          total += d - 9 if d > 9 else d
+      return base + str((10 - total % 10) % 10)
+  ```
 - Vary demographics, dates and values with `rng`. Keep values clinically consistent
   (HbA1c tracks diabetes control, meds match the conditions).
 - Reference fields by resource: `references/reference-map.md`.

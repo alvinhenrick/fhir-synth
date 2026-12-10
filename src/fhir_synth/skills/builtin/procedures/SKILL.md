@@ -27,7 +27,7 @@ Use dual coding when possible:
 **Orthopedic:**
 - 27447 Total knee arthroplasty (SNOMED 609588000)
 - 27130 Total hip arthroplasty (SNOMED 52734007)
-- 27245 ORIF femur fracture (SNOMED 179097006)
+- 27245 ORIF femur fracture (SNOMED 57470004)
 - 29881 Knee arthroscopy with meniscectomy (SNOMED 112727005)
 
 **Cardiology:**
@@ -53,7 +53,7 @@ Use dual coding when possible:
 
 **Urology:**
 - 52601 TURP (SNOMED 90199006)
-- 50590 Lithotripsy (SNOMED 236990002)
+- 50590 Lithotripsy (SNOMED 274446006)
 
 **Dermatology / Minor:**
 - 11102 Skin biopsy punch (SNOMED 240977001)

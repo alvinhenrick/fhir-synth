@@ -2,9 +2,9 @@
 
 ## The idea
 
-fhir-synth doesn't generate data. It helps an agent write a **generator**: a small, seeded Python
-script that produces the data. The agent brings the reasoning. fhir-synth brings FHIR knowledge
-and a strict judge. No LLM runs inside fhir-synth.
+You ask for a cohort and get the data right away, along with the **generator** that produced it: a
+small, seeded Python script that the agent writes and fhir-synth runs. The agent brings the
+reasoning. fhir-synth brings FHIR knowledge and a strict judge. No LLM runs inside fhir-synth.
 
 ```mermaid
 flowchart TB
@@ -20,7 +20,7 @@ flowchart TB
     O -. "rerun at any n, seed — no agent" .-> F
 ```
 
-Why a generator rather than data:
+Why the data comes with a generator:
 
 - **Reproducible.** Same `n` and `seed` give the same bytes, so a bug found against the data can be replayed.
 - **Reviewable.** A short script is easier to check than thousands of JSON resources.
@@ -46,7 +46,7 @@ def generate_resources(n: int = 10, seed: int = 0) -> list[dict]: ...
 | **Spec** | Field names, types, cardinality and exact import paths for any resource type |
 | **Runner** | The judge: checks, runs, checks determinism, repairs references, validates |
 | **Sandbox** | Where generator code runs |
-| **Validation** | Model validity and reference integrity. US Core coverage is reported but advisory |
+| **Validation** | Model validity, reference integrity, and offline terminology: required value sets, LOINC/SNOMED/NPI check digits, code formats. US Core coverage is reported but advisory |
 | **Output** | NDJSON, optional per-patient transaction Bundles, and `run.json` |
 | **Surfaces** | MCP server, CLI, Python API, and an optional headless mode |
 
@@ -97,6 +97,7 @@ The generator is code an LLM wrote, so the default executor doesn't trust it.
 
 ## Limits
 
-- `fhir.resources` checks structure, not terminology. A made-up code in the right shape passes.
+- Terminology checks are offline: they reject codes that can't be right, not real codes used for the
+  wrong concept.
 - US Core coverage is advisory.
 - R4B and STU3.

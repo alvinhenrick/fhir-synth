@@ -1,12 +1,16 @@
 # fhir-synth eval
 
-15 cases in `cases.yaml`. Each one has checkable expectations: exact patient count,
-required resource types, and required codes. Every arm is scored the same way:
+21 cases in `cases.yaml`, scored on four axes:
 
-- **quality**: fhir-synth's own validation (model validity + reference integrity)
-- **deterministic**: two runs with `seed=0` give identical output
-- **adherence**: right patient count, types present, codes present
+- **ok**: the run passes fhir-synth's own validation: models, references, terminology
+- **adherence**: right patient count, requested resource types, requested codes
+- **realism**: the data behaves like the request: prevalence within range, per-patient
+  trajectories, nothing before birth or after death, requested missing data and duplicates
+  (`realism.py`; `temporal` runs on every case)
+- **scale**: the same generator rerun at n=500 still passes. The code is the product, so it
+  has to keep working when you ask it for more.
 
+Determinism is checked on every run.
 ## Arms
 
 **generate**: fhir-synth's headless LLM loop.
@@ -33,6 +37,6 @@ python eval/summarize.py
 
 ## Known limits
 
-The suite saturates: valid, on-request data is the bar it measures. It doesn't measure
-clinical realism (distributions, longitudinal consistency). `fhir.resources` checks types
-but not value-set bindings, so `gender: "robot"` passes. Terminology validation is a gap.
+Terminology checks reject codes that can't be right, not real codes used for the wrong
+concept; per-case `codes` cover that for the codes each prompt asks for. Realism checks are
+coarse by design (ranges, not distributions) so they don't punish reasonable choices.

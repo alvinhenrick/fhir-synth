@@ -2,10 +2,11 @@
 
 Synthetic FHIR test data you can describe in a sentence and reproduce byte for byte.
 
-Your coding agent (Claude Code, Codex, Cursor, Copilot, PyCharm's AI Assistant) writes a small Python
-generator for the cohort you asked for. fhir-synth gives it the FHIR knowledge to write that generator
-well, then checks, runs and validates it. The generator is the artifact: commit it, review it, and rerun
-it with a different `n` or `seed` whenever you need more data.
+Ask for a cohort and you get two things: the FHIR data, validated and ready to load, and the small
+Python generator that produced it. Your coding agent (Claude Code, Codex, Cursor, Copilot, PyCharm's AI
+Assistant) writes the generator. fhir-synth gives it the FHIR knowledge to write it well, then checks,
+runs and validates it. Keep the generator: rerun it with a different `n` or `seed` whenever you need more
+data, without the agent.
 
 ```mermaid
 flowchart TB
@@ -184,7 +185,9 @@ and the headless loop, produce valid, deterministic, on-request data on all of t
 
 ## Limits worth knowing
 
-- `fhir.resources` validates structure, not terminology bindings. A made-up code in the right shape passes.
+- Terminology checks are offline. They catch codes that can't be right (bad LOINC/SNOMED/NPI check
+  digits, malformed ICD-10/RxNorm/CVX/CPT, `code` fields outside their required value set), but a
+  real code used for the wrong concept still passes. There's no terminology server.
 - US Core compliance is reported but advisory.
 - R4B and STU3 only.
 

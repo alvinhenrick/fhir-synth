@@ -5,11 +5,15 @@ Two independent axes:
               (US Core reported separately; it's advisory).
   adherence — did the output contain what the prompt asked for: patient count,
               resource types, clinical codes.
+  realism   — does the data behave like the request: prevalence, trajectories,
+              dates in order, requested messiness (eval/realism.py).
 """
 
 from __future__ import annotations
 
 from typing import Any
+
+from realism import realism
 
 from fhir_synth.runner import RunReport
 
@@ -62,4 +66,6 @@ def score(report: RunReport, case: dict[str, Any]) -> dict[str, Any]:
         "code_hit": round(code_hit, 4),
         "missing_types": [t for t in want_types if t not in types],
         "resource_count": len(resources),
+        "terminology_invalid": v.get("terminology_invalid", 0),
+        **realism(resources, case),
     }

@@ -13,7 +13,7 @@ Generate the foundational resources that other clinical resources reference.
 
 Individual healthcare providers:
 - **Identifier**: NPI (system = http://hl7.org/fhir/sid/us-npi), 10-digit numeric.
-  Generate realistic-looking NPIs (e.g., "1234567890"). Include DEA number for prescribers.
+  NPIs are 10 digits with a Luhn check digit computed over "80840" + the first 9 digits; fhir-synth rejects invalid ones. Generate them with `npi = base9 + str(luhn("80840" + base9))` (e.g. 1234567893). Include DEA number for prescribers.
 - **Name**: Use Faker for realistic names; include prefix (Dr., NP, PA).
 - **Qualification**: Include code from http://terminology.hl7.org/CodeSystem/v2-0360
   (MD, DO, NP, PA, RN, PharmD, DDS, DPM).
