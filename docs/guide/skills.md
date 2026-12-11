@@ -17,6 +17,7 @@ fhir-synth skills fhir-synth --file references/terminology.md
 | `patient-variation` | Demographics, identifiers, US Core Patient fields |
 | `vitals-and-labs`, `comorbidity`, `medications`, `allergies-immunizations`, `procedures`, `encounters` | Clinical content with LOINC, SNOMED, ICD-10, RxNorm, CVX, CPT codes |
 | `careplan-goals`, `care-team`, `diagnostics-documents`, `family-history`, `sdoh` | Care coordination and context |
+| `clinical-notes` | Notes whose text agrees with the coded data, with an answer key (`context.related`) and assertion status, for testing NLP extraction |
 | `coverage`, `claims-eob` | Payers, claims, EOBs |
 | `longitudinal`, `edge-cases`, `provenance-data-quality` | Time, unusual patients, messy data |
 | `empi` | One person across several EMRs: Person → Patient links |

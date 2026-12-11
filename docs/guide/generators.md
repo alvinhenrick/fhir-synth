@@ -62,7 +62,7 @@ flowchart LR
 | `checks` | Parse; require `generate_resources(n, seed)`; flag non-deterministic calls and bad `fhir.resources` import paths with a fix |
 | `execute` | Run in the chosen executor with `n` and `seed` |
 | `determinism` | Run again; fail if the output digest differs |
-| `validate` | Repair dangling references; validate every resource against its model, reference integrity and the offline terminology checks. US Core gaps are reported but don't fail the run |
+| `validate` | Repair dangling references; validate every resource against its model, reference integrity, the offline terminology checks and the note checks. US Core gaps are reported but don't fail the run |
 | `done` | Write the run directory |
 
 Exit code is 1 on failure, so it works in CI.
@@ -79,6 +79,22 @@ Exit code is 1 on failure, so it works in CI.
 | System URIs | `http://www.loinc.org` and other near-misses, with the canonical URI |
 
 A real code used for the wrong concept still passes. Catching that needs a terminology server.
+
+## Note checks
+
+For every DocumentReference with a text attachment, `validate` rejects note text that
+contradicts the coded data:
+
+| Check | Catches |
+|---|---|
+| Identity | "40-year-old female" when the Patient is a 75-year-old man on the note's date; another patient's full name |
+| Numbers | "HbA1c 8.2%", "BP 148/92", HR, weight, BMI, eGFR, LDL or SpO2 values that match none of the patient's Observations on or before the note. Goals ("goal <7%") are skipped |
+| Answer key | A `context.related` entry for another patient; a `display` that isn't in the text; a refuted Condition that isn't negated; a family history entry with no relative in its sentence |
+| Encounter | A note dated outside its encounter (discharge notes may trail by 2 days), or linked to another patient's encounter |
+
+PDFs and links aren't read, and a note without an encounter or answer key isn't required to
+have one. Whether a note mentions everything it should is a quality question, measured by
+the eval, not enforced here. See the `clinical-notes` skill.
 
 ## Output
 

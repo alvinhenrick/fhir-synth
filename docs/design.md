@@ -46,7 +46,7 @@ def generate_resources(n: int = 10, seed: int = 0) -> list[dict]: ...
 | **Spec** | Field names, types, cardinality and exact import paths for any resource type |
 | **Runner** | The judge: checks, runs, checks determinism, repairs references, validates |
 | **Sandbox** | Where generator code runs |
-| **Validation** | Model validity, reference integrity, and offline terminology: required value sets, LOINC/SNOMED/NPI check digits, code formats. US Core coverage is reported but advisory |
+| **Validation** | Model validity, reference integrity, offline terminology (required value sets, LOINC/SNOMED/NPI check digits, code formats), and clinical notes that contradict the coded data. US Core coverage is reported but advisory |
 | **Output** | NDJSON, optional per-patient transaction Bundles, and `run.json` |
 | **Surfaces** | MCP server, CLI, Python API, and an optional headless mode |
 

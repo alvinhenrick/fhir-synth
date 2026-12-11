@@ -28,9 +28,9 @@ def main() -> None:
         rows[arm].append(r)
 
     arms = [a for a in ORDER if a in rows] + [a for a in rows if a not in ORDER]
-    print("| arm | n | ok | deterministic | adherence | realism | fidelity | scales |"
+    print("| arm | n | ok | deterministic | adherence | realism | fidelity | notes | scales |"
           " first-try ok | avg attempts | avg sec | total $ |")
-    print("|---|---|---|---|---|---|---|---|---|---|---|---|")
+    print("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for a in arms:
         rs = rows[a]
         ok = [r for r in rs if r.get("ok")]
@@ -40,15 +40,15 @@ def main() -> None:
 
         first = sum(1 for r in rs if r.get("ok") and r.get("attempts", 1) <= 1)
 
-        def fid(pool: list[dict]) -> str:
-            scored = [r["fidelity"] for r in pool if "fidelity" in r]
+        def fid(pool: list[dict], key: str = "fidelity") -> str:
+            scored = [r[key] for r in pool if key in r]
             return f"{mean(scored):.3f} ({len(scored)})" if scored else "–"
 
         print(
             f"| {a} | {len(rs)} | {len(ok)}/{len(rs)} "
             f"| {sum(1 for r in rs if r.get('deterministic'))}/{len(rs)} "
             f"| {m('adherence', rs):.3f} | {m('realism', rs):.3f} "
-            f"| {fid(rs)} "
+            f"| {fid(rs)} | {fid(rs, 'notes')} "
             f"| {sum(1 for r in rs if r.get('scale_ok'))}/{len(rs)} "
             f"| {first}/{len(rs)} | {m('attempts', rs):.1f} | {m('seconds', rs):.0f} "
             f"| {sum(r.get('cost_usd', 0) for r in rs):.2f} |"
@@ -86,6 +86,13 @@ def main() -> None:
         for r in rows[a]:
             for check, detail in (r.get("fidelity_detail") or {}).items():
                 mark = "✗" if check in r.get("fidelity_failed", []) else "✓"
+                print(f"- {a} / {r['case']} {mark} {check}: {detail}")
+
+    print("\nNotes (consistency with the coded data, on the case's own run)\n")
+    for a in arms:
+        for r in rows[a]:
+            for check, detail in (r.get("notes_detail") or {}).items():
+                mark = "✗" if check in r.get("notes_failed", []) else "✓"
                 print(f"- {a} / {r['case']} {mark} {check}: {detail}")
 
 
