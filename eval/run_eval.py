@@ -13,7 +13,9 @@
     python eval/summarize.py
 
 Built on Pydantic Evals: each case in cases.yaml is a `Case`, the arm is the task, and the
-scores are evaluators. Every case runs at its own n with seed=0 and the determinism check
+scores are evaluators. The headless arm runs each case 3 times (`--repeat`), because the
+model writes a different generator each time; summarize.py reports how many runs pass. A
+host gen.py is scored once: rescoring the same file measures nothing. Every case runs at its own n with seed=0 and the determinism check
 on. Then the generator is rerun bigger: n=1,000 for cases with `fidelity` checks (scored
 against eval/reference.yaml), n=500 otherwise. The generator is the product, so it has to
 hold up at scale.
@@ -43,7 +45,7 @@ from pydantic_evals.evaluators import (  # noqa: E402
     Evaluator,
     EvaluatorContext,
 )
-from score import score  # noqa: E402
+from score import run_passed, score  # noqa: E402
 
 from fhir_synth.runner import RunReport, run_generator  # noqa: E402
 
@@ -80,21 +82,23 @@ class CaseInput:
 # ── the task: run one arm on one case, return a flat result row ──────────
 
 
-def run_generate(case: dict[str, Any], model: str) -> tuple[RunReport, int]:
+def run_generate(case: dict[str, Any], model: str, run: int) -> tuple[RunReport, int, str]:
     from fhir_synth.generate import generate
 
     result = generate(case["prompt"], model=model, n=case["n"])
     out = HERE / "results" / "generate" / case["id"]
     out.mkdir(parents=True, exist_ok=True)
-    (out / "gen.py").write_text(result.code)
-    return result.report, result.attempts
+    (out / "gen.py").write_text(result.code)  # the latest run
+    (out / f"gen-{run}.py").write_text(result.code)
+    return result.report, result.attempts, result.code
 
 
-def run_host(case: dict[str, Any]) -> tuple[RunReport, int]:
+def run_host(case: dict[str, Any]) -> tuple[RunReport, int, str]:
     gen = HERE / "results" / "host" / case["id"] / "gen.py"
     if not gen.exists():
         raise RuntimeError(f"agent produced no {gen}")
-    return run_generator(gen.read_text(), n=case["n"]), 0
+    code = gen.read_text()
+    return run_generator(code, n=case["n"]), 0, code
 
 
 def rerun_bigger(code: str, case: dict[str, Any]) -> dict[str, Any]:
@@ -128,28 +132,38 @@ def sample_patient(resources: list[dict[str, Any]], limit: int = 6000) -> str:
 
 def make_task(arm: str, model: str, cases: dict[str, dict[str, Any]], args: argparse.Namespace):
     out = HERE / "results" / f"{arm}.jsonl"
+    batch = time.strftime("%Y%m%dT%H%M%S")  # groups this invocation's runs for summarize.py
+    runs: dict[str, int] = {}
 
     def task(inp: CaseInput) -> dict[str, Any]:
         case = cases[inp.id]
+        runs[inp.id] = run = runs.get(inp.id, 0) + 1
         _cost.update(usd=0.0, calls=0)
         t0 = time.time()
-        row: dict[str, Any] = {"arm": arm, "model": model, "case": inp.id}
+        row: dict[str, Any] = {
+            "arm": arm,
+            "model": model,
+            "case": inp.id,
+            "batch": batch,
+            "run": run,
+        }
         try:
-            report, attempts = run_generate(case, model) if arm == "generate" else run_host(case)
+            report, attempts, code = (
+                run_generate(case, model, run) if arm == "generate" else run_host(case)
+            )
             row.update(ok=report.ok, stage=report.stage, attempts=attempts, **score(report, case))
             if case.get("notes"):
                 row.update(notes(report.resources) if report.ok else {"notes": 0.0})
             if not report.ok:
                 row["error"] = "; ".join(report.problems)[:300]
             elif not args.no_scale:
-                row.update(
-                    rerun_bigger((HERE / "results" / arm / inp.id / "gen.py").read_text(), case)
-                )
+                row.update(rerun_bigger(code, case))
             if report.ok and args.judge:
                 row["_sample"] = sample_patient(report.resources)
         except Exception as exc:  # noqa: BLE001
             row.update(ok=False, error=f"{type(exc).__name__}: {str(exc)[:300]}")
             traceback.print_exc()
+        row["passed"] = run_passed(row)
         row.update(
             seconds=round(time.time() - t0, 1),
             cost_usd=round(_cost["usd"], 4),
@@ -214,6 +228,7 @@ def main() -> None:
     ap.add_argument("--no-scale", action="store_true", help="skip the bigger rerun (and fidelity)")
     ap.add_argument("--judge", default=None, help="pydantic-ai model for the advisory LLM judge")
     ap.add_argument("--concurrency", type=int, default=1, help="cases run at once (host arm)")
+    ap.add_argument("--repeat", type=int, default=3, help="runs per case (headless arm)")
     args = ap.parse_args()
 
     raw = yaml.safe_load((HERE / "cases.yaml").read_text())["cases"]
@@ -228,6 +243,8 @@ def main() -> None:
     if args.arm == "generate":
         _track_cost()  # one running total, so cost per case needs concurrency 1
         args.concurrency = 1
+    else:
+        args.repeat = 1  # the same gen.py scores the same every time
 
     evaluators: list[Evaluator[CaseInput, Row, Row]] = [Scores()]
     if args.judge:
@@ -244,6 +261,7 @@ def main() -> None:
         make_task(args.arm, args.model, cases, args),
         name=f"{args.arm}:{args.model}",
         max_concurrency=args.concurrency,
+        repeat=args.repeat,
     )
     report.print(include_durations=False, include_averages=True)
     if args.judge:
@@ -254,7 +272,7 @@ def main() -> None:
                     row = {
                         "arm": args.arm,
                         "judge": args.judge,
-                        "case": c.name,
+                        "case": c.name.split(" [")[0],  # repeats are named "id [k/n]"
                         "plausible": verdict.value,
                         "reason": verdict.reason,
                     }
