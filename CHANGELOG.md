@@ -2,6 +2,19 @@
 
 <!-- version list -->
 
+## v2.7.0 (2026-12-11)
+
+### Documentation
+
+- A runnable example generator, and an accurate eval summary
+  ([`6a7bfba`](https://github.com/alvinhenrick/fhir-synth/commit/6a7bfba04d115c126ef2a4a2f3104870aaffce83))
+
+### Features
+
+- **cli**: Add --version, and report the version from the MCP server
+  ([`7438c5a`](https://github.com/alvinhenrick/fhir-synth/commit/7438c5aa87be991279ddca59879c7028af28262b))
+
+
 ## v2.6.0 (2026-12-11)
 
 ### Features

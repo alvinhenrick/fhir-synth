@@ -10,7 +10,7 @@ from fhir_synth.runner import RunReport, run_generator
 from fhir_synth.spec import get_fhir_version, set_fhir_version, spec_summary
 from fhir_synth.validation import validate
 
-__version__ = "2.6.0"
+__version__ = "2.7.0"
 
 __all__ = [
     "RunReport",
