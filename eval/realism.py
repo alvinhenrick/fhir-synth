@@ -10,6 +10,8 @@ from collections import defaultdict
 from datetime import date, datetime
 from typing import Any
 
+from fhir_synth.validation.timeline import check_resources as check_timeline
+
 Resources = list[dict[str, Any]]
 
 _DATE_FIELDS = (
@@ -108,23 +110,8 @@ def _anchor(res: Resources) -> date:
 
 
 def temporal(res: Resources, _: dict[str, Any]) -> tuple[bool, str]:
-    """Nothing before birth or after death; periods end after they start."""
-    pats = _patients(res)
-    bad = []
-    for r in res:
-        p = pats.get(_patient_of(r) or "")
-        if r.get("resourceType") == "Patient" or not p:
-            continue
-        born, died = _d(p.get("birthDate")), _d(p.get("deceasedDateTime"))
-        for d in _dates(r):
-            if (born and d < born) or (died and d > died):
-                bad.append(f"{r['resourceType']}/{r.get('id')}")
-                break
-        for f in _PERIOD_FIELDS:
-            per = r.get(f) or {}
-            s, e = _d(per.get("start")), _d(per.get("end"))
-            if s and e and e < s:
-                bad.append(f"{r['resourceType']}/{r.get('id')} {f}")
+    """Nothing before birth or after death; periods end after they start (the runner's check)."""
+    bad = [f"{t['resourceType']}/{t['id']}" for t in check_timeline(res)]
     return not bad, f"{len(bad)} out of order" + (f", e.g. {bad[0]}" if bad else "")
 
 

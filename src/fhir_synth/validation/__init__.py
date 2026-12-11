@@ -1,4 +1,4 @@
-"""Validate FHIR resources: model validity, references, terminology, notes, US Core coverage."""
+"""Validate FHIR resources: model validity, references, terminology, timeline, notes, US Core."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from fhir_synth.validation.fhir import (
 )
 from fhir_synth.validation.notes import check_resources as check_notes
 from fhir_synth.validation.terminology import check_resources as check_terminology
+from fhir_synth.validation.timeline import check_resources as check_timeline
 from fhir_synth.validation.us_core import validate_us_core
 
 MAX_MESSAGES = 20
@@ -22,13 +23,15 @@ def validate(resources: list[dict[str, Any]]) -> dict[str, Any]:
 
     `ok` is True when every resource passes its `fhir.resources` model, every
     internal reference resolves, no code fails the offline terminology checks
-    (required bindings, check digits, code formats), and no clinical note
-    contradicts the coded data (stated age or sex, lab values, answer key).
+    (required bindings, check digits, code formats), nothing is dated before the
+    patient's birth or after their death (and no period ends before it starts), and no
+    clinical note contradicts the coded data (stated age or sex, lab values, answer key).
     US Core must-support coverage is reported but advisory — synthetic data often
     doesn't need full US Core.
     """
     vr = validate_resources(resources)  # includes broken references
     tx = check_terminology(resources)
+    tl = check_timeline(resources)
     nt = check_notes(resources)
     uc = validate_us_core(resources)
 
@@ -46,18 +49,24 @@ def validate(resources: list[dict[str, Any]]) -> dict[str, Any]:
         for t in tx[: max(0, MAX_MESSAGES - len(errors))]
     ]
     errors += [
+        f"{t['resourceType']}/{t['id']} timeline: {'; '.join(t['problems'][:3])}"
+        for t in tl[: max(0, MAX_MESSAGES - len(errors))]
+    ]
+    errors += [
         f"{n['resourceType']}/{n['id']} note: {'; '.join(n['problems'][:3])}"
         for n in nt[: max(0, MAX_MESSAGES - len(errors))]
     ]
     invalid_ids = {(e["resourceType"], e["id"]) for e in vr.errors}
     invalid_ids |= {(t["resourceType"], t["id"]) for t in tx}
+    invalid_ids |= {(t["resourceType"], t["id"]) for t in tl}
     invalid_ids |= {(n["resourceType"], n["id"]) for n in nt}
     return {
-        "ok": vr.is_valid and not tx and not nt,
+        "ok": vr.is_valid and not tx and not tl and not nt,
         "resource_count": vr.total,
         "resource_counts": counts,
         "invalid": len(invalid_ids),
         "terminology_invalid": len(tx),
+        "timeline_invalid": len(tl),
         "notes_inconsistent": len(nt),
         "errors": errors,
         "us_core_compliance": round(uc.compliance_rate, 3),
@@ -94,6 +103,7 @@ def parse_payload(text: str) -> list[dict[str, Any]]:
 __all__ = [
     "check_notes",
     "check_terminology",
+    "check_timeline",
     "parse_payload",
     "repair_references",
     "validate",

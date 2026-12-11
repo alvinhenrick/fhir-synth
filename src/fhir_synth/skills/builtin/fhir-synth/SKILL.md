@@ -111,6 +111,9 @@ and assignments too: `[a, *rest]` and `(a, *rest)` silently nest the list (use `
           total += d - 9 if d > 9 else d
       return base + str((10 - total % 10) % 10)
   ```
+- Dates are checked against the patient's life: nothing before `birthDate`, nothing after
+  `deceasedDateTime`, and no period ending before it starts. Compute event dates forward
+  from birthDate (birth + age at onset), not back from today.
 - Notes are checked too. When a DocumentReference carries text, `fhir-synth run` rejects a
   stated age or sex that doesn't match the Patient, lab and vital values no Observation has,
   answer-key `display` strings missing from the text, and visit diagnoses or drugs the note
