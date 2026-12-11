@@ -127,3 +127,31 @@ def test_worse_retry_falls_back_to_the_generator_that_passed_at_n(
     result = gen.generate("10 patients", model="fake", n=10, max_attempts=2)
     assert result.report.ok and "85221008" in result.code
     assert result.attempts == 2 and any("85221008" in p for p in result.probe_problems)
+
+
+# Honours n up to 120 patients, then silently stops: valid at any n, short at scale.
+CAPPED = """
+def generate_resources(n: int = 3, seed: int = 0) -> list[dict]:
+    return [{"resourceType": "Patient", "id": f"p{i}", "gender": "male",
+             "birthDate": "1970-01-01"} for i in range(min(n, 120))]
+"""
+
+
+def test_probe_catches_a_generator_that_caps_the_patient_count(
+    monkeypatch: pytest.MonkeyPatch, good_generator: str
+) -> None:
+    llm = _scripted(monkeypatch, CAPPED, good_generator)
+    result = gen.generate("10 patients", model="fake", n=10)
+    assert result.attempts == 2
+    assert "n=200 produced 120 Patient resources" in llm.calls[2][1]
+
+
+def test_probe_count_not_enforced_when_n_isnt_patients(monkeypatch: pytest.MonkeyPatch) -> None:
+    families = """
+def generate_resources(n: int = 3, seed: int = 0) -> list[dict]:
+    return [{"resourceType": "Patient", "id": f"p{i}", "gender": "male",
+             "birthDate": "1970-01-01"} for i in range(min(n, 120) * 2)]
+"""
+    _scripted(monkeypatch, families)
+    result = gen.generate("10 families", model="fake", n=10)  # 20 patients for n=10
+    assert result.attempts == 1 and not result.probe_problems
