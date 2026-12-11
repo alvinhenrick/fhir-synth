@@ -13,6 +13,8 @@ Generate data that reflects real-world population diversity:
   24% 45–64, 11% 65–74, 8% 75+; adults only: `sample_adult`). Include neonates and infants
   when the cohort covers children.
 - GENDER & SEX: Use FHIR administrative gender (male, female, other, unknown).
+  Pick given names that fit it: `fake.first_name_female()` / `fake.first_name_male()`, not
+  `fake.first_name()`, which ignores sex ("William", female, reads as an error).
   Include transgender patients where clinically relevant — use extensions for
   birth sex (us-core-birthsex) and gender identity (us-core-genderIdentity).
 - RACE & ETHNICITY (US Core): Populate US Core Race and Ethnicity extensions:
