@@ -71,7 +71,10 @@ Imports allowed: `fhir.resources.*`, `faker`, `random`, `uuid`, `datetime`, `dat
 `decimal`, `math`, `json`, `re`, `string`, `typing`, `collections`, `itertools`,
 `functools`, `copy`, `enum`, `base64`, `hashlib`, `time`, `pydantic`.
 No `open`, `eval`, `exec`, `__import__`, network or filesystem. No `from __future__`.
-No walrus operator (`:=`): the sandbox interpreter rejects it.
+No walrus operator (`:=`): the sandbox interpreter rejects it. Avoid unpacking in literals
+and assignments too: `[a, *rest]` and `(a, *rest)` silently nest the list (use `[a] + rest`),
+`{**base, "id": x}` fails (use `dict(base, id=x)` or `d = dict(base); d["id"] = x`), and
+`a, *b = xs` fails (slice instead). `f(*args)` is fine.
 
 ## Traps that fail validation
 
@@ -108,6 +111,10 @@ No walrus operator (`:=`): the sandbox interpreter rejects it.
           total += d - 9 if d > 9 else d
       return base + str((10 - total % 10) % 10)
   ```
+- Notes are checked too. When a DocumentReference carries text, `fhir-synth run` rejects a
+  stated age or sex that doesn't match the Patient, lab and vital values no Observation has,
+  and answer-key `display` strings missing from the text. Read the `clinical-notes` skill
+  before writing notes.
 - **Populations:** when the request doesn't give an age mix, prevalence or lab control,
   read `fhir-synth skills fhir-synth --file references/population.md` and copy its block:
   Census age x sex mix, diagnosed prevalence by age (hypertension, diabetes, COPD), HbA1c

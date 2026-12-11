@@ -183,3 +183,25 @@ cases:
     fidelity:
       ages: [18, null]
       checks: [a1c_control]
+
+  # Clinical notes: scored by eval/notes.py on the case's own run.
+  - id: dm-progress-notes
+    prompt: "15 adults with type 2 diabetes followed in primary care for two years: a visit every 6 months with an HbA1c result, their medications, and a progress note for each visit"
+    n: 15
+    types: [Patient, Encounter, Condition, Observation, MedicationRequest, DocumentReference]
+    codes: [["44054006", "E11*"], ["4548-4"], ["11506-3"]]
+    notes: true
+
+  - id: ed-admission-notes
+    prompt: "12 patients admitted through the emergency department, each with an admission history and physical, vital signs and labs, the diagnoses made, and a discharge summary"
+    n: 12
+    types: [Patient, Encounter, Condition, Observation, DocumentReference]
+    codes: [["34117-2"], ["18842-5"]]
+    notes: true
+
+  - id: nlp-notes
+    prompt: "A test set for clinical NLP: 30 outpatients with clinical notes and the coded data they describe, including negated findings and family history mentioned in the notes"
+    n: 30
+    types: [Patient, Encounter, Condition, DocumentReference]
+    codes: []
+    notes: true

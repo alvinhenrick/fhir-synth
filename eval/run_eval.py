@@ -36,6 +36,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 from fidelity import fidelity  # noqa: E402
+from notes import notes  # noqa: E402
 from pydantic_evals import Case, Dataset  # noqa: E402
 from pydantic_evals.evaluators import (  # noqa: E402
     EvaluationReason,
@@ -136,6 +137,8 @@ def make_task(arm: str, model: str, cases: dict[str, dict[str, Any]], args: argp
         try:
             report, attempts = run_generate(case, model) if arm == "generate" else run_host(case)
             row.update(ok=report.ok, stage=report.stage, attempts=attempts, **score(report, case))
+            if case.get("notes"):
+                row.update(notes(report.resources) if report.ok else {"notes": 0.0})
             if not report.ok:
                 row["error"] = "; ".join(report.problems)[:300]
             elif not args.no_scale:
@@ -180,6 +183,8 @@ class Scores(Evaluator[CaseInput, Row, Row]):
             out["scales"] = bool(r["scale_ok"])
         if "fidelity" in r:
             out["fidelity"] = float(r["fidelity"])
+        if "notes" in r:
+            out["notes"] = float(r["notes"])
         return out
 
 
