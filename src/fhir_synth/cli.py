@@ -26,6 +26,25 @@ app = typer.Typer(
     add_completion=False,
 )
 
+
+def _version(value: bool) -> None:
+    if value:
+        from fhir_synth import __version__
+
+        typer.echo(f"fhir-synth {__version__}")
+        raise typer.Exit()
+
+
+@app.callback()
+def _root(
+    version: Annotated[
+        bool,
+        typer.Option("--version", callback=_version, is_eager=True, help="Show the version."),
+    ] = False,
+) -> None:
+    """Deterministic synthetic FHIR data from generator scripts."""
+
+
 FhirVersion = Annotated[str, typer.Option("--fhir-version", "-v", help="R4B or STU3.")]
 Executor = Annotated[
     str,

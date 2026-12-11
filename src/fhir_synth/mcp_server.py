@@ -28,6 +28,7 @@ from mcp.server.mcpserver.resources.types import TextResource
 from mcp.shared.exceptions import MCPError
 from mcp_types import INVALID_PARAMS, PaginatedRequestParams, RequestParams
 
+from fhir_synth import __version__
 from fhir_synth.naming import create_run_dir
 from fhir_synth.output import read_resources
 from fhir_synth.runner import run_generator as _run_generator
@@ -175,7 +176,12 @@ def build_server(
     skill_dirs: list[Path] | None = None,
 ) -> MCPServer:
     catalog = SkillCatalog(skill_dirs)
-    mcp = MCPServer("fhir-synth", instructions=INSTRUCTIONS, extensions=[SkillsExtension(catalog)])
+    mcp = MCPServer(
+        "fhir-synth",
+        version=__version__,
+        instructions=INSTRUCTIONS,
+        extensions=[SkillsExtension(catalog)],
+    )
 
     @mcp.tool()
     def list_skills() -> list[dict[str, Any]]:

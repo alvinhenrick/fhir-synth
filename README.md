@@ -72,6 +72,14 @@ fhir-synth skills fhir-synth          # the workflow + generator contract, for t
 fhir-synth run gen.py -n 50 --seed 7  # check, run, validate
 ```
 
+To see a run before writing anything, try the example generator (adults with type 2 diabetes
+and three HbA1c results each):
+
+```bash
+curl -sO https://raw.githubusercontent.com/alvinhenrick/fhir-synth/main/examples/diabetes_a1c.py
+fhir-synth run diabetes_a1c.py -n 20 --seed 1   # writes runs/<name>/resources.ndjson
+```
+
 ## The generator contract
 
 Every generator is one function:
@@ -179,10 +187,19 @@ validate(resources)  # {"ok": ..., "errors": [...], "us_core_compliance": ...}
 
 ## How well does it work?
 
-`eval/` has 15 cases (diabetes labs, Medicare claims, pediatric immunizations, longitudinal COPD, ...)
-with checkable expectations: patient count, resource types, codes. Both paths, a host agent with skills
-and the headless loop, produce valid, deterministic, on-request data on all of them. The suite measures
-"valid and asked-for". It doesn't measure clinical realism yet. See [eval/README.md](eval/README.md).
+`eval/` has 27 cases with checkable expectations: diabetes labs, Medicare claims, pediatric
+immunizations, longitudinal COPD, care teams, clinical notes with an answer key, and population
+mixes scored against published prevalence and lab-control figures. A run passes only if it's
+valid, deterministic, on request, clinically consistent (ages, event order, trajectories), holds
+up at 500–1,000 patients, and, where the case has them, matches the population figures and has
+notes that agree with the coded data.
+
+- **A coding agent with the skills** (Claude Sonnet): every case passes.
+- **The headless loop** (DeepSeek, 3 runs per case): 85% of runs pass, and 17 of 27 cases pass
+  all three. The misses are one-off slips: an age just outside the asked range, a missing
+  encounter, a crash in a rare branch.
+
+See [eval/README.md](eval/README.md) for the cases, the checks and how to run it.
 
 ## Limits worth knowing
 
