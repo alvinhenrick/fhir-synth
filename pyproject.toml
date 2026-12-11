@@ -175,6 +175,7 @@ dev = [
     "types-pyyaml>=6.0.12.20250915",
 ]
 eval = [
+    "pydantic-ai-slim[anthropic,openai]>=2.80.0",
     "pydantic-evals>=2.80.0",
 ]
 
