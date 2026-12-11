@@ -2,42 +2,42 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
          <loc>https://alvinhenrick.github.io/fhir-synth/</loc>
-         <lastmod>2026-12-10</lastmod>
+         <lastmod>2026-12-11</lastmod>
     </url>
     <url>
          <loc>https://alvinhenrick.github.io/fhir-synth/changelog/</loc>
-         <lastmod>2026-12-10</lastmod>
+         <lastmod>2026-12-11</lastmod>
     </url>
     <url>
          <loc>https://alvinhenrick.github.io/fhir-synth/design/</loc>
-         <lastmod>2026-12-10</lastmod>
+         <lastmod>2026-12-11</lastmod>
     </url>
     <url>
          <loc>https://alvinhenrick.github.io/fhir-synth/getting-started/</loc>
-         <lastmod>2026-12-10</lastmod>
+         <lastmod>2026-12-11</lastmod>
     </url>
     <url>
          <loc>https://alvinhenrick.github.io/fhir-synth/guide/generators/</loc>
-         <lastmod>2026-12-10</lastmod>
+         <lastmod>2026-12-11</lastmod>
     </url>
     <url>
          <loc>https://alvinhenrick.github.io/fhir-synth/guide/headless/</loc>
-         <lastmod>2026-12-10</lastmod>
+         <lastmod>2026-12-11</lastmod>
     </url>
     <url>
          <loc>https://alvinhenrick.github.io/fhir-synth/guide/mcp/</loc>
-         <lastmod>2026-12-10</lastmod>
+         <lastmod>2026-12-11</lastmod>
     </url>
     <url>
          <loc>https://alvinhenrick.github.io/fhir-synth/guide/metadata/</loc>
-         <lastmod>2026-12-10</lastmod>
+         <lastmod>2026-12-11</lastmod>
     </url>
     <url>
          <loc>https://alvinhenrick.github.io/fhir-synth/guide/python/</loc>
-         <lastmod>2026-12-10</lastmod>
+         <lastmod>2026-12-11</lastmod>
     </url>
     <url>
          <loc>https://alvinhenrick.github.io/fhir-synth/guide/skills/</loc>
-         <lastmod>2026-12-10</lastmod>
+         <lastmod>2026-12-11</lastmod>
     </url>
 </urlset>
