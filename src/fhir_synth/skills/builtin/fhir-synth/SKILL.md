@@ -71,6 +71,7 @@ Imports allowed: `fhir.resources.*`, `faker`, `random`, `uuid`, `datetime`, `dat
 `decimal`, `math`, `json`, `re`, `string`, `typing`, `collections`, `itertools`,
 `functools`, `copy`, `enum`, `base64`, `hashlib`, `time`, `pydantic`.
 No `open`, `eval`, `exec`, `__import__`, network or filesystem. No `from __future__`.
+No walrus operator (`:=`): the sandbox interpreter rejects it.
 
 ## Traps that fail validation
 
@@ -107,6 +108,10 @@ No `open`, `eval`, `exec`, `__import__`, network or filesystem. No `from __futur
           total += d - 9 if d > 9 else d
       return base + str((10 - total % 10) % 10)
   ```
+- **Populations:** when the request doesn't give an age mix, prevalence or lab control,
+  read `fhir-synth skills fhir-synth --file references/population.md` and copy its block:
+  Census age x sex mix, diagnosed prevalence by age (hypertension, diabetes, COPD), HbA1c
+  control. The request's own numbers always win.
 - Vary demographics, dates and values with `rng`. Keep values clinically consistent
   (HbA1c tracks diabetes control, meds match the conditions).
 - Reference fields by resource: `references/reference-map.md`.

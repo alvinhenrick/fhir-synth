@@ -1,6 +1,6 @@
 # Grounded realism
 
-**Status:** Phase 1 done, Phase 2a next · **Date:** 2026-12-10
+**Status:** Phase 2a done: fidelity 1.00 on both arms; stopped before 2b · **Date:** 2026-12-10
 
 ## Summary
 
@@ -148,6 +148,47 @@ stay self-contained, and determinism across releases comes free because the numb
 inside the generator. Cost is a few days of curation and some prompt tokens.
 
 **Exit:** rerun the eval. If fidelity now passes, stop here.
+
+#### Phase 2a result (2026-12-10)
+
+The tables went into `references/population.md` as a Python block agents copy as is. The
+meta-skill points to it, and the always-on patient-variation skill no longer teaches an
+invented age mix. A test holds the block to `eval/reference.yaml`, runs it in the real
+sandbox, and checks that its output passes fidelity.
+
+| | Phase 1 | Phase 2a |
+|---|---|---|
+| fidelity, headless (DeepSeek) | 0.13 | **1.00** |
+| fidelity, host (Sonnet) | 0.27 | **1.00** |
+| valid / deterministic / scales, headless | 24/24 | 24/24 |
+| adherence, headless | 0.99 | 0.99 |
+| ok first try, headless | 14/24 | 17/24 |
+| host | 24/24 on every axis | 24/24 on every axis |
+
+- **Every fidelity check passes on both arms.** For example, older-adult hypertension is now
+  52–64% against NHIS's 55–64%. In Phase 1 it was 21% from DeepSeek and 77% from Sonnet.
+  HbA1c control is 47–50% against 50%.
+- **The request still wins.** `htn-prevalence` ("about 30%") kept its 30%, scoring realism
+  1.0 on the host arm.
+- **Two headless regressions were noise.** `medicare-claims` (a Practitioner modelling error)
+  and `legacy-dirty` (22% missing addresses against a 20% maximum) both passed on rerun.
+  DeepSeek varies between runs, so a single run proves little either way.
+- **Host agents read the file.** All three fidelity agents named `population.md` as what
+  shaped their output.
+
+**Decision: stop at 2a.** The exit condition is met, so Phase 2b (an importable library) and
+Phase 3 (a timeline helper) aren't needed for these five conditions. Generators stay
+self-contained, and determinism across releases stays free.
+
+Two caveats:
+
+- **The result is partly circular.** The eval scores against the same numbers the skill
+  teaches. It shows agents apply the references; it says nothing about whether the
+  references are right. That's covered by the cited sources, not the eval.
+- **Comorbidity overlap is still unmeasured.** Conditions are drawn independently, and the
+  diabetes–hypertension overlap stays unverified.
+
+Next, if anything: more conditions, at about a day each, added only when someone needs them.
 
 ### Phase 2b: `fhir_synth.world` (only if 2a falls short)
 
