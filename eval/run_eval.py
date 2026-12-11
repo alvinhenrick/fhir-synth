@@ -37,7 +37,11 @@ sys.path.insert(0, str(HERE))
 
 from fidelity import fidelity  # noqa: E402
 from pydantic_evals import Case, Dataset  # noqa: E402
-from pydantic_evals.evaluators import Evaluator, EvaluatorContext  # noqa: E402
+from pydantic_evals.evaluators import (  # noqa: E402
+    EvaluationReason,
+    Evaluator,
+    EvaluatorContext,
+)
 from score import score  # noqa: E402
 
 from fhir_synth.runner import RunReport, run_generator  # noqa: E402
@@ -185,15 +189,16 @@ class ClinicalPlausibility(Evaluator[CaseInput, Row, Row]):
 
     model: str
 
-    async def evaluate(self, ctx: EvaluatorContext[CaseInput, Row, Row]) -> dict[str, bool]:
+    async def evaluate(
+        self, ctx: EvaluatorContext[CaseInput, Row, Row]
+    ) -> dict[str, EvaluationReason]:
         from pydantic_evals.evaluators.llm_as_a_judge import judge_output
 
         sample = ctx.output.get("_sample")
         if not sample:
             return {}
         grade = await judge_output(sample, JUDGE_RUBRIC, model=self.model)
-        ctx.output["judge_reason"] = grade.reason
-        return {"plausible": grade.pass_}
+        return {"plausible": EvaluationReason(value=grade.pass_, reason=grade.reason)}
 
 
 def main() -> None:
@@ -236,6 +241,19 @@ def main() -> None:
         max_concurrency=args.concurrency,
     )
     report.print(include_durations=False, include_averages=True)
+    if args.judge:
+        with (HERE / "results" / f"{args.arm}-judge.jsonl").open("a") as f:
+            for c in report.cases:
+                verdict = c.assertions.get("plausible")
+                if verdict is not None:
+                    row = {
+                        "arm": args.arm,
+                        "judge": args.judge,
+                        "case": c.name,
+                        "plausible": verdict.value,
+                        "reason": verdict.reason,
+                    }
+                    f.write(json.dumps(row) + "\n")
 
 
 if __name__ == "__main__":
