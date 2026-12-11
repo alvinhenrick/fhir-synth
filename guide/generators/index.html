@@ -575,6 +575,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#timeline-check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Timeline check
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#note-checks" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -888,6 +899,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#timeline-check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Timeline check
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#note-checks" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1019,7 +1041,7 @@ list, is the built-in <code>fhir-synth</code> skill: <code>fhir-synth skills fhi
 </tr>
 <tr>
 <td><code>validate</code></td>
-<td>Repair dangling references; validate every resource against its model, reference integrity, the offline terminology checks and the note checks. US Core gaps are reported but don't fail the run</td>
+<td>Repair dangling references; validate every resource against its model, reference integrity, the offline terminology checks, the timeline check and the note checks. US Core gaps are reported but don't fail the run</td>
 </tr>
 <tr>
 <td><code>done</code></td>
@@ -1057,6 +1079,12 @@ list, is the built-in <code>fhir-synth</code> skill: <code>fhir-synth skills fhi
 </tbody>
 </table>
 <p>A real code used for the wrong concept still passes. Catching that needs a terminology server.</p>
+<h2 id="timeline-check">Timeline check<a class="headerlink" href="#timeline-check" title="Permanent link">&para;</a></h2>
+<p>Nothing a patient has can be dated before their <code>birthDate</code> or after their
+<code>deceasedDateTime</code>: onsets, recorded and authored dates, effective, occurrence and performed
+dates, and period starts and ends. A period can't end before it starts. Partial dates are
+compared at the shared precision, so an onset of "1970" isn't before a birthDate of
+"1970-06-01".</p>
 <h2 id="note-checks">Note checks<a class="headerlink" href="#note-checks" title="Permanent link">&para;</a></h2>
 <p>For every DocumentReference with a text attachment, <code>validate</code> rejects note text that
 contradicts the coded data:</p>
