@@ -103,6 +103,44 @@ def test_context_references_are_not_judged_as_facts() -> None:
     assert check_notes(res) == []
 
 
+def _drop_med_from_key(res: list, i: int = 0) -> None:
+    ctx = _doc(res, i)["context"]
+    ctx["related"] = [r for r in ctx["related"] if "MedicationRequest" not in r["reference"]]
+
+
+def test_started_answer_key_must_list_named_encounter_facts() -> None:
+    res = _cohort()
+    _drop_med_from_key(res)
+    (problem,) = [p for _, cat, p in note_problems(res) if cat == "answer_key"]
+    assert "names 'metformin' (MedicationRequest/m0)" in problem
+    assert validate(res)["notes_inconsistent"] == 1
+
+
+def test_coded_condition_display_counts_as_naming_it() -> None:
+    res = _cohort()
+    ctx = _doc(res)["context"]
+    ctx["related"] = [r for r in ctx["related"] if r["reference"] != "Condition/c0"]
+    _set_text(res, _get_text(res) + "\nType 2 diabetes mellitus (disorder), stable.")
+    problems = [p for _, cat, p in note_problems(res) if cat == "answer_key"]
+    assert any("'type 2 diabetes mellitus' (Condition/c0)" in p for p in problems)
+
+
+def test_note_without_answer_key_is_not_asked_for_one() -> None:
+    res = _cohort()
+    _doc(res)["context"].pop("related")
+    assert check_notes(res) == []
+    _doc(res)["context"]["related"] = [{"reference": "Encounter/e0", "display": "clinic visit"}]
+    assert check_notes(res) == []  # who and where isn't an answer key
+
+
+def test_encounter_fact_the_note_never_names_need_not_be_listed() -> None:
+    res = _cohort()
+    _drop_med_from_key(res)
+    lines = _get_text(res).splitlines()
+    _set_text(res, "\n".join(ln for ln in lines if "metformin" not in ln.lower()))
+    assert check_notes(res) == []
+
+
 def _rename(res: list, pid: str, given: str, family: str) -> None:
     (p,) = [r for r in res if r["resourceType"] == "Patient" and r["id"] == pid]
     p["name"] = [{"family": family, "given": [given]}]

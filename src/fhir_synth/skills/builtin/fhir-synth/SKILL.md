@@ -113,7 +113,8 @@ and assignments too: `[a, *rest]` and `(a, *rest)` silently nest the list (use `
   ```
 - Notes are checked too. When a DocumentReference carries text, `fhir-synth run` rejects a
   stated age or sex that doesn't match the Patient, lab and vital values no Observation has,
-  and answer-key `display` strings missing from the text. Read the `clinical-notes` skill
+  answer-key `display` strings missing from the text, and visit diagnoses or drugs the note
+  names but its answer key leaves out. Read the `clinical-notes` skill
   before writing notes.
 - **Populations:** when the request doesn't give an age mix, prevalence or lab control,
   read `fhir-synth skills fhir-synth --file references/population.md` and copy its block:

@@ -89,11 +89,12 @@ contradicts the coded data:
 |---|---|
 | Identity | "40-year-old female" when the Patient is a 75-year-old man on the note's date; another patient's full name |
 | Numbers | "HbA1c 8.2%", "BP 148/92", HR, weight, BMI, eGFR, LDL or SpO2 values that match none of the patient's Observations on or before the note. Goals ("goal <7%") are skipped |
-| Answer key | A `context.related` entry for another patient; a `display` that isn't in the text; a refuted Condition that isn't negated; a family history entry with no relative in its sentence |
+| Answer key | A `context.related` entry for another patient; a `display` that isn't in the text; a refuted Condition that isn't negated; a family history entry with no relative in its sentence; once a key is started, a Condition or MedicationRequest of the encounter that the note names (coded display or drug name) but the key leaves out |
 | Encounter | A note dated outside its encounter (discharge notes may trail by 2 days), or linked to another patient's encounter |
 
 PDFs and links aren't read, and a note without an encounter or answer key isn't required to
-have one. Whether a note mentions everything it should is a quality question, measured by
+have one: the runner can't see whether the request asked for a key, so it only asks that a
+key it finds be complete. Whether a note mentions everything it should is a quality question, measured by
 the eval, not enforced here. See the `clinical-notes` skill.
 
 ## Output
