@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v2.4.2 (2026-12-11)
+
+### Bug Fixes
+
+- **validation**: Check a nested status against its own values
+  ([`eee36cf`](https://github.com/alvinhenrick/fhir-synth/commit/eee36cfc2efd55b91777997fd7987bb51b383b67))
+
+
 ## v2.4.1 (2026-12-11)
 
 ### Bug Fixes
