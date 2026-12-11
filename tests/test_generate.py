@@ -71,3 +71,59 @@ def test_gives_up_after_max_attempts(monkeypatch: pytest.MonkeyPatch) -> None:
 )
 def test_extract_code(text: str, expected: str) -> None:
     assert gen.extract_code(text) == expected
+
+
+# Valid for the first 150 patients; past that, a branch writes a made-up SNOMED code.
+RARE_BRANCH = """
+def generate_resources(n: int = 3, seed: int = 0) -> list[dict]:
+    out = []
+    for i in range(n):
+        out.append({"resourceType": "Patient", "id": f"p{i}", "gender": "female",
+                    "birthDate": "1970-01-01"})
+        if i >= 150:
+            out.append({"resourceType": "Condition", "id": f"c{i}",
+                        "subject": {"reference": f"Patient/p{i}"},
+                        "code": {"coding": [{"system": "http://snomed.info/sct",
+                                             "code": "85221008"}]}})
+    return out
+"""
+
+
+def _scripted(monkeypatch: pytest.MonkeyPatch, *gens: str) -> FakeLLM:
+    llm = FakeLLM(["[]"] + [f"```python\n{g}\n```" for g in gens])
+    monkeypatch.setattr(gen, "_complete", llm)
+    return llm
+
+
+def test_probe_catches_a_branch_only_big_runs_reach(
+    monkeypatch: pytest.MonkeyPatch, good_generator: str
+) -> None:
+    llm = _scripted(monkeypatch, RARE_BRANCH, good_generator)
+    result = gen.generate("10 patients", model="fake", n=10)
+    assert result.report.ok and result.attempts == 2 and not result.probe_problems
+    retry = llm.calls[2][1]
+    assert "n=200 (it passed with n=10)" in retry and "85221008" in retry
+
+
+def test_probe_problems_reported_when_attempts_run_out(monkeypatch: pytest.MonkeyPatch) -> None:
+    _scripted(monkeypatch, RARE_BRANCH)
+    result = gen.generate("10 patients", model="fake", n=10, max_attempts=1)
+    assert result.report.ok and len(result.report.resources) == 10  # the requested data is fine
+    assert any("85221008" in p for p in result.probe_problems)
+
+
+def test_probe_off_or_already_big_enough(monkeypatch: pytest.MonkeyPatch) -> None:
+    _scripted(monkeypatch, RARE_BRANCH)
+    assert gen.generate("x", model="fake", n=10, probe_n=0).attempts == 1
+    _scripted(monkeypatch, RARE_BRANCH)
+    assert gen.generate("x", model="fake", n=100, probe_n=100).report.ok  # no probe at n >= probe_n
+
+
+def test_worse_retry_falls_back_to_the_generator_that_passed_at_n(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    crash = "def generate_resources(n=1, seed=0):\n    return 1/0"
+    _scripted(monkeypatch, RARE_BRANCH, crash)
+    result = gen.generate("10 patients", model="fake", n=10, max_attempts=2)
+    assert result.report.ok and "85221008" in result.code
+    assert result.attempts == 2 and any("85221008" in p for p in result.probe_problems)

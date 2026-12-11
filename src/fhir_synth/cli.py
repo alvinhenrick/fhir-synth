@@ -140,6 +140,9 @@ def generate(
     meta: Annotated[Path | None, typer.Option(help="YAML with FHIR meta to stamp.")] = None,
     skills_dir: Annotated[list[Path] | None, typer.Option()] = None,
     max_attempts: int = 3,
+    probe_n: Annotated[
+        int, typer.Option(help="Also check the generator at this many patients (0 = off).")
+    ] = 200,
 ) -> None:
     """Have an LLM write the generator (needs the `llm` extra). Saves it under runs/."""
     from dotenv import load_dotenv
@@ -158,11 +161,14 @@ def generate(
         skill_dirs=skills_dir,
         max_attempts=max_attempts,
         meta=_load_meta(meta),
+        probe_n=probe_n,
     )
     run_dir = write_run(result.report, result.code, out or create_run_dir(), bundles=bundles)
     (run_dir / "prompt.txt").write_text(prompt)
     summary = result.report.summary()
     summary.update(run_dir=str(run_dir), attempts=result.attempts, skills=result.skills)
+    if result.probe_problems:
+        summary["probe_problems"] = result.probe_problems[:15]
     _emit(summary)
     raise typer.Exit(0 if result.report.ok else 1)
 
