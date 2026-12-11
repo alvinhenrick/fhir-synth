@@ -78,17 +78,20 @@ Skills are plain folders with a `SKILL.md`, so they work everywhere:
 
 ## Sandboxing
 
-The generator is code an LLM wrote, so the default executor doesn't trust it.
+The generator is code an LLM wrote. The default executor guards against accidents: a generator
+that reaches for the filesystem, the network or an unlisted import fails instead of doing it.
+It isn't a security boundary against a hostile author. Use `docker` for that.
 
 | Executor | Trust | Isolation |
 |---|---|---|
-| `local` (default) | Untrusted, everyday use | AST interpreter with an import allowlist. No filesystem, network or subprocess |
-| `docker` | Untrusted, stronger isolation | No network, read-only filesystem, memory/CPU/PID limits, non-root |
+| `local` (default) | Everyday use, guards against accidents | AST interpreter with an import allowlist. No filesystem, network or subprocess. Not a security boundary |
+| `docker` | Untrusted generators | No network, read-only filesystem, memory/CPU/PID limits, non-root |
 | `process` | Reviewed scripts only | None, plain Python, fastest |
 
 ## Operability
 
-- **Everything is a flag.** No environment variables configure fhir-synth.
+- **Everything is a flag.** No environment variables configure fhir-synth. The one exception is
+  headless mode, which reads the model provider's API key from its usual variable or a `.env` file.
 - **Every run leaves a record.** `run.json` holds the stage, problems, counts, determinism result,
   code hash, `n`, `seed` and duration, next to the exact `generator.py` that produced the data.
 - **CI-friendly.** `fhir-synth run` exits non-zero on failure.

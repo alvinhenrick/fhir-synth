@@ -15,6 +15,4 @@ meta:
     - system: "http://example.org/environment"
       code: "test"
       display: "Test Environment"
-  profile:
-    - "http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient"
   source: "http://example.org/fhir-synth"

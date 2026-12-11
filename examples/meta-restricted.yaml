@@ -19,8 +19,4 @@ meta:
     - system: "http://example.org/tags"
       code: "test-data"
 
-  profile:
-    - "http://hl7.org/fhir/us/core/StructureDefinition/us-core-condition"
-
   source: "http://hospital-ehr.example.org/fhir"
-

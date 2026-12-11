@@ -123,7 +123,7 @@ Shared resources (Organization, Practitioner, ...) go into every patient's bundl
 
 | Executor | Isolation | Notes |
 |---|---|---|
-| `local` (default) | smolagents AST interpreter with an import allowlist. No filesystem, network or subprocess | Slower per operation than plain Python; fine up to thousands of patients |
+| `local` (default) | smolagents AST interpreter with an import allowlist. No filesystem, network or subprocess | Guards against accidents, not a hostile author: use `docker` for code you don't trust. Slower per operation than plain Python; fine up to thousands of patients |
 | `docker` | `docker run --network none --read-only --memory 1g --cpus 1 --pids-limit 128`, non-root | Builds a small image pinned to your `fhir.resources` and `faker` versions on first use |
 | `process` | None | A plain subprocess. Only for generators you've read |
 

@@ -1,7 +1,7 @@
-# Normal confidentiality metadata — applied to ALL generated resources
+# Owner/access security labels — applied to ALL generated resources
 #
 # Usage:
-#   fhir-synth run gen.py --meta examples/meta-normal.yaml
+#   fhir-synth run gen.py --meta examples/meta-acme.yaml
 
 meta:
   security:
@@ -9,6 +9,4 @@ meta:
       code: "acme"
     - system: "https://www.icanbwell.com/owner"
       code: "acme"
-  profile:
-    - "http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient"
   source: "https://github.com/alvinhenrick/fhir-synth.git"

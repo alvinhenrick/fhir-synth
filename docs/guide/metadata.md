@@ -1,11 +1,14 @@
 # Metadata
 
-## YAML Config File
+## YAML config file
 
 Stamp `meta.security`, `meta.tag`, `meta.profile` or `meta.source` on every resource a
 generator produces, without touching the generator. Write a YAML file and pass it to
 `fhir-synth run --meta` (MCP: the `meta` argument of `run_generator`). Entries are merged
 with whatever the generator already set, and duplicates are dropped.
+
+Those four keys are the only ones read. Anything else in the file, such as `versionId` or
+`lastUpdated`, is ignored.
 
 **meta-normal.yaml:**
 ```yaml
@@ -18,8 +21,6 @@ meta:
     - system: "http://example.org/tags"
       code: "synthetic-data"
       display: "Synthetic Test Data"
-  profile:
-    - "http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient"
   source: "http://example.org/fhir-synth"
 ```
 
@@ -28,12 +29,11 @@ meta:
 fhir-synth run gen.py --meta examples/meta-normal.yaml
 ```
 
-
 ---
 
-## Common Metadata Patterns
+## Common metadata patterns
 
-### Security Labels (Confidentiality)
+### Security labels (confidentiality)
 
 ```yaml
 # Normal confidentiality
@@ -55,7 +55,7 @@ security:
     display: "Very restricted"
 ```
 
-### Tags (Classification)
+### Tags (classification)
 
 ```yaml
 # Synthetic data tag
@@ -77,28 +77,18 @@ tag:
     display: "Test Data Only"
 ```
 
-### Profiles (Conformance)
+### Profiles (conformance)
 
-```yaml
-# US Core Patient
-profile:
-  - "http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient"
+A profile in the file goes on **every** resource, whatever its type. Put
+`us-core-patient` here and every Observation and Condition claims to be a US Core Patient.
+Only list a profile that every resource in the run conforms to. Type-specific profiles,
+like the US Core ones, belong in the generator, set on each resource as it's built:
 
-# US Core Condition
-profile:
-  - "http://hl7.org/fhir/us/core/StructureDefinition/us-core-condition"
-
-# US Core Observation
-profile:
-  - "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation"
-
-# Multiple profiles
-profile:
-  - "http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient"
-  - "http://example.org/fhir/StructureDefinition/research-patient"
+```python
+Observation(meta={"profile": ["http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab"]}, ...)
 ```
 
-### Source System
+### Source system
 
 ```yaml
 # EHR system
@@ -111,38 +101,9 @@ source: "http://lab-system.example.org/fhir"
 source: "http://research-db.example.org/fhir"
 ```
 
-### Version Tracking
+## Example configs
 
-```yaml
-# Version and timestamp
-versionId: "v2.1"
-lastUpdated: "2026-02-23T12:00:00Z"
-```
-
-## Example Metadata Configs
-
-### examples/meta-normal.yaml (Normal Confidentiality)
-```yaml
-meta:
-  security:
-    - system: "http://terminology.hl7.org/CodeSystem/v3-Confidentiality"
-      code: "N"
-      display: "Normal"
-  tag:
-    - system: "http://example.org/tags"
-      code: "synthetic-data"
-      display: "Synthetic Test Data"
-  profile:
-    - "http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient"
-  source: "http://example.org/fhir-synth"
-```
-
-**Usage:**
-```bash
-fhir-synth run gen.py --meta examples/meta-normal.yaml
-```
-
-### examples/meta-restricted.yaml (Sensitive Data)
+### examples/meta-restricted.yaml (sensitive data)
 ```yaml
 meta:
   security:
@@ -156,8 +117,6 @@ meta:
     - system: "http://example.org/data-classification"
       code: "sensitive"
       display: "Sensitive Information"
-  profile:
-    - "http://hl7.org/fhir/us/core/StructureDefinition/us-core-condition"
   source: "http://hospital-ehr.example.org/fhir"
 ```
 
@@ -166,7 +125,7 @@ meta:
 fhir-synth run gen.py --meta examples/meta-restricted.yaml
 ```
 
-## Output Example
+## Output example
 
 ```json
 {
@@ -188,17 +147,13 @@ fhir-synth run gen.py --meta examples/meta-restricted.yaml
         "display": "Diabetes Study 2026"
       }
     ],
-    "profile": [
-      "http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient"
-    ],
     "source": "http://hospital.example.org/fhir"
   }
 }
 ```
 
-## More Examples
+## More examples
 
 See:
-- `examples/meta-normal.yaml` — Normal confidentiality config
-- `examples/meta-restricted.yaml` — Restricted security for sensitive data
-
+- `examples/meta-normal.yaml`: normal confidentiality
+- `examples/meta-restricted.yaml`: restricted security for sensitive data

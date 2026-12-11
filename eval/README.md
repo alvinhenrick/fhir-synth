@@ -1,6 +1,6 @@
 # fhir-synth eval
 
-24 cases in `cases.yaml`, built on [Pydantic Evals](https://ai.pydantic.dev/evals/): each case
+27 cases in `cases.yaml`, built on [Pydantic Evals](https://ai.pydantic.dev/evals/): each case
 is a `Case`, the arm is the task, and the scores are evaluators.
 
 - **valid**: the run passes fhir-synth's own validation: models, references, terminology
@@ -14,6 +14,9 @@ is a `Case`, the arm is the task, and the scores are evaluators.
 - **fidelity**: on cases that leave things unspecified, the n=1,000 rerun matches real-world
   references: Census age × sex mix, NHIS diagnosed prevalence by age band, NHANES HbA1c
   control (`fidelity.py`, `reference.yaml`). Gaps count only beyond 3 standard errors.
+- **notes**: on clinical-note cases, the notes agree with the coded data, mention the
+  encounter's conditions and medications, carry a complete answer key, and don't all read
+  the same (`notes.py`).
 - **plausible** (optional, `--judge MODEL`): an LLM judge reads one sampled patient per case.
   It's advisory only: judges drift, so it never gates anything.
 

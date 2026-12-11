@@ -28,8 +28,8 @@ sequenceDiagram
     A-->>U: generator + data in runs/<name>/
 ```
 
-In the eval, 14 of 15 agents passed on their first `run_generator` call. The retry loop is
-there for when they don't.
+The agent repeats the fix-and-rerun step until the run is ok. Each problem says what's wrong
+and what to use instead.
 
 ## Tools
 
