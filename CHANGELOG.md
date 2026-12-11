@@ -2,6 +2,22 @@
 
 <!-- version list -->
 
+## v2.6.0 (2026-12-11)
+
+### Features
+
+- **generate**: The probe checks the patient count too
+  ([`e7ab313`](https://github.com/alvinhenrick/fhir-synth/commit/e7ab3138ec833d38bf900d6ef5165e928d34c892))
+
+- **validation**: Reject events outside the patient's life
+  ([`1b1d862`](https://github.com/alvinhenrick/fhir-synth/commit/1b1d8622d6ab8a74521405062791fd922505e533))
+
+### Testing
+
+- **eval**: Run each headless case 3 times and report pass rates
+  ([`42c4235`](https://github.com/alvinhenrick/fhir-synth/commit/42c423566faa9b74c55247e00060ccffa199f043))
+
+
 ## v2.5.0 (2026-12-11)
 
 ### Features
