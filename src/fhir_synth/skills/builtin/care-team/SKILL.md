@@ -1,7 +1,7 @@
 ---
 name: care-team
-description: Generate Practitioner, PractitionerRole, Organization, and Location resources for the clinical care team including NPIs, specialties, taxonomies, and facility details. Use when user mentions practitioner, doctor, physician, nurse, provider, NPI, organization, hospital, clinic, facility, location, department, care team, or specialist.
-resource_types: [Practitioner, PractitionerRole, Organization, Location]
+description: Generate CareTeam, Practitioner, PractitionerRole, Organization, and Location resources for the clinical care team including NPIs, specialties, taxonomies, and facility details. Use when user mentions practitioner, doctor, physician, nurse, provider, NPI, organization, hospital, clinic, facility, location, department, care team, or specialist.
+resource_types: [CareTeam, Practitioner, PractitionerRole, Organization, Location]
 always: false
 ---
 
@@ -84,6 +84,52 @@ Physical or virtual places of care:
 - **ManagingOrganization**: Reference to parent Organization.
 - **PartOf**: Room → Ward → Wing → Building hierarchy.
 
+## CareTeam
+
+A patient's care team is its own resource. Other resources point to it
+(`CarePlan.careTeam`, `Encounter` via the plan, `Goal` via the plan); none of them hold the
+team inline. `CarePlan.careTeam` is a list of `Reference(CareTeam)`, never a dict with
+`participant`.
+
+- **status**: active (most), inactive for a past team.
+- **subject**: `Reference(Patient)`.
+- **participant**: one entry per member, each with `role` and `member`. `onBehalfOf` names
+  the Organization a practitioner acts for; that's how "the PCP and their organization" is
+  expressed.
+- **role**: SNOMED CT occupations: 446050000 Primary care physician, 309343006 Physician,
+  224535009 Registered nurse, 133932002 Caregiver, 116154003 Patient. A specialist can use
+  the PractitionerRole's NUCC taxonomy code instead.
+- **managingOrganization**: the organization that runs the team.
+
+```python
+team = {
+    "resourceType": "CareTeam",
+    "id": f"careteam-{pid}",
+    "status": "active",
+    "name": "Primary care team",
+    "subject": {"reference": f"Patient/{pid}"},
+    "period": {"start": since},
+    "participant": [
+        {
+            "role": [
+                {
+                    "coding": [
+                        {
+                            "system": "http://snomed.info/sct",
+                            "code": "446050000",
+                            "display": "Primary care physician",
+                        }
+                    ]
+                }
+            ],
+            "member": {"reference": f"Practitioner/{pcp['id']}"},
+            "onBehalfOf": {"reference": f"Organization/{org['id']}"},
+        }
+    ],
+    "managingOrganization": [{"reference": f"Organization/{org['id']}"}],
+}
+```
+
 ## Creation Order
 
 These resources are standalone and should be created FIRST:
@@ -91,6 +137,7 @@ These resources are standalone and should be created FIRST:
 2. **Location** — references Organization (managingOrganization).
 3. **Practitioner** — standalone.
 4. **PractitionerRole** — references Practitioner + Organization + Location.
+5. **CareTeam** — per patient, after the Patient; references Practitioner + Organization.
 
 All other clinical resources (Patient, Encounter, etc.) then reference these.
 

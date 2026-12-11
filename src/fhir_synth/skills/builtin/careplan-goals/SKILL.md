@@ -14,6 +14,8 @@ always: false
 - Include CarePlan.activity with detail (scheduled procedures, medication reviews, referrals).
 - Link to Conditions via CarePlan.addresses[].
 - Link to Goals via CarePlan.goal[].
+- Link the team via CarePlan.careTeam[], a list of `Reference(CareTeam)`. Build the CareTeam
+  as its own resource (see the `care-team` skill); don't put `participant` inside the plan.
 
 ## Goals
 - lifecycleStatus: proposed, planned, accepted, active, on-hold, completed, cancelled.
