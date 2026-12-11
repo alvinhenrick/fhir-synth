@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v2.4.1 (2026-12-11)
+
+### Bug Fixes
+
+- **skills**: Teach the CareTeam resource
+  ([`ffe6782`](https://github.com/alvinhenrick/fhir-synth/commit/ffe678242cce6374f3fba89afda0d6801275add0))
+
+
 ## v2.4.0 (2026-12-11)
 
 ### Bug Fixes
