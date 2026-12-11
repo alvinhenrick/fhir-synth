@@ -2,6 +2,19 @@
 
 <!-- version list -->
 
+## v2.2.1 (2026-12-11)
+
+### Bug Fixes
+
+- Pick given names that match the patient's gender
+  ([`cfa83ec`](https://github.com/alvinhenrick/fhir-synth/commit/cfa83ec85e9600cb3bbf515274dae7c764ea8082))
+
+### Testing
+
+- **eval**: Save plausibility judge verdicts and reasons
+  ([`f3fa3a6`](https://github.com/alvinhenrick/fhir-synth/commit/f3fa3a68baf09a6683cf83bd26c8b233ecd3b663))
+
+
 ## v2.2.0 (2026-12-11)
 
 ### Features
