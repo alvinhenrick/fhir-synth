@@ -1,22 +1,31 @@
 # fhir-synth eval
 
-21 cases in `cases.yaml`, scored on four axes:
+24 cases in `cases.yaml`, built on [Pydantic Evals](https://ai.pydantic.dev/evals/): each case
+is a `Case`, the arm is the task, and the scores are evaluators.
 
-- **ok**: the run passes fhir-synth's own validation: models, references, terminology
+- **valid**: the run passes fhir-synth's own validation: models, references, terminology
+- **deterministic**: two runs with the same seed give the same output
 - **adherence**: right patient count, requested resource types, requested codes
 - **realism**: the data behaves like the request: prevalence within range, per-patient
   trajectories, nothing before birth or after death, requested missing data and duplicates
   (`realism.py`; `temporal` runs on every case)
-- **scale**: the same generator rerun at n=500 still passes. The code is the product, so it
+- **scales**: the same generator rerun bigger still passes. The code is the product, so it
   has to keep working when you ask it for more.
+- **fidelity**: on cases that leave things unspecified, the n=1,000 rerun matches real-world
+  references: Census age × sex mix, NHIS diagnosed prevalence by age band, NHANES HbA1c
+  control (`fidelity.py`, `reference.yaml`). Gaps count only beyond 3 standard errors.
+- **plausible** (optional, `--judge MODEL`): an LLM judge reads one sampled patient per case.
+  It's advisory only: judges drift, so it never gates anything.
 
-Determinism is checked on every run.
+Every value in `reference.yaml` cites the source it was read from. A number that hasn't
+been read in a primary source goes under `unverified`, where it's reported but not scored.
+
 ## Arms
 
 **generate**: fhir-synth's headless LLM loop.
 
 ```bash
-uv sync --all-extras
+uv sync --all-extras --group eval
 python eval/run_eval.py --arm generate --model deepseek/deepseek-chat
 ```
 

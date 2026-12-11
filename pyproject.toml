@@ -174,5 +174,8 @@ dev = [
     "types-python-dateutil>=2.9.0.20260323",
     "types-pyyaml>=6.0.12.20250915",
 ]
+eval = [
+    "pydantic-evals>=2.80.0",
+]
 
 

@@ -1,0 +1,60 @@
+# Reference values for the fidelity checks (eval/fidelity.py).
+#
+# Every number here was read from the source it cites. Don't add a value you haven't read
+# in a primary source; put it under `unverified` instead, where it's reported but not scored.
+#
+# Prevalence is *diagnosed* prevalence, because EHR data records diagnoses. A survey
+# that measures blood pressure finds more hypertension than any problem list will.
+
+version: 1
+
+# Age bands are [min, max] inclusive; null max = no upper bound.
+age_bands: [[18, 44], [45, 64], [65, 74], [75, null]]
+
+population:
+  # Share of US adults (18+) in each sex × age band. Sums to 1.
+  # Census Bureau Vintage 2025 national estimates, July 1 2025, summed from single years
+  # of age (POPESTIMATE2025):
+  # https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/national/asrh/nc-est2025-agesex-res.csv
+  male: [0.2310, 0.1467, 0.0635, 0.0442]
+  female: [0.2280, 0.1548, 0.0725, 0.0594]
+
+prevalence:
+  # NHIS 2025, adults 18+, percent by age band ("Age groups with 75+"), via the NHIS Adult
+  # Summary Health Statistics dataset: https://data.cdc.gov/resource/25m4-6qqq.json
+  # (dataset page: https://data.cdc.gov/dataset/NHIS-Adult-Summary-Health-Statistics/25m4-6qqq)
+  hypertension:
+    # "Diagnosed hypertension": told on 2+ visits, and told in the past 12 months or
+    # taking medication for it.
+    by_age: [0.079, 0.338, 0.550, 0.638]
+    codes: ["38341003", "59621000", "I1*"]
+    text: ["hypertension", "high blood pressure"]
+  diabetes:
+    # "Diagnosed diabetes": ever told, excluding prediabetes, borderline and gestational.
+    # Type 1 and type 2 together, as NHIS reports it.
+    by_age: [0.029, 0.127, 0.188, 0.205]
+    codes: ["73211009", "44054006", "46635009", "E10*", "E11*", "E13*"]
+    text: ["diabetes"]
+    exclude_text: ["gestational", "prediabetes", "pre-diabetes", "borderline"]
+  copd:
+    # "COPD, emphysema, chronic bronchitis": ever told.
+    by_age: [0.010, 0.047, 0.097, 0.119]
+    codes: ["13645005", "87433001", "63480004", "J41*", "J42*", "J43*", "J44*"]
+    text: ["copd", "chronic obstructive", "emphysema", "chronic bronchitis"]
+
+control:
+  a1c_below_7:
+    # Share of US adults with diagnosed diabetes whose HbA1c is under 7%: 50.5% in
+    # NHANES 2015-2018. Fang, Wang, Coresh, Selvin. "Trends in Diabetes Treatment and
+    # Control in U.S. Adults, 1999-2018." N Engl J Med 2021;384:2219-2228.
+    # https://publichealth.jhu.edu/2021/major-study-of-diabetes-trends-shows-americans-blood-sugar-control-is-getting-worse
+    value: 0.505
+    loinc: ["4548-4", "17856-6"]
+
+unverified:
+  # Reported in eval output, never scored, until read from a primary source.
+  hypertension_given_diabetes:
+    # Search snippet for CDC's Diabetes Surveillance toolkit (BRFSS 2021, self-reported,
+    # 70.7% crude). The page returned 503 and the National Diabetes Statistics Report
+    # renders with JavaScript, so this number hasn't been read directly.
+    value: 0.707
