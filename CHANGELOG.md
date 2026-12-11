@@ -2,6 +2,19 @@
 
 <!-- version list -->
 
+## v2.4.0 (2026-12-11)
+
+### Bug Fixes
+
+- **validation**: A namesake isn't another patient in a note
+  ([`320920e`](https://github.com/alvinhenrick/fhir-synth/commit/320920e1dab7083d9ef32f6a2ab469e1a158d50a))
+
+### Features
+
+- **validation**: A started answer key must cover what the note names
+  ([`4062a81`](https://github.com/alvinhenrick/fhir-synth/commit/4062a81056102746ffcd49964459485bd6eb7b75))
+
+
 ## v2.3.0 (2026-12-11)
 
 ### Features
