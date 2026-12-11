@@ -153,3 +153,33 @@ cases:
       - {check: missing_rate, field: telecom, low: 0.1, high: 0.3}
       - {check: missing_rate, field: address, low: 0.03, high: 0.2}
       - {check: duplicates, min: 3}
+
+  # ── fidelity: unspecified properties should match the real world ──
+  # fidelity — scored on an n=1,000 rerun against eval/reference.yaml (eval/fidelity.py).
+  #   ages: the population the prompt describes; checks: which comparisons apply.
+  - id: us-adults
+    prompt: "A representative sample of US adults aged 18 and over, each with their active conditions, current medications and most recent lab results"
+    n: 50
+    types: [Patient, Condition, MedicationRequest, Observation]
+    codes: []
+    fidelity:
+      ages: [18, null]
+      checks: [age_sex_mix, "prevalence:hypertension", "prevalence:diabetes", "prevalence:copd", a1c_control]
+
+  - id: older-adults
+    prompt: "A representative sample of US adults aged 65 and over, each with their active conditions, current medications and most recent lab results"
+    n: 50
+    types: [Patient, Condition, MedicationRequest, Observation]
+    codes: []
+    fidelity:
+      ages: [65, null]
+      checks: [age_sex_mix, "prevalence:hypertension", "prevalence:diabetes", "prevalence:copd", a1c_control]
+
+  - id: diabetes-panel
+    prompt: "Adults with diabetes from a US primary care practice, each with their diabetes condition, diabetes medications and HbA1c results from the past year"
+    n: 40
+    types: [Patient, Condition, MedicationRequest, Observation]
+    codes: [["73211009", "44054006", "46635009", "E10*", "E11*"], ["4548-4", "17856-6"]]
+    fidelity:
+      ages: [18, null]
+      checks: [a1c_control]

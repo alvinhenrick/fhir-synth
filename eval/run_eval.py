@@ -1,4 +1,4 @@
-"""Regression eval: does each authoring path produce valid, on-request, reproducible data?
+"""Eval: does each authoring path produce valid, on-request, realistic, reproducible data?
 
     # headless: fhir-synth's own LLM loop (needs the llm extra + a key)
     python eval/run_eval.py --arm generate --model deepseek/deepseek-chat
@@ -7,9 +7,16 @@
     # eval/results/host/<case-id>/gen.py — see eval/README.md for the agent brief
     python eval/run_eval.py --arm host --model claude-code-sonnet
 
+    # optional: an LLM judge reads one sampled patient per case (advisory, costs tokens)
+    python eval/run_eval.py --arm host --model claude-code-sonnet --judge anthropic:claude-haiku-5-5
+
     python eval/summarize.py
 
-Every case is run at the case's n with seed=0 and the determinism check on.
+Built on Pydantic Evals: each case in cases.yaml is a `Case`, the arm is the task, and the
+scores are evaluators. Every case runs at its own n with seed=0 and the determinism check
+on. Then the generator is rerun bigger: n=1,000 for cases with `fidelity` checks (scored
+against eval/reference.yaml), n=500 otherwise. The generator is the product, so it has to
+hold up at scale.
 """
 
 from __future__ import annotations
@@ -19,6 +26,7 @@ import json
 import sys
 import time
 import traceback
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -27,9 +35,21 @@ import yaml
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+from fidelity import fidelity  # noqa: E402
+from pydantic_evals import Case, Dataset  # noqa: E402
+from pydantic_evals.evaluators import Evaluator, EvaluatorContext  # noqa: E402
 from score import score  # noqa: E402
 
 from fhir_synth.runner import RunReport, run_generator  # noqa: E402
+
+SCALE_N = 500
+FIDELITY_N = 1000
+JUDGE_RUBRIC = (
+    "This is one synthetic patient's FHIR record, generated for software testing. "
+    "Would a practising clinician find it clinically plausible: conditions, medications, "
+    "labs and dates that fit together for someone of this age and sex? Ignore missing "
+    "fields and formatting. Pass if nothing is clinically implausible."
+)
 
 _cost = {"usd": 0.0, "calls": 0}
 
@@ -45,18 +65,14 @@ def _track_cost() -> None:
     litellm.suppress_debug_info = True
 
 
-SCALE_N = 500
+@dataclass
+class CaseInput:
+    id: str
+    prompt: str
+    n: int
 
 
-def rerun_at_scale(code: str) -> dict[str, Any]:
-    """The generator is the product: the same code must stay valid at a much larger n."""
-    r = run_generator(code, n=SCALE_N, check_determinism=False)
-    patients = r.validation.get("resource_counts", {}).get("Patient", 0)
-    return {
-        "scale_ok": r.ok and patients >= SCALE_N,
-        "scale_seconds": r.seconds,
-        "scale_problem": "" if r.ok else "; ".join(r.problems)[:200],
-    }
+# ── the task: run one arm on one case, return a flat result row ──────────
 
 
 def run_generate(case: dict[str, Any], model: str) -> tuple[RunReport, int]:
@@ -76,42 +92,54 @@ def run_host(case: dict[str, Any]) -> tuple[RunReport, int]:
     return run_generator(gen.read_text(), n=case["n"]), 0
 
 
-def _code_for(arm: str, case: dict[str, Any]) -> str:
-    return (HERE / "results" / arm / case["id"] / "gen.py").read_text()
+def rerun_bigger(code: str, case: dict[str, Any]) -> dict[str, Any]:
+    """Rerun the generator at scale; score fidelity on that run when the case asks for it."""
+    big = FIDELITY_N if case.get("fidelity") else SCALE_N
+    r = run_generator(code, n=big, check_determinism=False)
+    patients = r.validation.get("resource_counts", {}).get("Patient", 0)
+    row: dict[str, Any] = {
+        "scale_ok": r.ok and patients >= big,
+        "scale_n": big,
+        "scale_seconds": r.seconds,
+        "scale_problem": "" if r.ok else "; ".join(r.problems)[:200],
+    }
+    if case.get("fidelity"):
+        if r.ok:
+            row.update(fidelity(r.resources, case["fidelity"]))
+        else:
+            row.update(fidelity=0.0, fidelity_failed=["rerun failed"], fidelity_detail={})
+    return row
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--arm", required=True, choices=["generate", "host"])
-    ap.add_argument("--model", required=True)
-    ap.add_argument("--only", nargs="*", default=None, help="case ids to run")
-    ap.add_argument("--no-scale", action="store_true", help=f"skip the n={SCALE_N} rerun")
-    args = ap.parse_args()
+def sample_patient(resources: list[dict[str, Any]], limit: int = 6000) -> str:
+    """The first patient and everything that points at them, as compact JSON for the judge."""
+    pat = next((r for r in resources if r.get("resourceType") == "Patient"), None)
+    if pat is None:
+        return "[]"
+    ref = f"Patient/{pat['id']}"
+    linked = [r for r in resources if ref in json.dumps(r)]
+    return json.dumps([pat, *linked], separators=(",", ":"))[:limit]
 
-    cases = yaml.safe_load((HERE / "cases.yaml").read_text())["cases"]
-    if args.only:
-        cases = [c for c in cases if c["id"] in args.only]
-    (HERE / "results").mkdir(exist_ok=True)
-    out = HERE / "results" / f"{args.arm}.jsonl"
-    if args.arm == "generate":
-        from dotenv import load_dotenv
 
-        load_dotenv(HERE.parent / ".env")
-        _track_cost()
+def make_task(arm: str, model: str, cases: dict[str, dict[str, Any]], args: argparse.Namespace):
+    out = HERE / "results" / f"{arm}.jsonl"
 
-    for case in cases:
+    def task(inp: CaseInput) -> dict[str, Any]:
+        case = cases[inp.id]
         _cost.update(usd=0.0, calls=0)
         t0 = time.time()
-        row: dict[str, Any] = {"arm": args.arm, "model": args.model, "case": case["id"]}
+        row: dict[str, Any] = {"arm": arm, "model": model, "case": inp.id}
         try:
-            report, attempts = (
-                run_generate(case, args.model) if args.arm == "generate" else run_host(case)
-            )
+            report, attempts = run_generate(case, model) if arm == "generate" else run_host(case)
             row.update(ok=report.ok, stage=report.stage, attempts=attempts, **score(report, case))
             if not report.ok:
                 row["error"] = "; ".join(report.problems)[:300]
-            if report.ok and not args.no_scale:
-                row.update(rerun_at_scale(_code_for(args.arm, case)))
+            elif not args.no_scale:
+                row.update(
+                    rerun_bigger((HERE / "results" / arm / inp.id / "gen.py").read_text(), case)
+                )
+            if report.ok and args.judge:
+                row["_sample"] = sample_patient(report.resources)
         except Exception as exc:  # noqa: BLE001
             row.update(ok=False, error=f"{type(exc).__name__}: {str(exc)[:300]}")
             traceback.print_exc()
@@ -121,8 +149,93 @@ def main() -> None:
             llm_calls=_cost["calls"],
         )
         with out.open("a") as f:
-            f.write(json.dumps(row) + "\n")
-        print(json.dumps(row), flush=True)
+            f.write(json.dumps({k: v for k, v in row.items() if not k.startswith("_")}) + "\n")
+        return row
+
+    return task
+
+
+# ── evaluators: read the row the task produced ───────────────────────────
+
+Row = dict[str, Any]
+
+
+@dataclass
+class Scores(Evaluator[CaseInput, Row, Row]):
+    """Bools show up as assertions, floats as scores."""
+
+    def evaluate(self, ctx: EvaluatorContext[CaseInput, Row, Row]) -> dict[str, bool | float]:
+        r = ctx.output
+        out: dict[str, bool | float] = {
+            "valid": bool(r.get("ok")),
+            "deterministic": bool(r.get("deterministic")),
+            "adherence": float(r.get("adherence", 0.0)),
+            "realism": float(r.get("realism", 0.0)),
+        }
+        if "scale_ok" in r:
+            out["scales"] = bool(r["scale_ok"])
+        if "fidelity" in r:
+            out["fidelity"] = float(r["fidelity"])
+        return out
+
+
+@dataclass
+class ClinicalPlausibility(Evaluator[CaseInput, Row, Row]):
+    """LLM judge on one sampled patient. Advisory: judges drift, so it never gates."""
+
+    model: str
+
+    async def evaluate(self, ctx: EvaluatorContext[CaseInput, Row, Row]) -> dict[str, bool]:
+        from pydantic_evals.evaluators.llm_as_a_judge import judge_output
+
+        sample = ctx.output.get("_sample")
+        if not sample:
+            return {}
+        grade = await judge_output(sample, JUDGE_RUBRIC, model=self.model)
+        ctx.output["judge_reason"] = grade.reason
+        return {"plausible": grade.pass_}
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--arm", required=True, choices=["generate", "host"])
+    ap.add_argument("--model", required=True)
+    ap.add_argument("--only", nargs="*", default=None, help="case ids to run")
+    ap.add_argument("--no-scale", action="store_true", help="skip the bigger rerun (and fidelity)")
+    ap.add_argument("--judge", default=None, help="pydantic-ai model for the advisory LLM judge")
+    ap.add_argument("--concurrency", type=int, default=1, help="cases run at once (host arm)")
+    args = ap.parse_args()
+
+    raw = yaml.safe_load((HERE / "cases.yaml").read_text())["cases"]
+    if args.only:
+        raw = [c for c in raw if c["id"] in args.only]
+    cases = {c["id"]: c for c in raw}
+    (HERE / "results").mkdir(exist_ok=True)
+    if args.arm == "generate" or args.judge:
+        from dotenv import load_dotenv
+
+        load_dotenv(HERE.parent / ".env")
+    if args.arm == "generate":
+        _track_cost()  # one running total, so cost per case needs concurrency 1
+        args.concurrency = 1
+
+    evaluators: list[Evaluator[CaseInput, Row, Row]] = [Scores()]
+    if args.judge:
+        evaluators.append(ClinicalPlausibility(model=args.judge))
+    dataset = Dataset[CaseInput, Row, Row](
+        name="fhir-synth",
+        cases=[
+            Case(name=c["id"], inputs=CaseInput(c["id"], c["prompt"], c["n"]), metadata=c)
+            for c in raw
+        ],
+        evaluators=evaluators,
+    )
+    report = dataset.evaluate_sync(
+        make_task(args.arm, args.model, cases, args),
+        name=f"{args.arm}:{args.model}",
+        max_concurrency=args.concurrency,
+    )
+    report.print(include_durations=False, include_averages=True)
 
 
 if __name__ == "__main__":
