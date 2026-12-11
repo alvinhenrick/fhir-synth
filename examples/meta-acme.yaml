@@ -5,8 +5,8 @@
 
 meta:
   security:
-    - system: "https://www.icanbwell.com/access"
+    - system: "https://acme.example.org/access"
       code: "acme"
-    - system: "https://www.icanbwell.com/owner"
+    - system: "https://acme.example.org/owner"
       code: "acme"
   source: "https://github.com/alvinhenrick/fhir-synth.git"
