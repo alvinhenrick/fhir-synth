@@ -1078,7 +1078,7 @@ contradicts the coded data:</p>
 </tr>
 <tr>
 <td>Answer key</td>
-<td>A <code>context.related</code> entry for another patient; a <code>display</code> that isn't in the text; a refuted Condition that isn't negated; a family history entry with no relative in its sentence</td>
+<td>A <code>context.related</code> entry for another patient; a <code>display</code> that isn't in the text; a refuted Condition that isn't negated; a family history entry with no relative in its sentence; once a key is started, a Condition or MedicationRequest of the encounter that the note names (coded display or drug name) but the key leaves out</td>
 </tr>
 <tr>
 <td>Encounter</td>
@@ -1087,7 +1087,8 @@ contradicts the coded data:</p>
 </tbody>
 </table>
 <p>PDFs and links aren't read, and a note without an encounter or answer key isn't required to
-have one. Whether a note mentions everything it should is a quality question, measured by
+have one: the runner can't see whether the request asked for a key, so it only asks that a
+key it finds be complete. Whether a note mentions everything it should is a quality question, measured by
 the eval, not enforced here. See the <code>clinical-notes</code> skill.</p>
 <h2 id="output">Output<a class="headerlink" href="#output" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>runs/brave-phoenix/
