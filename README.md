@@ -163,7 +163,8 @@ fhir-synth generate "5 patients with asthma and an albuterol prescription" --mod
 ```
 
 It picks relevant skills, writes a generator, runs it, and feeds any problems back for up to three
-attempts. Keys come from the provider's usual environment variables (or a `.env` file).
+attempts. A generator that passes is also run at 200 patients, so code in a branch only some
+patients reach is checked before you scale up. Keys come from the provider's usual environment variables (or a `.env` file).
 
 ## Python API
 

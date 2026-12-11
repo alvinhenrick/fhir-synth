@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -29,6 +29,9 @@ class GenerateResult:
     report: RunReport
     attempts: int
     skills: list[str]
+    # Problems the generator still had at probe_n patients after the last attempt. The
+    # report above (at the requested n) is valid; these say it won't hold at scale.
+    probe_problems: list[str] = field(default_factory=list)
 
 
 def _complete(model: str, system: str, user: str) -> str:
@@ -90,8 +93,15 @@ def generate(
     skill_dirs: list[Path] | None = None,
     max_attempts: int = 3,
     meta: dict[str, Any] | None = None,
+    probe_n: int = 200,
 ) -> GenerateResult:
-    """Ask *model* for a generator, run it, feed problems back, repeat."""
+    """Ask *model* for a generator, run it, feed problems back, repeat.
+
+    A generator that passes at *n* is run again at *probe_n* patients (no determinism
+    check), because code in a branch only some patients reach, such as a made-up code,
+    passes a small run and fails a big one. Its problems are fed back like any other.
+    ``probe_n=0`` turns this off.
+    """
     set_fhir_version(fhir_version)
     skills = SkillLoader(user_dirs=skill_dirs).discover()
     meta_skill = next(s for s in skills if s.name == META_SKILL)
@@ -102,18 +112,45 @@ def generate(
     user = f"Request: {prompt}"
     code = ""
     report: RunReport | None = None
+    names = [s.name for s in chosen]
+    probe = probe_n if probe_n and (n is None or n < probe_n) else 0
+    # The last attempt that passed at n but not at probe_n: kept so a worse retry can't
+    # leave the caller with nothing valid.
+    fallback: GenerateResult | None = None
     for attempt in range(1, max_attempts + 1):
         code = extract_code(_complete(model, system, user))
         report = run_generator(
             code, n=n, seed=seed, fhir_version=fhir_version, executor=executor, meta=meta
         )
         if report.ok:
-            return GenerateResult(code, report, attempt, [s.name for s in chosen])
+            if not probe:
+                return GenerateResult(code, report, attempt, names)
+            big = run_generator(
+                code,
+                n=probe,
+                seed=seed,
+                fhir_version=fhir_version,
+                executor=executor,
+                meta=meta,
+                check_determinism=False,
+            )
+            if big.ok:
+                return GenerateResult(code, report, attempt, names)
+            fallback = GenerateResult(code, report, attempt, names, big.problems)
+            if attempt == max_attempts:
+                return fallback
+            stage = f"stage '{big.stage}' when run with n={probe} (it passed with n={n})"
+            problems = big.problems
+        else:
+            stage, problems = f"stage '{report.stage}'", report.problems
         user = (
             f"Request: {prompt}\n\nYour previous gen.py:\n```python\n{code}\n```\n\n"
-            f"fhir-synth rejected it at stage '{report.stage}':\n- "
-            + "\n- ".join(report.problems[:15])
+            f"fhir-synth rejected it at {stage}:\n- "
+            + "\n- ".join(problems[:15])
             + "\n\nFix these problems and return the complete corrected gen.py."
         )
     assert report is not None
-    return GenerateResult(code, report, max_attempts, [s.name for s in chosen])
+    if fallback is not None:
+        fallback.attempts = max_attempts
+        return fallback
+    return GenerateResult(code, report, max_attempts, names)
