@@ -575,6 +575,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#note-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Note checks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#output" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -877,6 +888,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#note-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Note checks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#output" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -997,7 +1019,7 @@ list, is the built-in <code>fhir-synth</code> skill: <code>fhir-synth skills fhi
 </tr>
 <tr>
 <td><code>validate</code></td>
-<td>Repair dangling references; validate every resource against its model, reference integrity and the offline terminology checks. US Core gaps are reported but don't fail the run</td>
+<td>Repair dangling references; validate every resource against its model, reference integrity, the offline terminology checks and the note checks. US Core gaps are reported but don't fail the run</td>
 </tr>
 <tr>
 <td><code>done</code></td>
@@ -1035,6 +1057,38 @@ list, is the built-in <code>fhir-synth</code> skill: <code>fhir-synth skills fhi
 </tbody>
 </table>
 <p>A real code used for the wrong concept still passes. Catching that needs a terminology server.</p>
+<h2 id="note-checks">Note checks<a class="headerlink" href="#note-checks" title="Permanent link">&para;</a></h2>
+<p>For every DocumentReference with a text attachment, <code>validate</code> rejects note text that
+contradicts the coded data:</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Catches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Identity</td>
+<td>"40-year-old female" when the Patient is a 75-year-old man on the note's date; another patient's full name</td>
+</tr>
+<tr>
+<td>Numbers</td>
+<td>"HbA1c 8.2%", "BP 148/92", HR, weight, BMI, eGFR, LDL or SpO2 values that match none of the patient's Observations on or before the note. Goals ("goal &lt;7%") are skipped</td>
+</tr>
+<tr>
+<td>Answer key</td>
+<td>A <code>context.related</code> entry for another patient; a <code>display</code> that isn't in the text; a refuted Condition that isn't negated; a family history entry with no relative in its sentence</td>
+</tr>
+<tr>
+<td>Encounter</td>
+<td>A note dated outside its encounter (discharge notes may trail by 2 days), or linked to another patient's encounter</td>
+</tr>
+</tbody>
+</table>
+<p>PDFs and links aren't read, and a note without an encounter or answer key isn't required to
+have one. Whether a note mentions everything it should is a quality question, measured by
+the eval, not enforced here. See the <code>clinical-notes</code> skill.</p>
 <h2 id="output">Output<a class="headerlink" href="#output" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>runs/brave-phoenix/
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  generator.py        the exact script
