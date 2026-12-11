@@ -13,7 +13,10 @@ not matters of style:
 - answer_key: a `context.related` entry that doesn't resolve or belongs to another patient;
               a `display` (the note's own words for that fact) that isn't in the text; a refuted
               Condition whose words aren't in a negated sentence; a FamilyMemberHistory whose
-              words aren't in a sentence naming a relative
+              words aren't in a sentence naming a relative; and, once a note has an answer
+              key, a Condition or MedicationRequest of its encounter that the note names
+              (the coded display for a condition, the drug name for a medication) but the
+              key leaves out
 
 Whether a note mentions everything it should, and how varied notes are, are quality
 questions; the eval measures those (eval/notes.py).
@@ -176,6 +179,21 @@ def _full_names(p: Resource) -> list[str]:
     return out
 
 
+def _named_as(r: Resource) -> list[str]:
+    """Words that plainly name r in a note: a Condition's coded display or text without its
+    semantic tag ("Hypertension (disorder)" -> "hypertension"); a medication's drug name."""
+    cc = r.get("code") or r.get("medicationCodeableConcept") or {}
+    labels = [cc.get("text", "")] + [c.get("display", "") for c in cc.get("coding") or []]
+    out: set[str] = set()
+    for label in labels:
+        label = re.sub(r"\(.*?\)", "", str(label or "")).strip().lower()
+        if r.get("resourceType") == "MedicationRequest":
+            label = next((w for w in re.findall(r"[a-z][a-z\-]*", label) if len(w) >= 4), "")
+        if len(label) >= 4:
+            out.add(label)
+    return sorted(out)
+
+
 def _is_refuted(r: Resource) -> bool:
     vs = r.get("verificationStatus") or {}
     return any(c.get("code") == "refuted" for c in vs.get("coding") or [])
@@ -193,6 +211,11 @@ def note_problems(resources: list[Resource]) -> list[tuple[str, str, str]]:
         if r.get("resourceType") == "Observation" and (pid := patient_of(r)):
             obs_by_pt.setdefault(pid, []).append(r)
     names = {pid: _full_names(p) for pid, p in patients.items()}
+    in_encounter: dict[str, list[Resource]] = {}
+    for r in resources:
+        if r.get("resourceType") in ("Condition", "MedicationRequest"):
+            if e := ref_id(r.get("encounter"), "Encounter"):
+                in_encounter.setdefault(e, []).append(r)
 
     out: list[tuple[str, str, str]] = []
     for doc in resources:
@@ -244,9 +267,19 @@ def note_problems(resources: list[Resource]) -> list[tuple[str, str, str]]:
             g = patient.get("gender")
             if (g == "male" and sex_s in FEMALE) or (g == "female" and sex_s in MALE):
                 add("identity", f"says {sex_s!r}; the patient's gender is {g}")
+        own = set(names[pid])  # a namesake in a big cohort is still this patient's own name
         for other, full in names.items():
-            hit = next((n for n in full if n in text), None) if other != pid else None
-            if hit:
+            hit = next(
+                (
+                    n
+                    for n in full
+                    if n not in own
+                    and n in text
+                    and re.search(rf"(?<![a-z]){re.escape(n)}(?![a-z])", text)
+                ),
+                None,
+            )
+            if other != pid and hit:
                 add("identity", f"names another patient ({hit.title()}, Patient/{other})")
                 break
 
@@ -273,8 +306,11 @@ def note_problems(resources: list[Resource]) -> list[tuple[str, str, str]]:
                     "Observations on or before the note",
                 )
 
+        listed: set[tuple[str, str]] = set()
         for ref in ctx.get("related") or []:
             rt, _, rid = str(ref.get("reference") or "").partition("/")
+            if rt not in CONTEXT_TYPES:
+                listed.add((rt, rid))
             target = by_key.get((rt, rid))
             if target is None:
                 continue  # reference checks report it
@@ -304,6 +340,26 @@ def note_problems(resources: list[Resource]) -> list[tuple[str, str, str]]:
                     add(
                         "answer_key",
                         f"FamilyMemberHistory/{rid} {surface!r} has no relative in its sentence",
+                    )
+
+        if listed and eid:  # an answer key was started: it covers what the note names
+            for fact in in_encounter.get(eid, []):
+                key = (fact["resourceType"], str(fact.get("id")))
+                if key in listed or patient_of(fact) != pid:
+                    continue
+                word = next(
+                    (
+                        w
+                        for w in _named_as(fact)
+                        if re.search(rf"(?<![a-z]){re.escape(w)}(?![a-z])", text)
+                    ),
+                    None,
+                )
+                if word:
+                    add(
+                        "answer_key",
+                        f"names {word!r} ({key[0]}/{key[1]}) but context.related doesn't list it "
+                        "(list every coded fact of the encounter that the note mentions)",
                     )
     return out
 

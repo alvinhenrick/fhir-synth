@@ -1,6 +1,6 @@
 # Clinical notes that agree with the coded data
 
-**Status:** Skill and runner checks built; host passes every check, headless passes the runner checks · **Date:** 2026-12-11
+**Status:** Skill and runner checks built; both arms pass every note check · **Date:** 2026-12-11
 
 ## Summary
 
@@ -76,8 +76,8 @@ and adds recall, answer-key coverage and variety.
 
 - **Headless:** with that feedback it fixed its own notes inside the retry loop. All three
   cases are valid with no contradictions, and the NLP case passes every check.
-- **What's left for headless:** coverage, which only the eval measures. The ED notes list no
-  answer key at all, and the diabetes notes list too few facts.
+- **What was left for headless:** coverage, which only the eval measured. The ED notes listed
+  no answer key at all, and the diabetes notes listed too few facts (see below).
 - **Host:** the runner caught a real gap the eval's 90% threshold had let through. One
   author style wrote "Diabetes" while the answer key said "t2dm". The fresh agent hit it on
   its first run and fixed it.
@@ -87,9 +87,23 @@ Checker bugs found by running it against real output, all fixed and tested: "Neg
 read as a pulse; recall demanded every fact in every note of an encounter; synonyms were
 judged instead of the note's own words.
 
-**Open:** answer-key coverage could become a runner check *when the request asks for an
-answer key*, but the runner can't see the request. Leave it in the eval unless headless
-users of the NLP case need it.
+**Answer-key completeness (done).** The runner can't see whether a request asked for an
+answer key, but a note shows it: once `related` lists a fact, the key must cover every
+Condition and MedicationRequest of the note's encounter that the note names, by coded
+display (semantic tag stripped) or, for a medication, the drug name. No synonym tables, so
+it stays precise. A note with no key is never asked for one.
+
+- **Why:** the headless diabetes gap (235/364) was entirely MedicationRequests the notes
+  named but the key left out: 129 of them, "metformin" 60 times.
+- **False positives:** none across all 27 saved generators per arm. The only note it flags
+  is that headless diabetes run, with exactly those 129.
+- **Headless rerun:** all three note cases score notes 1.0 in 2 attempts each (diabetes
+  584/584, NLP 276/276, ED 144/156). The ED notes listing a key this time is model variance,
+  not this check, which can't demand one.
+- **Bug found by the rerun:** at n=500 two patients shared a name ("Matthew Smith") and the
+  identity check called the note's own patient "another patient". It now ignores names the
+  note's patient also has, and matches whole words only (so "Ann Smith" isn't found inside
+  "Joann Smith").
 
 ## Context
 

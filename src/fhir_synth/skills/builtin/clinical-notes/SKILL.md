@@ -61,8 +61,11 @@ that says something the codes don't is a wrong answer key.
 
 The runner rejects contradictions: a wrong age or sex, a value no Observation has, a
 `display` not in the text, a refuted finding that isn't negated, a family entry with no
-relative in its sentence, and a note dated outside its encounter. It does *not* check that
-you mentioned and listed everything from the visit, or that notes vary. That's on you.
+relative in its sentence, and a note dated outside its encounter. Once a note has an answer
+key, the runner also rejects a visit Condition or MedicationRequest that the note names (by
+its coded display, or a medication's drug name) but `related` leaves out: "metformin" in the
+text means `MedicationRequest/...` in the key. It does *not* check that you mentioned
+everything from the visit, or that notes vary. That's on you.
 
 ## Don't
 
