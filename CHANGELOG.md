@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v2.3.0 (2026-12-11)
+
+### Features
+
+- Clinical notes that agree with the coded data, with an answer key
+  ([`25d400c`](https://github.com/alvinhenrick/fhir-synth/commit/25d400cd8b5d51a60c48304eec31f3816b32fa3f))
+
+
 ## v2.2.1 (2026-12-11)
 
 ### Bug Fixes
