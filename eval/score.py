@@ -69,3 +69,15 @@ def score(report: RunReport, case: dict[str, Any]) -> dict[str, Any]:
         "terminology_invalid": v.get("terminology_invalid", 0),
         **realism(resources, case),
     }
+
+
+def run_passed(row: dict[str, Any]) -> bool:
+    """One run passes when every gate does: valid, deterministic, fully on-request and
+    realistic, holds at scale, and (where the case has them) fidelity and notes at 1.0."""
+    if not (row.get("ok") and row.get("deterministic")):
+        return False
+    if row.get("adherence", 0.0) < 1.0 or row.get("realism", 0.0) < 1.0:
+        return False
+    if row.get("scale_ok") is False:
+        return False
+    return all(row.get(k, 1.0) >= 1.0 for k in ("fidelity", "notes"))

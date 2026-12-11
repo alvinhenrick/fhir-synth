@@ -29,6 +29,12 @@ uv sync --all-extras --group eval
 python eval/run_eval.py --arm generate --model deepseek/deepseek-chat
 ```
 
+Each case runs 3 times (`--repeat 3`, the default), because the model writes a different
+generator every time and one run hides that. A run *passes* when every gate does: valid,
+deterministic, adherence and realism 1.0, holds at scale, and fidelity and notes 1.0 where
+the case has them. `summarize.py` reports runs passed and the cases that passed every run.
+Each run's generator is kept as `results/generate/<case>/gen-<k>.py`.
+
 **host**: a coding agent (Claude Code, Codex, Cursor, ...) writes the generator using
 only the CLI and skills. Give the agent this brief once per case, in a fresh session,
 from a scratch directory:
@@ -37,7 +43,8 @@ from a scratch directory:
 > "<prompt from cases.yaml>". Start with `fhir-synth skills fhir-synth`, and check your
 > work with `fhir-synth run <path>`. Stop when it reports ok, after at most 4 runs.
 
-Then score what the agents wrote:
+Then score what the agents wrote. Each gen.py is scored once, since rescoring a file gives
+the same result; measuring the host arm's variance means briefing fresh agents again.
 
 ```bash
 python eval/run_eval.py --arm host --model <agent-and-model>
