@@ -46,6 +46,10 @@ def _complete(model: str, system: str, user: str) -> str:
     return resp.choices[0].message.content or ""
 
 
+def _patients(report: RunReport) -> int:
+    return int(report.validation.get("resource_counts", {}).get("Patient", 0))
+
+
 def extract_code(text: str) -> str:
     """Pull the Python out of a fenced block; fall back to the whole reply."""
     blocks = re.findall(r"```(?:python|py)?\s*\n(.*?)```", text, flags=re.DOTALL)
@@ -134,13 +138,20 @@ def generate(
                 meta=meta,
                 check_determinism=False,
             )
-            if big.ok:
+            big_problems = list(big.problems)
+            if big.ok and _patients(report) == n and _patients(big) != probe:
+                # n counted patients at the requested size, so it must at probe size too
+                big_problems.append(
+                    f"n={probe} produced {_patients(big)} Patient resources; generate exactly n "
+                    "(don't cap the count with a fixed list or range)"
+                )
+            if not big_problems:
                 return GenerateResult(code, report, attempt, names)
-            fallback = GenerateResult(code, report, attempt, names, big.problems)
+            fallback = GenerateResult(code, report, attempt, names, big_problems)
             if attempt == max_attempts:
                 return fallback
             stage = f"stage '{big.stage}' when run with n={probe} (it passed with n={n})"
-            problems = big.problems
+            problems = big_problems
         else:
             stage, problems = f"stage '{report.stage}'", report.problems
         user = (

@@ -62,7 +62,7 @@ flowchart LR
 | `checks` | Parse; require `generate_resources(n, seed)`; flag non-deterministic calls and bad `fhir.resources` import paths with a fix |
 | `execute` | Run in the chosen executor with `n` and `seed` |
 | `determinism` | Run again; fail if the output digest differs |
-| `validate` | Repair dangling references; validate every resource against its model, reference integrity, the offline terminology checks and the note checks. US Core gaps are reported but don't fail the run |
+| `validate` | Repair dangling references; validate every resource against its model, reference integrity, the offline terminology checks, the timeline check and the note checks. US Core gaps are reported but don't fail the run |
 | `done` | Write the run directory |
 
 Exit code is 1 on failure, so it works in CI.
@@ -79,6 +79,14 @@ Exit code is 1 on failure, so it works in CI.
 | System URIs | `http://www.loinc.org` and other near-misses, with the canonical URI |
 
 A real code used for the wrong concept still passes. Catching that needs a terminology server.
+
+## Timeline check
+
+Nothing a patient has can be dated before their `birthDate` or after their
+`deceasedDateTime`: onsets, recorded and authored dates, effective, occurrence and performed
+dates, and period starts and ends. A period can't end before it starts. Partial dates are
+compared at the shared precision, so an onset of "1970" isn't before a birthDate of
+"1970-06-01".
 
 ## Note checks
 
