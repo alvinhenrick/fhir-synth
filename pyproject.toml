@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "fhir-synth"
-version = "2.4.2"
+version = "2.5.0"
 description = "Deterministic synthetic FHIR data: an agent writes a seeded generator script, fhir-synth checks, runs and validates it (R4B, STU3)"
 readme = "README.md"
 requires-python = ">=3.12"

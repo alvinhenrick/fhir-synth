@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v2.5.0 (2026-12-11)
+
+### Features
+
+- **generate**: Check a passing generator at 200 patients
+  ([`e88493b`](https://github.com/alvinhenrick/fhir-synth/commit/e88493bd4a1cc29ff85658f5187c752ae2b4749e))
+
+
 ## v2.4.2 (2026-12-11)
 
 ### Bug Fixes
