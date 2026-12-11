@@ -101,3 +101,28 @@ def test_context_references_are_not_judged_as_facts() -> None:
     res = _cohort()
     _doc(res)["context"]["related"].append({"reference": "Encounter/e0", "display": "clinic visit"})
     assert check_notes(res) == []
+
+
+def _rename(res: list, pid: str, given: str, family: str) -> None:
+    (p,) = [r for r in res if r["resourceType"] == "Patient" and r["id"] == pid]
+    p["name"] = [{"family": family, "given": [given]}]
+
+
+def test_namesake_is_not_another_patient() -> None:
+    res = _cohort()
+    pid0 = _doc(res)["subject"]["reference"].split("/")[1]
+    pid1 = _doc(res, 1)["subject"]["reference"].split("/")[1]
+    _rename(res, pid0, "Matthew", "Smith")
+    _rename(res, pid1, "Matthew", "Smith")
+    _set_text(res, "Matthew Smith seen today.\n" + _get_text(res))
+    assert check_notes(res) == []
+
+
+def test_other_name_must_match_whole_words() -> None:
+    res = _cohort()
+    pid1 = _doc(res, 1)["subject"]["reference"].split("/")[1]
+    _rename(res, pid1, "Ann", "Smith")
+    _set_text(res, "Seen with daughter Joann Smith.\n" + _get_text(res))
+    assert check_notes(res) == []
+    _set_text(res, "Seen with Ann Smith.\n" + _get_text(res))
+    assert "identity" in _categories(res)

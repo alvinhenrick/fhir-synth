@@ -244,9 +244,19 @@ def note_problems(resources: list[Resource]) -> list[tuple[str, str, str]]:
             g = patient.get("gender")
             if (g == "male" and sex_s in FEMALE) or (g == "female" and sex_s in MALE):
                 add("identity", f"says {sex_s!r}; the patient's gender is {g}")
+        own = set(names[pid])  # a namesake in a big cohort is still this patient's own name
         for other, full in names.items():
-            hit = next((n for n in full if n in text), None) if other != pid else None
-            if hit:
+            hit = next(
+                (
+                    n
+                    for n in full
+                    if n not in own
+                    and n in text
+                    and re.search(rf"(?<![a-z]){re.escape(n)}(?![a-z])", text)
+                ),
+                None,
+            )
+            if other != pid and hit:
                 add("identity", f"names another patient ({hit.title()}, Patient/{other})")
                 break
 
