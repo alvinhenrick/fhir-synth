@@ -13,7 +13,7 @@ fhir-synth skills fhir-synth --file references/terminology.md
 
 | Skill | Covers |
 |---|---|
-| `fhir-synth` | The workflow, generator contract, sandbox rules, FHIR field traps. Always read first |
+| `fhir-synth` | The workflow, generator contract, sandbox rules, FHIR field traps. Always read first. Its `references/population.md` has real-world numbers (Census age mix, NHIS prevalence by age, HbA1c control) used whenever a request doesn't give its own |
 | `patient-variation` | Demographics, identifiers, US Core Patient fields |
 | `vitals-and-labs`, `comorbidity`, `medications`, `allergies-immunizations`, `procedures`, `encounters` | Clinical content with LOINC, SNOMED, ICD-10, RxNorm, CVX, CPT codes |
 | `careplan-goals`, `care-team`, `diagnostics-documents`, `family-history`, `sdoh` | Care coordination and context |

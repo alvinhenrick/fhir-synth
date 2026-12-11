@@ -8,9 +8,10 @@ always: true
 # Patient Variation
 
 Generate data that reflects real-world population diversity:
-- AGE DISTRIBUTION: Include neonates (0–28 days), infants (1m–1y), pediatric (1–17y),
-  adults (18–64y), and geriatric (65+). Weight age groups roughly: 5% neonates/infants,
-  15% pediatric, 55% adults, 25% geriatric. Adjust per clinical context.
+- AGE DISTRIBUTION: Follow the request. When it doesn't say, use the Census mix in the
+  fhir-synth skill's `references/population.md` (US all ages: 21% under 18, 36% 18–44,
+  24% 45–64, 11% 65–74, 8% 75+; adults only: `sample_adult`). Include neonates and infants
+  when the cohort covers children.
 - GENDER & SEX: Use FHIR administrative gender (male, female, other, unknown).
   Include transgender patients where clinically relevant — use extensions for
   birth sex (us-core-birthsex) and gender identity (us-core-genderIdentity).
