@@ -2,6 +2,19 @@
 
 <!-- version list -->
 
+## v2.2.0 (2026-12-11)
+
+### Features
+
+- Ground generated populations in real-world numbers
+  ([`7f48e1a`](https://github.com/alvinhenrick/fhir-synth/commit/7f48e1a0e882643cdfb46b2ff87a9f8cef1dd1b1))
+
+### Testing
+
+- **eval**: Measure fidelity against real-world references
+  ([`e47a383`](https://github.com/alvinhenrick/fhir-synth/commit/e47a383b24708e9fd8023d345e3a2d83f94c9ccc))
+
+
 ## v2.1.0 (2026-12-10)
 
 ### Continuous Integration
