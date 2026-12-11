@@ -196,9 +196,11 @@ def _walk_codings(obj: Any, path: str) -> Iterator[tuple[str, str]]:
             yield from _walk_codings(v, f"{path}[{i}]")
 
 
-def _enum_values(model: type[BaseModel], field: str, owner: str) -> list[str] | None:
-    if get_fhir_version() != "STU3" and (owner, field) in _FULL_ENUMS_R4:
-        return _FULL_ENUMS_R4[(owner, field)]
+def _enum_values(model: type[BaseModel], field: str) -> list[str] | None:
+    # Keyed by the class that owns the field, so Encounter.location.status (an
+    # EncounterLocation field) doesn't get Encounter.status's values.
+    if get_fhir_version() != "STU3" and (model.__name__, field) in _FULL_ENUMS_R4:
+        return _FULL_ENUMS_R4[(model.__name__, field)]
     extra = model.model_fields[field].json_schema_extra
     values = extra.get("enum_values") if isinstance(extra, dict) else None
     if isinstance(values, list) and values and "+" not in values:
@@ -206,7 +208,7 @@ def _enum_values(model: type[BaseModel], field: str, owner: str) -> list[str] | 
     return None  # no binding, or the list is truncated: can't judge
 
 
-def _walk_bindings(obj: BaseModel, path: str, owner: str) -> Iterator[tuple[str, str]]:
+def _walk_bindings(obj: BaseModel, path: str) -> Iterator[tuple[str, str]]:
     cls = type(obj)
     for name, info in cls.model_fields.items():
         value = getattr(obj, name, None)
@@ -215,15 +217,15 @@ def _walk_bindings(obj: BaseModel, path: str, owner: str) -> Iterator[tuple[str,
         key = info.alias or name
         here = f"{path}.{key}" if path else key
         if isinstance(value, str):
-            allowed = _enum_values(cls, name, owner)
+            allowed = _enum_values(cls, name)
             if allowed is not None and value not in allowed:
                 yield here, f"{value!r} isn't allowed; use one of {', '.join(allowed)}"
         elif isinstance(value, BaseModel):
-            yield from _walk_bindings(value, here, owner)
+            yield from _walk_bindings(value, here)
         elif isinstance(value, list):
             for i, item in enumerate(value):
                 if isinstance(item, BaseModel):
-                    yield from _walk_bindings(item, f"{here}[{i}]", owner)
+                    yield from _walk_bindings(item, f"{here}[{i}]")
 
 
 def check_resource(resource: dict[str, Any]) -> list[str]:
@@ -234,7 +236,7 @@ def check_resource(resource: dict[str, Any]) -> list[str]:
         model = get_resource_class(rtype).model_validate(resource)
     except Exception:  # noqa: BLE001 — structural errors are reported by model validation
         return problems
-    problems.extend(f"{p}: {msg}" for p, msg in _walk_bindings(model, "", rtype))
+    problems.extend(f"{p}: {msg}" for p, msg in _walk_bindings(model, ""))
     return problems
 
 

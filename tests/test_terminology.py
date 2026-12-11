@@ -97,6 +97,21 @@ def test_truncated_enum_uses_full_list() -> None:
     assert check_resource({**obs, "status": "done"})[0].startswith("status: 'done'")
 
 
+def test_nested_field_named_like_a_resource_field_uses_its_own_values() -> None:
+    enc = {
+        "resourceType": "Encounter",
+        "id": "e",
+        "status": "finished",
+        "class": {"code": "IMP"},
+        "location": [{"location": {"display": "Ward 3"}, "status": "completed"}],
+    }
+    assert check_resource(enc) == []  # EncounterLocation.status, not Encounter.status
+    enc["location"][0]["status"] = "finished"
+    (problem,) = check_resource(enc)
+    assert problem.startswith("location[0].status: 'finished' isn't allowed")
+    assert "completed" in problem
+
+
 def test_nested_bindings_use_json_paths() -> None:
     patient = {
         "resourceType": "Patient",
