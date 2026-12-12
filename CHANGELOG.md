@@ -2,6 +2,19 @@
 
 <!-- version list -->
 
+## v2.7.5 (2026-12-12)
+
+### Bug Fixes
+
+- **skills**: A patient with a disease gets a Condition for it
+  ([`2442f26`](https://github.com/alvinhenrick/fhir-synth/commit/2442f267ae7eb7be1efbb255fd36071db8523871))
+
+### Documentation
+
+- Refresh eval numbers from the v2.7.4 full run
+  ([`d278c30`](https://github.com/alvinhenrick/fhir-synth/commit/d278c301ce2f6da4443c9fdbef9e417ed6a09132))
+
+
 ## v2.7.4 (2026-12-12)
 
 ### Bug Fixes
