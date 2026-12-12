@@ -116,3 +116,17 @@ def test_skill_pattern_runs_in_sandbox_and_passes_notes_checks() -> None:
     assert out["notes"] == 1.0, out["notes_detail"]
     docs = [x for x in r.resources if x["resourceType"] == "DocumentReference"]
     assert all(ref.get("display") for d in docs for ref in d["context"]["related"])
+
+
+def test_say_accepts_dicts_and_fhir_models() -> None:
+    from fhir.resources.R4B.condition import Condition
+
+    ns: dict = {}
+    exec(_sketch(), ns)  # noqa: S102 — our own skill text
+    related: list = []
+    ns["say"](related, {"resourceType": "Condition", "id": "c1"}, "T2DM")
+    ns["say"](related, Condition.model_construct(id="c2"), "HTN")
+    assert related == [
+        {"reference": "Condition/c1", "display": "T2DM"},
+        {"reference": "Condition/c2", "display": "HTN"},
+    ]

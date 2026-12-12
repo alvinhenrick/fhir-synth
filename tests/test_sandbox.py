@@ -145,3 +145,47 @@ def test_local_sandbox_blocks_os_but_allows_base64() -> None:
 def test_unknown_backend() -> None:
     with pytest.raises(ValueError, match="Choose from"):
         get_executor("e2b")
+
+
+class TestLocalErrorMessages:
+    """The interpreter's errors name the generator line and say what to import."""
+
+    def run(self, code: str) -> str:
+        with pytest.raises(RuntimeError) as info:
+            get_executor("local").execute(code, {})
+        return str(info.value)
+
+    def test_error_names_the_innermost_line(self) -> None:
+        code = (
+            "def helper(d):\n"
+            "    x = 1\n"
+            "    return d['missing']\n"
+            "\n"
+            "def generate_resources(n=1, seed=0):\n"
+            "    return [helper({'a': 1})]\n"
+        )
+        assert self.run(code).startswith("line 3 `return d['missing']`:")
+
+    def test_huge_values_are_shortened_but_keep_the_cause(self) -> None:
+        code = (
+            "BIG = {f'key{i}': 'x' * 50 for i in range(200)}\n"
+            "def generate_resources(n=1, seed=0):\n"
+            "    return [BIG['nope']]\n"
+        )
+        msg = self.run(code)
+        assert len(msg) < 600
+        assert " … " in msg and "nope" in msg
+
+    def test_missing_fhir_import_says_what_to_import(self) -> None:
+        code = "def generate_resources(n=1, seed=0):\n    return [Identifier(value='1')]\n"
+        assert "from fhir.resources.R4B.identifier import Identifier" in self.run(code)
+
+    def test_nested_class_says_it_is_a_class_of_its_own(self) -> None:
+        code = (
+            "from fhir.resources.R4B.careteam import CareTeam\n"
+            "def generate_resources(n=1, seed=0):\n"
+            "    return [CareTeam.CareTeamParticipant()]\n"
+        )
+        msg = self.run(code)
+        assert "line 3" in msg
+        assert "from fhir.resources.R4B.careteam import CareTeamParticipant" in msg

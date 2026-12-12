@@ -180,7 +180,11 @@ NEGATED = ["Denies {x}.", "No {x}.", "Negative for {x}."]
 
 def say(related, resource, words):
     """Add *resource* to the answer key with the exact *words* the note uses, and return them."""
-    related.append({"reference": f"{resource['resourceType']}/{resource['id']}", "display": words})
+    if isinstance(resource, dict):
+        ref = f"{resource['resourceType']}/{resource['id']}"
+    else:  # a fhir.resources model
+        ref = f"{resource.get_resource_type()}/{resource.id}"
+    related.append({"reference": ref, "display": words})
     return words
 
 
@@ -191,7 +195,8 @@ def render_note(rng, author, age, sex, dx, dx_words, negated, a1c):
     lines = [rng.choice(OPENERS[author]).format(age=age, sex=sex, sx=sex[0].upper(), dx=dx_text)]
     for cond, words in negated:  # refuted Conditions
         lines.append(rng.choice(NEGATED).format(x=say(related, cond, words)))
-    value = a1c["valueQuantity"]["value"]  # from the Observation, never drawn here
+    # From the Observation, never drawn here (a1c.valueQuantity.value on a model).
+    value = a1c["valueQuantity"]["value"]
     lines.append(f"{say(related, a1c, 'A1c')} {value}%.")
     return "\n".join(lines), related
 ```
