@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v2.7.4 (2026-12-12)
+
+### Bug Fixes
+
+- **checks**: Flag helper(new_id()) when the helper calls new_id
+  ([`4649100`](https://github.com/alvinhenrick/fhir-synth/commit/4649100bfab8ce8f0eda95dc269098efefe3a63f))
+
+
 ## v2.7.3 (2026-12-12)
 
 ### Bug Fixes
