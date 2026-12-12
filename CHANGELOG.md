@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v2.8.1 (2026-12-12)
+
+### Bug Fixes
+
+- Build each note's answer key while writing the note
+  ([`1c68473`](https://github.com/alvinhenrick/fhir-synth/commit/1c68473fe8371953aee420303724f61143c11b3d))
+
+
 ## v2.8.0 (2026-12-12)
 
 ### Documentation
