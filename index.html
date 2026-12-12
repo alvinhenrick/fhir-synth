@@ -440,6 +440,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#how-well-does-it-work" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How well does it work?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#where-to-go-next" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -804,6 +815,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#how-well-does-it-work" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How well does it work?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#where-to-go-next" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -859,12 +881,29 @@ rerun it with a different <code>n</code> or <code>seed</code> whenever you need 
 <li><strong>Cheap at scale.</strong> The LLM is involved once. Going from 10 patients to 10,000 is a rerun.</li>
 <li><strong>Typed.</strong> Resources are built with <a href="https://github.com/nazrulworld/fhir.resources"><code>fhir.resources</code></a> models, so a wrong field fails while the generator runs.</li>
 </ul>
+<h2 id="how-well-does-it-work">How well does it work?<a class="headerlink" href="#how-well-does-it-work" title="Permanent link">&para;</a></h2>
+<p>The repo's <a href="https://github.com/alvinhenrick/fhir-synth/tree/main/eval"><code>eval/</code></a> has 27 cases
+with checkable expectations: diabetes labs, Medicare claims, pediatric immunizations,
+longitudinal COPD, care teams, clinical notes with an answer key, and population mixes scored
+against published prevalence and lab-control figures. A run passes only if it's valid,
+deterministic, on request, clinically consistent (ages, event order, trajectories), holds up
+at 500–1,000 patients, and, where the case has them, matches the population figures and has
+notes that agree with the coded data.</p>
+<ul>
+<li><strong>A coding agent with the skills</strong> (Claude Sonnet): every case passes.</li>
+<li><strong>The headless loop</strong> (DeepSeek, 3 runs per case): 85% of runs pass, and 17 of 27 cases
+  pass all three. The misses are one-off slips: an age just outside the asked range, a
+  missing encounter, a crash in a rare branch.</li>
+</ul>
 <h2 id="where-to-go-next">Where to go next<a class="headerlink" href="#where-to-go-next" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="getting-started/">Getting started</a>: connect Claude Code, Codex, VS Code, Cursor or PyCharm.</li>
-<li><a href="guide/generators/">Generators</a>: the contract, <code>fhir-synth run</code>, output, sandboxing.</li>
+<li><a href="getting-started/">Getting started</a>: connect Claude Code, Codex, VS Code, Cursor or PyCharm, or try the example generator.</li>
+<li><a href="guide/generators/">Generators</a>: the contract, <code>fhir-synth run</code>, the checks, output, sandboxing.</li>
 <li><a href="guide/mcp/">MCP server</a>: tools and the skills extension.</li>
 <li><a href="guide/skills/">Skills</a>: what ships, and how to write your own.</li>
+<li><a href="guide/metadata/">Metadata</a>: stamp security labels, tags and <code>source</code> on every resource.</li>
+<li><a href="guide/headless/">Headless mode</a>: let fhir-synth call a model itself, for pipelines with no agent.</li>
+<li><a href="guide/python/">Python API</a>: the same runner from your own code.</li>
 </ul>
 
 

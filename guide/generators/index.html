@@ -1141,7 +1141,7 @@ Shared resources (Organization, Practitioner, ...) go into every patient's bundl
 <tr>
 <td><code>local</code> (default)</td>
 <td>smolagents AST interpreter with an import allowlist. No filesystem, network or subprocess</td>
-<td>Slower per operation than plain Python; fine up to thousands of patients</td>
+<td>Guards against accidents, not a hostile author: use <code>docker</code> for code you don't trust. Slower per operation than plain Python; fine up to thousands of patients</td>
 </tr>
 <tr>
 <td><code>docker</code></td>

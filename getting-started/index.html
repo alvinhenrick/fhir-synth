@@ -480,6 +480,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#try-a-run-first" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Try a run first
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#rerun-without-the-agent" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -828,6 +839,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#try-a-run-first" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Try a run first
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#rerun-without-the-agent" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -914,9 +936,17 @@ until it reports <code>ok</code>. The output lands in <code>runs/&lt;name&gt;/</
 </code></pre></div>
 <p>Tell the agent to start with <code>fhir-synth skills fhir-synth</code>. That skill has the workflow
 and the contract, and it points the agent at <code>fhir-synth run</code>.</p>
+<h2 id="try-a-run-first">Try a run first<a class="headerlink" href="#try-a-run-first" title="Permanent link">&para;</a></h2>
+<p>To see what a run looks like before an agent writes anything, run the example generator
+(adults with type 2 diabetes and three HbA1c results each):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>curl<span class="w"> </span>-sO<span class="w"> </span>https://raw.githubusercontent.com/alvinhenrick/fhir-synth/main/examples/diabetes_a1c.py
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>fhir-synth<span class="w"> </span>run<span class="w"> </span>diabetes_a1c.py<span class="w"> </span>-n<span class="w"> </span><span class="m">20</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w">   </span><span class="c1"># writes runs/&lt;name&gt;/resources.ndjson</span>
+</code></pre></div>
+<p><code>fhir-synth --version</code> prints the installed version. The MCP server reports the same one
+to its client.</p>
 <h2 id="rerun-without-the-agent">Rerun without the agent<a class="headerlink" href="#rerun-without-the-agent" title="Permanent link">&para;</a></h2>
 <p>Once you have a generator, the agent is out of the loop:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>fhir-synth<span class="w"> </span>run<span class="w"> </span>fixtures/t2dm.py<span class="w"> </span>-n<span class="w"> </span><span class="m">1000</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">42</span><span class="w"> </span>--out<span class="w"> </span>data/t2dm<span class="w"> </span>--bundles
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>fhir-synth<span class="w"> </span>run<span class="w"> </span>fixtures/t2dm.py<span class="w"> </span>-n<span class="w"> </span><span class="m">1000</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">42</span><span class="w"> </span>--out<span class="w"> </span>data/t2dm<span class="w"> </span>--bundles
 </code></pre></div>
 
 

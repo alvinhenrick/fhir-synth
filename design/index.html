@@ -1059,7 +1059,9 @@ second execution with the same seed catches anything that slips through.</p>
 <li><strong>Agents without MCP</strong> use <code>fhir-synth skills</code> on the command line.</li>
 </ul>
 <h2 id="sandboxing">Sandboxing<a class="headerlink" href="#sandboxing" title="Permanent link">&para;</a></h2>
-<p>The generator is code an LLM wrote, so the default executor doesn't trust it.</p>
+<p>The generator is code an LLM wrote. The default executor guards against accidents: a generator
+that reaches for the filesystem, the network or an unlisted import fails instead of doing it.
+It isn't a security boundary against a hostile author. Use <code>docker</code> for that.</p>
 <table>
 <thead>
 <tr>
@@ -1071,12 +1073,12 @@ second execution with the same seed catches anything that slips through.</p>
 <tbody>
 <tr>
 <td><code>local</code> (default)</td>
-<td>Untrusted, everyday use</td>
-<td>AST interpreter with an import allowlist. No filesystem, network or subprocess</td>
+<td>Everyday use, guards against accidents</td>
+<td>AST interpreter with an import allowlist. No filesystem, network or subprocess. Not a security boundary</td>
 </tr>
 <tr>
 <td><code>docker</code></td>
-<td>Untrusted, stronger isolation</td>
+<td>Untrusted generators</td>
 <td>No network, read-only filesystem, memory/CPU/PID limits, non-root</td>
 </tr>
 <tr>
@@ -1088,7 +1090,8 @@ second execution with the same seed catches anything that slips through.</p>
 </table>
 <h2 id="operability">Operability<a class="headerlink" href="#operability" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Everything is a flag.</strong> No environment variables configure fhir-synth.</li>
+<li><strong>Everything is a flag.</strong> No environment variables configure fhir-synth. The one exception is
+  headless mode, which reads the model provider's API key from its usual variable or a <code>.env</code> file.</li>
 <li><strong>Every run leaves a record.</strong> <code>run.json</code> holds the stage, problems, counts, determinism result,
   code hash, <code>n</code>, <code>seed</code> and duration, next to the exact <code>generator.py</code> that produced the data.</li>
 <li><strong>CI-friendly.</strong> <code>fhir-synth run</code> exits non-zero on failure.</li>

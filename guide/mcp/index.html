@@ -885,8 +885,8 @@
     A-&gt;&gt;F: run_generator(path="gen.py", n=10)
     F--&gt;&gt;A: ok: true, counts, sample, run_dir
     A--&gt;&gt;U: generator + data in runs/&lt;name&gt;/</code></pre>
-<p>In the eval, 14 of 15 agents passed on their first <code>run_generator</code> call. The retry loop is
-there for when they don't.</p>
+<p>The agent repeats the fix-and-rerun step until the run is ok. Each problem says what's wrong
+and what to use instead.</p>
 <h2 id="tools">Tools<a class="headerlink" href="#tools" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
