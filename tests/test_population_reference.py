@@ -6,6 +6,7 @@ from __future__ import annotations
 import random
 import re
 import sys
+import textwrap
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
@@ -20,6 +21,7 @@ from fidelity import fidelity, reference  # noqa: E402
 from fhir_synth.runner import run_generator  # noqa: E402
 
 POPULATION_MD = ROOT / "src/fhir_synth/skills/builtin/fhir-synth/references/population.md"
+SKILL_MD = ROOT / "src/fhir_synth/skills/builtin/fhir-synth/SKILL.md"
 
 
 def _block() -> str:
@@ -86,6 +88,41 @@ def test_birth_date_gives_exactly_that_age(block: dict[str, Any], anchor: date) 
             born = block["birth_date"](rng, age, anchor)
             had_birthday = (anchor.month, anchor.day) >= (born.month, born.day)
             assert anchor.year - born.year - (not had_birthday) == age, (age, born, anchor)
+
+
+class _Offset:
+    """An rng whose randint always returns `value`, to sweep every birth_date offset."""
+
+    def __init__(self, value: int) -> None:
+        self.value = value
+
+    def randint(self, a: int, b: int) -> int:
+        return self.value
+
+
+def _birth_date_fns() -> dict[str, Any]:
+    """birth_date as population.md defines it, and as SKILL.md's Ages bullet shows it."""
+    ns: dict[str, Any] = {}
+    exec(_block(), ns)  # noqa: S102 - our own file
+    blocks = re.findall(r"```python\n(.*?)```", SKILL_MD.read_text(), flags=re.DOTALL)
+    shown = [b for b in blocks if "def birth_date" in b]
+    assert len(shown) == 1, "SKILL.md should show birth_date once"
+    skill: dict[str, Any] = {}
+    exec("from datetime import timedelta\n" + textwrap.dedent(shown[0]), skill)  # noqa: S102
+    return {"population.md": ns["birth_date"], "SKILL.md": skill["birth_date"]}
+
+
+@pytest.mark.parametrize("source", ["population.md", "SKILL.md"])
+@pytest.mark.parametrize("anchor", [date(2025, 1, 1), date(2024, 3, 15), date(2025, 12, 31)])
+def test_birth_date_is_never_feb_29(source: str, anchor: date) -> None:
+    # A Feb 29 birthday crashes the date(born.year + 18, born.month, born.day) models write.
+    fn = _birth_date_fns()[source]
+    for age in range(0, 12):
+        for offset in range(0, 361):
+            born = fn(_Offset(offset), age, anchor)
+            assert (born.month, born.day) != (2, 29), (source, age, offset)
+            had_birthday = (anchor.month, anchor.day) >= (born.month, born.day)
+            assert anchor.year - born.year - (not had_birthday) == age, (source, age, born)
 
 
 def test_birth_date_accepts_a_datetime_anchor(block: dict[str, Any]) -> None:
