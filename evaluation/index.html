@@ -1052,7 +1052,7 @@ ok, at most 4 runs. Each generator is scored once.</p>
 and tries again, up to 3 attempts. The model writes a different generator every time, so
 each case runs 3 times and the eval reports both runs passed and cases that passed all three.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>Last full run: v2.7.4, December 11, 2026.</p>
+<p>Last four full runs, December 11–12, 2026:</p>
 <table>
 <thead>
 <tr>
@@ -1060,7 +1060,7 @@ each case runs 3 times and the eval reports both runs passed and cases that pass
 <th>Model</th>
 <th>Runs passed</th>
 <th>Cases passing every run</th>
-<th>Cost</th>
+<th>Cost per full run</th>
 </tr>
 </thead>
 <tbody>
@@ -1072,31 +1072,46 @@ each case runs 3 times and the eval reports both runs passed and cases that pass
 <td>not measured</td>
 </tr>
 <tr>
-<td>Headless loop</td>
+<td>Headless loop, v2.7.0</td>
 <td>DeepSeek (<code>deepseek-chat</code>)</td>
+<td>69/81 (85%)</td>
+<td>17/27</td>
+<td>$0.33</td>
+</tr>
+<tr>
+<td>Headless loop, v2.7.1</td>
+<td>DeepSeek</td>
+<td>68/81 (84%)</td>
+<td>17/27</td>
+<td>$0.35</td>
+</tr>
+<tr>
+<td>Headless loop, v2.7.4</td>
+<td>DeepSeek</td>
 <td>66/81 (81%)</td>
 <td>19/27</td>
-<td>$0.37 for all 81 runs</td>
+<td>$0.37</td>
+</tr>
+<tr>
+<td>Headless loop, v2.7.5</td>
+<td>DeepSeek</td>
+<td>78/81 (96%)</td>
+<td>24/27</td>
+<td>$0.36</td>
 </tr>
 </tbody>
 </table>
-<p>Headless runs average 1.6 attempts and about 25 seconds each; 46 of 81 pass validation on the
-first attempt. Across the last three full runs (v2.7.0, v2.7.1, v2.7.4) the headless loop
-passed 69, 68 and 66 of 81: flat, within what three runs per case can resolve.</p>
-<p>Versions 2.7.1 to 2.7.4 each removed one kind of failure: ages outside the asked range, Feb 29
-birthdays that crash date math, unrequested deaths that land before a visit, replies cut off at
-the model's output limit, and a helper handed <code>new_id()</code> where it calls <code>new_id</code>. None of them
-came back in this run. What's left is spread thin:</p>
-<ul>
-<li><strong><code>htn-meds</code> (0/3).</strong> The request names an encounter, a blood pressure and a medication but
-  not a Condition, and every run recorded hypertension only as the visit's reason.</li>
-<li><strong>The note cases (2/9).</strong> Each miss is different: a note value with no Observation behind
-  it, answer-key wording missing from the note, a negation the note doesn't state, notes that
-  read too alike, three crashes.</li>
-<li><strong>One-off slips elsewhere (5).</strong> A provider taxonomy code labelled as SNOMED, a run with no
-  encounters, a missing-data rate over its range, a trajectory that doesn't decline, metformin
-  not started at diagnosis.</li>
-</ul>
+<p>Read the headless numbers as a range, 81–96%, not as the latest run. Most of the last jump is
+noise: <code>ed-admission-notes</code> passed 3, 0, 0 and 3 runs across these four with nothing in its
+path changing. Only <code>htn-meds</code> (0 to 3) traces to a fix. A single full run moves by about six
+runs out of 81 on its own, so a change has to beat that before one run can show it.</p>
+<p>Headless runs average 1.6 attempts and about 25 seconds each, and a full run costs under 40
+cents. Versions 2.7.1 to 2.7.5 removed six kinds of failure: ages outside the asked range,
+Feb 29 birthdays that crash date math, unrequested deaths that land before a visit, replies cut
+off at the model's output limit, a helper handed <code>new_id()</code> where it calls <code>new_id</code>, and a
+disease recorded only as a visit reason with no Condition. None of them came back in the
+latest run. The three misses it did have are familiar ones: hypertension prevalence above the
+NHIS range in <code>older-adults</code>, a wrong class name, and answer-key wording missing from a note.</p>
 <p><code>summarize.py</code> prints every miss with its reason, and the generator that caused it is kept for
 replay.</p>
 <h2 id="reproduce-it">Reproduce it<a class="headerlink" href="#reproduce-it" title="Permanent link">&para;</a></h2>
