@@ -143,7 +143,10 @@ and assignments too: `[a, *rest]` and `(a, *rest)` silently nest the list (use `
   Census age x sex mix, diagnosed prevalence by age (hypertension, diabetes, COPD), HbA1c
   control. The request's own numbers always win.
 - Vary demographics, dates and values with `rng`. Keep values clinically consistent
-  (HbA1c tracks diabetes control, meds match the conditions).
+  (HbA1c tracks diabetes control, meds match the conditions, systolic above diastolic).
+- An observation that references an encounter is dated within that encounter: create the
+  encounter, then its observations, from the same date. Don't attach a series of results
+  spread over months to one visit.
 - **Diagnoses:** a patient the request describes as having a disease ("patients with
   hypertension") gets an active Condition for it, even when the request lists only other
   resources. A `reasonCode` on an encounter or medication isn't a diagnosis; point it at the

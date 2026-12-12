@@ -1,0 +1,18 @@
+# Pregnancy and maternity codes, checked against the patient's age at the event.
+# Source: age range 9-64 is the CMS Medicare Code Editor maternity age edit, as summarized for FY2026
+# (MCE v43) at https://icdlist.com/code-edits. PROVISIONAL: confirm against the CMS
+# "Definitions of Medicare Code Edits" document before Phase 1.
+# ICD-10-CM rows are code prefixes, dots ignored. SNOMED CT rows are exact codes.
+system,code,name
+icd-10-cm,O,"pregnancy, childbirth and the puerperium"
+icd-10-cm,Z33,pregnant state
+icd-10-cm,Z34,supervision of normal pregnancy
+icd-10-cm,Z36,encounter for antenatal screening of mother
+icd-10-cm,Z37,outcome of delivery
+icd-10-cm,Z39,maternal postpartum care and examination
+icd-10-cm,Z3A,weeks of gestation
+snomed,77386006,pregnancy
+snomed,72892002,normal pregnancy
+snomed,11687002,gestational diabetes mellitus
+snomed,11466000,cesarean section
+snomed,177184002,normal delivery procedure
