@@ -36,8 +36,7 @@ SNOMED = "http://snomed.info/sct"
 LOINC = "http://loinc.org"
 NEG_FINDINGS = [("29857009", "chest pain"), ("267036007", "shortness of breath"),
                 ("25064002", "headache")]
-LABS = ["HbA1c {{v}}% today.", "A1c {{v}}%.", "Most recent HbA1c {{v}}%."]
-PLANS = ["Continue metformin.", "Refilled metformin 500 mg.", "Metformin unchanged."]
+PLANS = ["Continue {{m}}.", "Refilled {{m}} 500 mg.", "{{m}} unchanged."]
 DX_TERMS = ["type 2 diabetes", "T2DM", "diabetes"]
 
 
@@ -91,10 +90,9 @@ def generate_resources(n=1, seed=0):
                          "refuted", "Refuted"),
                      "code": cc(SNOMED, code, text)}} for k, (code, text) in enumerate(negs)]
         author = rng.choice(["terse", "prose"])
-        text = render_note(rng, age, sex, DX_TERMS, [t for _, t in negs], author)
-        extra = [rng.choice(LABS).format(v=a1c), rng.choice(PLANS)]
-        rng.shuffle(extra)
-        text = text + "\\n" + "\\n".join(extra)
+        negated = [(c, t) for c, (_, t) in zip(refuted, negs)]
+        text, related = render_note(rng, author, age, sex, dx, DX_TERMS, negated, obs)
+        text += "\\n" + rng.choice(PLANS).format(m=say(related, med, "metformin"))
         facts = [dx, obs, med] + refuted
         out += facts
         out.append({{
@@ -105,8 +103,7 @@ def generate_resources(n=1, seed=0):
                 "contentType": "text/plain; charset=utf-8",
                 "data": base64.b64encode(text.encode("utf-8")).decode("ascii")}}}}],
             "context": {{"encounter": [{{"reference": f"Encounter/{{eid}}"}}],
-                        "related": [{{"reference": f"{{r['resourceType']}}/{{r['id']}}"}}
-                                    for r in facts]}},
+                        "related": related}},
         }})
     return out
 """
@@ -117,3 +114,5 @@ def test_skill_pattern_runs_in_sandbox_and_passes_notes_checks() -> None:
     assert r.ok, r.problems
     out = notes(r.resources)
     assert out["notes"] == 1.0, out["notes_detail"]
+    docs = [x for x in r.resources if x["resourceType"] == "DocumentReference"]
+    assert all(ref.get("display") for d in docs for ref in d["context"]["related"])
