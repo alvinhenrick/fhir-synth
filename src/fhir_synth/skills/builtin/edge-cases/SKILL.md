@@ -27,6 +27,7 @@ Include these to ensure robustness:
   Cancer staging (use TNM codes), Organ transplant status (Z94.*).
 - MULTI-ORGAN PATIENTS: Patients with conditions spanning multiple organ systems
   (e.g., diabetic nephropathy + retinopathy + neuropathy: E11.21 + E11.311 + E11.40).
-- DECEASED PATIENTS: Include cause of death, death date, relevant final encounter.
+- DECEASED PATIENTS (only when the request asks for them): cause of death, a final encounter,
+  and a death date after the patient's last recorded event.
 - PATIENTS WITH NO DATA: Some patients may have only demographics (newly registered).
 
