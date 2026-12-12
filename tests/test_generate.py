@@ -67,10 +67,24 @@ def test_gives_up_after_max_attempts(monkeypatch: pytest.MonkeyPatch) -> None:
         ("```\ny = 2\n```", "y = 2"),
         ("z = 3", "z = 3"),
         ("```py\na\n```\nand\n```python\nlonger = True\n```", "longer = True"),
+        ("```python\nx = 1\ny = [", "x = 1\ny = ["),  # cut off: no closing fence
     ],
 )
 def test_extract_code(text: str, expected: str) -> None:
     assert gen.extract_code(text) == expected
+
+
+def test_cut_off_reply_asks_for_a_shorter_generator(
+    monkeypatch: pytest.MonkeyPatch, good_generator: str
+) -> None:
+    cut = "```python\ndef generate_resources(n=1, seed=0):\n    return [{'resourceType': 'Pat"
+    llm = FakeLLM(["[]", cut, f"```python\n{good_generator}\n```"])
+    monkeypatch.setattr(gen, "_complete", llm)
+    result = gen.generate("3 patients", model="fake")
+    assert result.report.ok and result.attempts == 2
+    retry_user = llm.calls[2][1]
+    assert "output limit" in retry_user and "shorter" in retry_user
+    assert "SyntaxError" not in retry_user
 
 
 # Valid for the first 150 patients; past that, a branch writes a made-up SNOMED code.
