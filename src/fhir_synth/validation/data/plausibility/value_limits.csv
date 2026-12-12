@@ -1,0 +1,60 @@
+# Physiological limits for vitals and labs: values outside them can't be measured on a living
+# patient. These are deliberately wide extremes, not reference ranges; abnormal is fine.
+# Source: PROVISIONAL, set by hand for Phase 0 of design/plausibility-gate.md. To be replaced
+# by the OHDSI Data Quality Dashboard concept-level plausibleValueLow/High values (physician
+# reviewed) before Phase 1. Units are UCUM codes.
+# Scope: the LOINC codes the built-in skills use.
+loinc,unit,low,high,name
+8867-4,/min,20,300,heart rate
+9279-1,/min,3,80,respiratory rate
+8310-5,Cel,25,45,body temperature
+8310-5,[degF],77,113,body temperature
+2708-6,%,40,100,oxygen saturation
+59408-5,%,40,100,oxygen saturation by pulse oximetry
+8480-6,mm[Hg],40,300,systolic blood pressure
+8462-4,mm[Hg],10,200,diastolic blood pressure
+8302-2,cm,20,260,body height
+8302-2,[in_i],8,103,body height
+8302-2,m,0.2,2.6,body height
+29463-7,kg,0.3,400,body weight
+29463-7,[lb_av],0.66,880,body weight
+29463-7,g,300,400000,body weight
+39156-5,kg/m2,7,100,body mass index
+9843-4,cm,20,75,head circumference
+4548-4,%,3,20,hemoglobin A1c
+2345-7,mg/dL,10,2000,glucose
+2345-7,mmol/L,0.5,111,glucose
+2951-2,mmol/L,100,200,sodium
+2951-2,meq/L,100,200,sodium
+2823-3,mmol/L,1,10,potassium
+2823-3,meq/L,1,10,potassium
+2075-0,mmol/L,60,150,chloride
+2075-0,meq/L,60,150,chloride
+2028-9,mmol/L,3,60,carbon dioxide
+2028-9,meq/L,3,60,carbon dioxide
+3094-0,mg/dL,1,300,urea nitrogen
+2160-0,mg/dL,0.1,30,creatinine
+2160-0,umol/L,9,2650,creatinine
+17861-6,mg/dL,3,20,calcium
+718-7,g/dL,1,25,hemoglobin
+718-7,g/L,10,250,hemoglobin
+4544-3,%,5,75,hematocrit
+6690-2,10*3/uL,0.1,500,leukocytes
+6690-2,10*9/L,0.1,500,leukocytes
+789-8,10*6/uL,0.5,10,erythrocytes
+789-8,10*12/L,0.5,10,erythrocytes
+777-3,10*3/uL,1,2000,platelets
+777-3,10*9/L,1,2000,platelets
+1742-6,U/L,1,10000,alanine aminotransferase
+1920-8,U/L,1,20000,aspartate aminotransferase
+6768-6,U/L,5,5000,alkaline phosphatase
+1975-2,mg/dL,0.05,60,bilirubin total
+1751-7,g/dL,0.5,7,albumin
+2885-2,g/dL,1,15,protein total
+2093-3,mg/dL,30,1500,cholesterol total
+13457-7,mg/dL,1,1000,LDL cholesterol (calculated)
+2089-1,mg/dL,1,1000,LDL cholesterol
+2085-9,mg/dL,3,250,HDL cholesterol
+2571-8,mg/dL,5,10000,triglycerides
+62238-1,mL/min/{1.73_m2},1,200,eGFR (CKD-EPI)
+33914-3,mL/min/{1.73_m2},1,200,eGFR (MDRD)

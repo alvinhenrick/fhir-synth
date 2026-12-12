@@ -1,0 +1,98 @@
+# Diagnosis and procedure codes that apply to only one birth sex.
+# Source: ICD-10-CM rows are chapter blocks and categories whose Tabular List titles name one sex
+# (diseases, neoplasms, malformations and specimen findings of male or female genital organs;
+# pregnancy, childbirth and the puerperium). Matched as code prefixes, dots ignored.
+# ICD-10-CM is published by CDC/NCHS (US government work).
+# SNOMED CT rows: only codes the built-in skills and eval cases already use.
+# Breast codes (C50, D05, N60-N65) are left out: both sexes get them.
+system,code,sex,name
+icd-10-cm,C51,female,malignant neoplasm of vulva
+icd-10-cm,C52,female,malignant neoplasm of vagina
+icd-10-cm,C53,female,malignant neoplasm of cervix uteri
+icd-10-cm,C54,female,malignant neoplasm of corpus uteri
+icd-10-cm,C55,female,malignant neoplasm of uterus
+icd-10-cm,C56,female,malignant neoplasm of ovary
+icd-10-cm,C57,female,malignant neoplasm of other female genital organs
+icd-10-cm,C58,female,malignant neoplasm of placenta
+icd-10-cm,C60,male,malignant neoplasm of penis
+icd-10-cm,C61,male,malignant neoplasm of prostate
+icd-10-cm,C62,male,malignant neoplasm of testis
+icd-10-cm,C63,male,malignant neoplasm of other male genital organs
+icd-10-cm,D06,female,carcinoma in situ of cervix uteri
+icd-10-cm,D070,female,carcinoma in situ of endometrium
+icd-10-cm,D071,female,carcinoma in situ of vulva
+icd-10-cm,D072,female,carcinoma in situ of vagina
+icd-10-cm,D073,female,carcinoma in situ of other female genital organs
+icd-10-cm,D074,male,carcinoma in situ of penis
+icd-10-cm,D075,male,carcinoma in situ of prostate
+icd-10-cm,D076,male,carcinoma in situ of other male genital organs
+icd-10-cm,D25,female,leiomyoma of uterus
+icd-10-cm,D26,female,other benign neoplasms of uterus
+icd-10-cm,D27,female,benign neoplasm of ovary
+icd-10-cm,D28,female,benign neoplasm of other female genital organs
+icd-10-cm,D29,male,benign neoplasm of male genital organs
+icd-10-cm,D39,female,neoplasm of uncertain behavior of female genital organs
+icd-10-cm,D40,male,neoplasm of uncertain behavior of male genital organs
+icd-10-cm,N40,male,benign prostatic hyperplasia
+icd-10-cm,N41,male,inflammatory diseases of prostate
+icd-10-cm,N42,male,other disorders of prostate
+icd-10-cm,N43,male,hydrocele and spermatocele
+icd-10-cm,N44,male,noninflammatory disorders of testis
+icd-10-cm,N45,male,orchitis and epididymitis
+icd-10-cm,N46,male,male infertility
+icd-10-cm,N47,male,disorders of prepuce
+icd-10-cm,N48,male,other disorders of penis
+icd-10-cm,N49,male,inflammatory disorders of male genital organs
+icd-10-cm,N50,male,other disorders of male genital organs
+icd-10-cm,N51,male,disorders of male genital organs in diseases classified elsewhere
+icd-10-cm,N52,male,male erectile dysfunction
+icd-10-cm,N53,male,other male sexual dysfunction
+icd-10-cm,N70,female,salpingitis and oophoritis
+icd-10-cm,N71,female,inflammatory disease of uterus
+icd-10-cm,N72,female,inflammatory disease of cervix uteri
+icd-10-cm,N73,female,other female pelvic inflammatory diseases
+icd-10-cm,N74,female,female pelvic inflammatory disorders in diseases classified elsewhere
+icd-10-cm,N75,female,diseases of Bartholin's gland
+icd-10-cm,N76,female,other inflammation of vagina and vulva
+icd-10-cm,N77,female,vulvovaginal ulceration and inflammation in diseases classified elsewhere
+icd-10-cm,N80,female,endometriosis
+icd-10-cm,N81,female,female genital prolapse
+icd-10-cm,N82,female,fistulae involving female genital tract
+icd-10-cm,N83,female,noninflammatory disorders of ovary and fallopian tube
+icd-10-cm,N84,female,polyp of female genital tract
+icd-10-cm,N85,female,other noninflammatory disorders of uterus
+icd-10-cm,N86,female,erosion and ectropion of cervix uteri
+icd-10-cm,N87,female,dysplasia of cervix uteri
+icd-10-cm,N88,female,other noninflammatory disorders of cervix uteri
+icd-10-cm,N89,female,other noninflammatory disorders of vagina
+icd-10-cm,N90,female,other noninflammatory disorders of vulva and perineum
+icd-10-cm,N91,female,"absent, scanty and rare menstruation"
+icd-10-cm,N92,female,"excessive, frequent and irregular menstruation"
+icd-10-cm,N93,female,other abnormal uterine and vaginal bleeding
+icd-10-cm,N94,female,pain and other conditions associated with female genital organs and menstrual cycle
+icd-10-cm,N95,female,menopausal and other perimenopausal disorders
+icd-10-cm,N96,female,recurrent pregnancy loss
+icd-10-cm,N97,female,female infertility
+icd-10-cm,N98,female,complications associated with artificial fertilization
+icd-10-cm,Q50,female,congenital malformations of ovaries and fallopian tubes
+icd-10-cm,Q51,female,congenital malformations of uterus and cervix
+icd-10-cm,Q52,female,other congenital malformations of female genitalia
+icd-10-cm,Q53,male,undescended and ectopic testicle
+icd-10-cm,Q54,male,hypospadias
+icd-10-cm,Q55,male,other congenital malformations of male genital organs
+icd-10-cm,R86,male,abnormal findings in specimens from male genital organs
+icd-10-cm,R87,female,abnormal findings in specimens from female genital organs
+icd-10-cm,O,female,"pregnancy, childbirth and the puerperium"
+icd-10-cm,Z33,female,pregnant state
+icd-10-cm,Z34,female,supervision of normal pregnancy
+icd-10-cm,Z36,female,encounter for antenatal screening of mother
+icd-10-cm,Z37,female,outcome of delivery
+icd-10-cm,Z39,female,maternal postpartum care and examination
+icd-10-cm,Z3A,female,weeks of gestation
+snomed,77386006,female,pregnancy
+snomed,72892002,female,normal pregnancy
+snomed,11687002,female,gestational diabetes mellitus
+snomed,11466000,female,cesarean section
+snomed,177184002,female,normal delivery procedure
+snomed,363443007,female,malignant tumor of ovary
+snomed,399068003,male,malignant tumor of prostate
