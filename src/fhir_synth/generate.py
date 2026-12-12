@@ -50,10 +50,29 @@ def _patients(report: RunReport) -> int:
     return int(report.validation.get("resource_counts", {}).get("Patient", 0))
 
 
+_OPEN_FENCE = r"```(?:python|py)?\s*\n"
+
+
 def extract_code(text: str) -> str:
     """Pull the Python out of a fenced block; fall back to the whole reply."""
-    blocks = re.findall(r"```(?:python|py)?\s*\n(.*?)```", text, flags=re.DOTALL)
-    return max(blocks, key=len).strip() if blocks else text.strip()
+    blocks = re.findall(_OPEN_FENCE + r"(.*?)```", text, flags=re.DOTALL)
+    if blocks:
+        return str(max(blocks, key=len)).strip()
+    return re.sub(r"^" + _OPEN_FENCE, "", text.strip()).strip()  # a cut-off reply's fence
+
+
+def cut_off(text: str) -> bool:
+    """A code fence that never closes: the reply hit the model's output limit."""
+    return text.count("```") % 2 == 1
+
+
+def _cut_off_problem(code: str) -> str:
+    return (
+        f"your reply was cut off at the model's output limit after {code.count(chr(10)) + 1} "
+        "lines, before gen.py ended. Write a shorter gen.py: fill repeated text such as notes "
+        "from a few templates in a loop instead of writing each one out, keep helpers short, "
+        "and leave out comments and docstrings"
+    )
 
 
 def select_skills(prompt: str, skills: list[Skill], model: str) -> list[Skill]:
@@ -122,7 +141,8 @@ def generate(
     # leave the caller with nothing valid.
     fallback: GenerateResult | None = None
     for attempt in range(1, max_attempts + 1):
-        code = extract_code(_complete(model, system, user))
+        reply = _complete(model, system, user)
+        code = extract_code(reply)
         report = run_generator(
             code, n=n, seed=seed, fhir_version=fhir_version, executor=executor, meta=meta
         )
@@ -152,6 +172,8 @@ def generate(
                 return fallback
             stage = f"stage '{big.stage}' when run with n={probe} (it passed with n={n})"
             problems = big_problems
+        elif cut_off(reply):
+            stage, problems = "the output limit", [_cut_off_problem(code)]
         else:
             stage, problems = f"stage '{report.stage}'", report.problems
         user = (

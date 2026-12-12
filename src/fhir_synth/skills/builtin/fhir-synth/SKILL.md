@@ -113,7 +113,9 @@ and assignments too: `[a, *rest]` and `(a, *rest)` silently nest the list (use `
   ```
 - Dates are checked against the patient's life: nothing before `birthDate`, nothing after
   `deceasedDateTime`, and no period ending before it starts. Compute event dates forward
-  from birthDate (birth + age at onset), not back from today.
+  from birthDate (birth + age at onset), not back from today. Don't add deceased patients
+  the request didn't ask for; when it does, set `deceasedDateTime` after the patient's last
+  event, not at random.
 - Notes are checked too. When a DocumentReference carries text, `fhir-synth run` rejects a
   stated age or sex that doesn't match the Patient, lab and vital values no Observation has,
   answer-key `display` strings missing from the text, and visit diagnoses or drugs the note

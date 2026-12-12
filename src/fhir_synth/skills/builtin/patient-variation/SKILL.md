@@ -37,7 +37,8 @@ Generate data that reflects real-world population diversity:
   * Driver License: urn:oid:2.16.840.1.113883.4.3.{state_fips}
 - CONTACT/NOK: Include Patient.contact for emergency contacts / next of kin with relationship
   codes (C=Emergency Contact, N=Next of Kin, E=Employer, etc.)
-- DECEASED PATIENTS: Some patients should have deceasedBoolean=True or deceasedDateTime set.
-  Approximately 2–5% of a general patient cohort.
+- DECEASED PATIENTS: only when the request asks for them. Pick each death date last: after
+  the patient's final encounter, observation or note, so nothing is recorded after it. A
+  random death date for a few percent of patients passes at 20 patients and fails at 500.
 - MULTIPLE BIRTH: Use multipleBirthBoolean or multipleBirthInteger for twins/triplets.
 
