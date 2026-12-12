@@ -1073,7 +1073,7 @@ reasoning. fhir-synth brings FHIR knowledge and a strict judge. No LLM runs insi
 </tr>
 <tr>
 <td><strong>Validation</strong></td>
-<td>Model validity, reference integrity, offline terminology (required value sets, LOINC/SNOMED/NPI check digits, code formats), a timeline check (nothing before birth or after death), and clinical notes that contradict the coded data. US Core coverage is reported but advisory</td>
+<td>Model validity, reference integrity, offline terminology (required value sets, LOINC/SNOMED/NPI check digits, code formats), a timeline check (nothing before birth or after death), plausibility (values outside physiological limits, systolic below diastolic, sex- or age-impossible codes, an observation dated before its encounter), and clinical notes that contradict the coded data. US Core coverage and plausibility warnings are reported but advisory</td>
 </tr>
 <tr>
 <td><strong>Output</strong></td>
