@@ -64,30 +64,28 @@ each case runs 3 times and the eval reports both runs passed and cases that pass
 
 ## Results
 
-Last full run: v2.7.4, December 11, 2026.
+Last four full runs, December 11–12, 2026:
 
-| Author | Model | Runs passed | Cases passing every run | Cost |
+| Author | Model | Runs passed | Cases passing every run | Cost per full run |
 |---|---|---|---|---|
 | Host (Claude Code) | Claude Sonnet | 27/27 | 27/27 | not measured |
-| Headless loop | DeepSeek (`deepseek-chat`) | 66/81 (81%) | 19/27 | $0.37 for all 81 runs |
+| Headless loop, v2.7.0 | DeepSeek (`deepseek-chat`) | 69/81 (85%) | 17/27 | $0.33 |
+| Headless loop, v2.7.1 | DeepSeek | 68/81 (84%) | 17/27 | $0.35 |
+| Headless loop, v2.7.4 | DeepSeek | 66/81 (81%) | 19/27 | $0.37 |
+| Headless loop, v2.7.5 | DeepSeek | 78/81 (96%) | 24/27 | $0.36 |
 
-Headless runs average 1.6 attempts and about 25 seconds each; 46 of 81 pass validation on the
-first attempt. Across the last three full runs (v2.7.0, v2.7.1, v2.7.4) the headless loop
-passed 69, 68 and 66 of 81: flat, within what three runs per case can resolve.
+Read the headless numbers as a range, 81–96%, not as the latest run. Most of the last jump is
+noise: `ed-admission-notes` passed 3, 0, 0 and 3 runs across these four with nothing in its
+path changing. Only `htn-meds` (0 to 3) traces to a fix. A single full run moves by about six
+runs out of 81 on its own, so a change has to beat that before one run can show it.
 
-Versions 2.7.1 to 2.7.4 each removed one kind of failure: ages outside the asked range, Feb 29
-birthdays that crash date math, unrequested deaths that land before a visit, replies cut off at
-the model's output limit, and a helper handed `new_id()` where it calls `new_id`. None of them
-came back in this run. What's left is spread thin:
-
-- **`htn-meds` (0/3).** The request names an encounter, a blood pressure and a medication but
-  not a Condition, and every run recorded hypertension only as the visit's reason.
-- **The note cases (2/9).** Each miss is different: a note value with no Observation behind
-  it, answer-key wording missing from the note, a negation the note doesn't state, notes that
-  read too alike, three crashes.
-- **One-off slips elsewhere (5).** A provider taxonomy code labelled as SNOMED, a run with no
-  encounters, a missing-data rate over its range, a trajectory that doesn't decline, metformin
-  not started at diagnosis.
+Headless runs average 1.6 attempts and about 25 seconds each, and a full run costs under 40
+cents. Versions 2.7.1 to 2.7.5 removed six kinds of failure: ages outside the asked range,
+Feb 29 birthdays that crash date math, unrequested deaths that land before a visit, replies cut
+off at the model's output limit, a helper handed `new_id()` where it calls `new_id`, and a
+disease recorded only as a visit reason with no Condition. None of them came back in the
+latest run. The three misses it did have are familiar ones: hypertension prevalence above the
+NHIS range in `older-adults`, a wrong class name, and answer-key wording missing from a note.
 
 `summarize.py` prints every miss with its reason, and the generator that caused it is kept for
 replay.
