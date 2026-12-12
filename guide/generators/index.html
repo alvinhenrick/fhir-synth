@@ -1075,7 +1075,7 @@ list, is the built-in <code>fhir-synth</code> skill: <code>fhir-synth skills fhi
 <tbody>
 <tr>
 <td><code>checks</code></td>
-<td>Parse; require <code>generate_resources(n, seed)</code>; flag non-deterministic calls and bad <code>fhir.resources</code> import paths with a fix</td>
+<td>Parse; require <code>generate_resources(n, seed)</code>; flag non-deterministic calls, bad <code>fhir.resources</code> import paths, and <code>helper(new_id())</code> where <code>helper</code> calls its <code>new_id</code> parameter, each with a fix</td>
 </tr>
 <tr>
 <td><code>execute</code></td>
