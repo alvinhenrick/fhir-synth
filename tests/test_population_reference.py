@@ -3,8 +3,10 @@ reference values, run in the sandbox, and produce data that passes the fidelity 
 
 from __future__ import annotations
 
+import random
 import re
 import sys
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -56,6 +58,41 @@ def test_condition_codes_count_as_the_condition(block: dict[str, Any]) -> None:
         assert any(icd.startswith(p.rstrip("*")) for p in ref[cond]["codes"] if p.endswith("*"))
 
 
+@pytest.mark.parametrize(
+    ("min_age", "max_age"),
+    [(18, 99), (65, 99), (40, 80), (18, 45), (75, 99), (80, 90), (76, 78), (85, 99), (44, 46)],
+)
+def test_sample_adult_stays_in_range(block: dict[str, Any], min_age: int, max_age: int) -> None:
+    rng = random.Random(0)
+    ages = [block["sample_adult"](rng, min_age=min_age, max_age=max_age)[1] for _ in range(3000)]
+    assert min(ages) >= min_age
+    assert max(ages) <= max_age
+
+
+def test_sample_adult_weights_a_partial_band_by_its_overlap(block: dict[str, Any]) -> None:
+    # "40 to 80" overlaps 5 years of the 18-44 band; it gets 5/27 of that band's share,
+    # not all of it (which would put almost half the cohort at 40-44).
+    rng = random.Random(0)
+    ages = [block["sample_adult"](rng, min_age=40, max_age=80)[1] for _ in range(20000)]
+    share = sum(40 <= a <= 44 for a in ages) / len(ages)
+    assert 0.10 < share < 0.20
+
+
+@pytest.mark.parametrize("anchor", [date(2025, 1, 1), date(2024, 2, 29), date(2025, 12, 31)])
+def test_birth_date_gives_exactly_that_age(block: dict[str, Any], anchor: date) -> None:
+    rng = random.Random(0)
+    for age in range(0, 111):
+        for _ in range(20):
+            born = block["birth_date"](rng, age, anchor)
+            had_birthday = (anchor.month, anchor.day) >= (born.month, born.day)
+            assert anchor.year - born.year - (not had_birthday) == age, (age, born, anchor)
+
+
+def test_birth_date_accepts_a_datetime_anchor(block: dict[str, Any]) -> None:
+    born = block["birth_date"](random.Random(0), 40, datetime(2025, 1, 1, tzinfo=UTC))
+    assert type(born) is date
+
+
 GENERATOR = """
 from datetime import date
 
@@ -71,7 +108,7 @@ def generate_resources(n=1, seed=0):
     for i in range(n):
         sex, age = sample_adult(rng)
         pid = f"p{{i}}"
-        born = date(ANCHOR.year - age - 1, rng.randint(1, 12), 15)
+        born = birth_date(rng, age, ANCHOR)
         out.append({{"resourceType": "Patient", "id": pid, "gender": sex,
                      "birthDate": born.isoformat()}})
         out.append({{"resourceType": "Encounter", "id": f"e{{i}}", "status": "finished",

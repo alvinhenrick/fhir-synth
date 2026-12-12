@@ -6,12 +6,13 @@ adults", "a primary care panel"), take the age mix, prevalence and lab control f
 instead of guessing. Unanchored guesses come out wrong: disease flat across ages, or
 everyone sick.
 
-Copy the block into `gen.py` as is. It needs no imports and runs in the sandbox.
+Copy the block into `gen.py` as is. It runs in the sandbox, and its one import is inside it.
 
 ```python
 # Sources: Census Bureau Vintage 2025 national estimates (age x sex); NHIS 2025 diagnosed
 # prevalence by age band; NHANES 2015-2018 HbA1c control (Fang et al., NEJM 2021).
 # Numbers are shares of people, not percentages.
+from datetime import timedelta
 
 ALL_AGES = [(0, 17, 0.2107), (18, 44, 0.3623), (45, 64, 0.2379), (65, 74, 0.1073), (75, 99, 0.0817)]
 
@@ -47,13 +48,34 @@ CONDITION_CODES = {  # (SNOMED CT, ICD-10-CM, display)
 A1C_UNDER_7 = 0.505
 
 
+def _overlap(lo, hi, min_age, max_age):
+    """Share of the band lo-hi that falls inside [min_age, max_age]."""
+    return max(0, min(hi, max_age) - max(lo, min_age) + 1) / (hi - lo + 1)
+
+
 def sample_adult(rng, min_age=18, max_age=99):
-    """(sex, age) for one adult, following the Census mix within [min_age, max_age]."""
-    cells = [c for c in ADULTS if c[2] >= min_age and c[1] <= max_age]
-    sex, lo, hi, _ = rng.choices(cells, weights=[c[3] for c in cells])[0]
+    """(sex, age) for one adult, following the Census mix within [min_age, max_age].
+
+    A band the range only partly covers counts only for the part it covers, so
+    "40 to 80" doesn't pile the whole 18-44 share onto ages 40-44.
+    """
+    over75 = [w * _overlap(lo, hi, min_age, max_age) for lo, hi, w in OVER_75]
+    weights = [
+        w * (sum(over75) if lo == 75 else _overlap(lo, hi, min_age, max_age))
+        for _, lo, hi, w in ADULTS
+    ]
+    sex, lo, hi, _ = rng.choices(ADULTS, weights=weights)[0]
     if lo == 75:
-        lo, hi, _ = rng.choices(OVER_75, weights=[b[2] for b in OVER_75])[0]
+        lo, hi, _ = rng.choices(OVER_75, weights=over75)[0]
     return sex, rng.randint(max(lo, min_age), min(hi, max_age))
+
+
+def birth_date(rng, age, anchor):
+    """A birthDate (a date) that makes the patient exactly `age` years old on `anchor`."""
+    if hasattr(anchor, "hour"):  # a datetime: birthDate is date-only
+        anchor = anchor.date()
+    last_birthday = anchor.replace(year=anchor.year - age, day=min(anchor.day, 28))
+    return last_birthday - timedelta(days=rng.randint(0, 360))
 
 
 def has_condition(rng, condition, age):
@@ -74,8 +96,11 @@ def a1c_value(rng):
 How to use it:
 
 - **Age and sex:** for a general adult cohort, `sex, age = sample_adult(rng)`; for "65 and
-  over", `sample_adult(rng, min_age=65)`. Then derive `birthDate` from age and your fixed
-  anchor date. For all ages, pick a band from `ALL_AGES` first.
+  over", `sample_adult(rng, min_age=65)`; for "aged 40 to 80", `sample_adult(rng, min_age=40,
+  max_age=80)`. For all ages, pick a band from `ALL_AGES` first.
+- **Birth date:** `birthDate=birth_date(rng, age, ANCHOR).isoformat()`. Not
+  `date(ANCHOR.year - age, month, day)`: with a January anchor that makes almost everyone a
+  year younger than `age`, so a cohort "aged 40 to 80" gets 39-year-olds.
 - **Conditions:** call `has_condition(rng, name, age)` for each condition, independently. Use
   the codes in `CONDITION_CODES`.
 - **Request-specified rates win.** If the prompt says "about 30% have hypertension", draw
