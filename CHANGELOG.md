@@ -2,6 +2,17 @@
 
 <!-- version list -->
 
+## v2.7.3 (2026-12-12)
+
+### Bug Fixes
+
+- **generate**: Tell the model when its reply was cut off
+  ([`73a3341`](https://github.com/alvinhenrick/fhir-synth/commit/73a3341a0e1b73b0e9f1e1655a147a845928004d))
+
+- **skills**: Add deaths only when asked, dated after the last event
+  ([`9e2cdd0`](https://github.com/alvinhenrick/fhir-synth/commit/9e2cdd080615e6fc5162b874675062a30a98cb84))
+
+
 ## v2.7.2 (2026-12-12)
 
 ### Bug Fixes
