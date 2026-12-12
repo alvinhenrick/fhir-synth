@@ -44,6 +44,42 @@ class TestCheckScript:
         assert any("global RNG" in e for e in check_script(bad))
         assert check_script(good) == []
 
+    @pytest.mark.parametrize("call", ["obs(new_id(), 5)", "obs(value=5, new_id=new_id())"])
+    def test_passing_a_result_where_a_function_is_called_is_flagged(self, call: str) -> None:
+        # Seen in eval generators: a helper takes the id function and calls it, but one
+        # call site passes new_id() (a str) and the run dies with 'str' is not callable.
+        code = f"""
+def generate_resources(n=1, seed=0):
+    counter = iter(range(10**6))
+
+    def new_id():
+        return f"id-{{next(counter)}}"
+
+    def obs(new_id, value):
+        return {{"resourceType": "Observation", "id": new_id(), "value": value}}
+
+    return [obs(new_id, 1), {call}]
+"""
+        errors = check_script(code)
+        assert len(errors) == 1, errors
+        assert "line 11" in errors[0] and "obs()" in errors[0] and "new_id()" in errors[0]
+
+    def test_passing_the_function_or_a_plain_value_is_fine(self) -> None:
+        code = """
+def make_id(i):
+    return f"id-{i}"
+
+def obs(new_id, label):
+    return {"id": new_id(), "label": label}
+
+def tag(label):
+    return label.upper()
+
+def generate_resources(n=1, seed=0):
+    return [obs(make_id, tag("a")), obs(new_id=lambda: "x", label=tag("b"))]
+"""
+        assert check_script(code) == []
+
     def test_bad_fhir_import_points_at_right_module(self) -> None:
         code = (
             "from fhir.resources.R4B.nope import Patient\n"

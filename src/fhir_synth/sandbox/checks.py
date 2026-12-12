@@ -112,6 +112,56 @@ def check_script(code: str) -> list[str]:
                         break
                 errors.append(f"line {node.lineno}: no module {node.module}{hint}.")
 
+    return errors + _results_passed_as_functions(tree)
+
+
+def _results_passed_as_functions(tree: ast.Module) -> list[str]:
+    """Calls like `obs(new_id(), ...)` where obs() calls its `new_id` parameter.
+
+    Passing the result (a str) where the helper expects the function fails at run time
+    with "'str' object is not callable", often only in the branch that call sits in.
+    """
+    defs: dict[str, list[ast.FunctionDef]] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef):
+            defs.setdefault(node.name, []).append(node)
+
+    errors: list[str] = []
+    for node in ast.walk(tree):
+        if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)):
+            continue
+        fns = defs.get(node.func.id, [])
+        if len(fns) != 1:  # unknown or redefined: can't tell which signature applies
+            continue
+        fn = fns[0]
+        params = [a.arg for a in fn.args.posonlyargs + fn.args.args]
+        names = set(params) | {a.arg for a in fn.args.kwonlyargs}
+        called = {
+            c.func.id
+            for c in ast.walk(fn)
+            if isinstance(c, ast.Call) and isinstance(c.func, ast.Name) and c.func.id in names
+        }
+        if not called:
+            continue
+        positional = []
+        for arg in node.args:
+            if isinstance(arg, ast.Starred):
+                break
+            positional.append(arg)
+        bound = list(zip(params, positional, strict=False)) + [
+            (k.arg, k.value) for k in node.keywords if k.arg
+        ]
+        for param, arg in bound:
+            if (
+                param in called
+                and isinstance(arg, ast.Call)
+                and isinstance(arg.func, ast.Name)
+                and arg.func.id == param
+            ):
+                errors.append(
+                    f"line {node.lineno}: {fn.name}() calls its parameter {param}(), but this "
+                    f"call passes {param}(), its result. Pass {param} without the parentheses."
+                )
     return errors
 
 

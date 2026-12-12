@@ -59,7 +59,7 @@ flowchart LR
 
 | Stage | What happens |
 |---|---|
-| `checks` | Parse; require `generate_resources(n, seed)`; flag non-deterministic calls and bad `fhir.resources` import paths with a fix |
+| `checks` | Parse; require `generate_resources(n, seed)`; flag non-deterministic calls, bad `fhir.resources` import paths, and `helper(new_id())` where `helper` calls its `new_id` parameter, each with a fix |
 | `execute` | Run in the chosen executor with `n` and `seed` |
 | `determinism` | Run again; fail if the output digest differs |
 | `validate` | Repair dangling references; validate every resource against its model, reference integrity, the offline terminology checks, the timeline check and the note checks. US Core gaps are reported but don't fail the run |
