@@ -64,27 +64,33 @@ each case runs 3 times and the eval reports both runs passed and cases that pass
 
 ## Results
 
-Last full run: v2.7.1, December 11, 2026.
+Last full run: v2.7.4, December 11, 2026.
 
 | Author | Model | Runs passed | Cases passing every run | Cost |
 |---|---|---|---|---|
 | Host (Claude Code) | Claude Sonnet | 27/27 | 27/27 | not measured |
-| Headless loop | DeepSeek (`deepseek-chat`) | 68/81 (84%) | 17/27 | $0.35 for all 81 runs |
+| Headless loop | DeepSeek (`deepseek-chat`) | 66/81 (81%) | 19/27 | $0.37 for all 81 runs |
 
-Headless runs average 1.5 attempts and about 27 seconds each; 47 of 81 pass validation on the
-first attempt. Eight cases miss one run in three, each for its own reason: a missing
-encounter, a made-up LOINC code, a crash in a rare branch. The note cases did worst:
-`nlp-notes` missed two runs and `ed-admission-notes` all three, for different reasons each
-time: a note that leaves out a coded diagnosis, an encounter after the patient's death at 500
-patients, notes that read too alike. Their previous full run passed all nine, and
-nothing that changed in between touches notes, so this is unexplained for now.
-`summarize.py` prints every miss with its reason, and the generator that caused it is kept
-for replay.
+Headless runs average 1.6 attempts and about 25 seconds each; 46 of 81 pass validation on the
+first attempt. Across the last three full runs (v2.7.0, v2.7.1, v2.7.4) the headless loop
+passed 69, 68 and 66 of 81: flat, within what three runs per case can resolve.
 
-Two of those misses were a crash at 500 patients: `birth_date()` could return Feb 29, and the
-generator then added 18 years to it. v2.7.2 moves those birthdays to Feb 28. Rerunning the two
-cases afterwards, all six generators passed at 500 patients; 4 of 6 runs passed, and the other
-two each had one patient missing an encounter.
+Versions 2.7.1 to 2.7.4 each removed one kind of failure: ages outside the asked range, Feb 29
+birthdays that crash date math, unrequested deaths that land before a visit, replies cut off at
+the model's output limit, and a helper handed `new_id()` where it calls `new_id`. None of them
+came back in this run. What's left is spread thin:
+
+- **`htn-meds` (0/3).** The request names an encounter, a blood pressure and a medication but
+  not a Condition, and every run recorded hypertension only as the visit's reason.
+- **The note cases (2/9).** Each miss is different: a note value with no Observation behind
+  it, answer-key wording missing from the note, a negation the note doesn't state, notes that
+  read too alike, three crashes.
+- **One-off slips elsewhere (5).** A provider taxonomy code labelled as SNOMED, a run with no
+  encounters, a missing-data rate over its range, a trajectory that doesn't decline, metformin
+  not started at diagnosis.
+
+`summarize.py` prints every miss with its reason, and the generator that caused it is kept for
+replay.
 
 ## Reproduce it
 

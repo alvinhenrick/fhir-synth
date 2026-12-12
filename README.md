@@ -196,7 +196,7 @@ up at 500–1,000 patients, and, where the case has them, matches the population
 notes that agree with the coded data.
 
 - **A coding agent with the skills** (Claude Sonnet): every case passes.
-- **The headless loop** (DeepSeek, 3 runs per case): 84% of runs pass, and 17 of 27 cases pass
+- **The headless loop** (DeepSeek, 3 runs per case): 81% of runs pass, and 19 of 27 cases pass
   all three. The misses are mostly one-off slips: a missing encounter, a note that leaves out
   a diagnosis, a crash in a rare branch.
 
