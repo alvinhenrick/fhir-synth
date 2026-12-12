@@ -2,6 +2,22 @@
 
 <!-- version list -->
 
+## v2.7.1 (2026-12-12)
+
+### Bug Fixes
+
+- **skills**: Keep sampled ages inside the requested range
+  ([`3f69384`](https://github.com/alvinhenrick/fhir-synth/commit/3f69384a75391daf972c72c4ecdbc5845097f16a))
+
+### Documentation
+
+- Match the docs to what the code does
+  ([`e109429`](https://github.com/alvinhenrick/fhir-synth/commit/e109429c856354aee3cc69902b135a80dc26bb61))
+
+- **examples**: Use a generic acme.example.org domain in meta-acme.yaml
+  ([`ae3eeb4`](https://github.com/alvinhenrick/fhir-synth/commit/ae3eeb4d52f2d8fd6eaaa46fe750f69af76b28bf))
+
+
 ## v2.7.0 (2026-12-11)
 
 ### Documentation
