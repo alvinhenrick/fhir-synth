@@ -2,6 +2,19 @@
 
 <!-- version list -->
 
+## v2.8.0 (2026-12-12)
+
+### Documentation
+
+- Show the last four full eval runs as a range
+  ([`925e130`](https://github.com/alvinhenrick/fhir-synth/commit/925e130d7a8a83bb0da184d90f0cad4006eb9d48))
+
+### Features
+
+- Reject clinically impossible data in validate()
+  ([`4db9440`](https://github.com/alvinhenrick/fhir-synth/commit/4db94408bf120a72e290befef3b07b34800e7ac8))
+
+
 ## v2.7.5 (2026-12-12)
 
 ### Bug Fixes
