@@ -75,7 +75,10 @@ def birth_date(rng, age, anchor):
     if hasattr(anchor, "hour"):  # a datetime: birthDate is date-only
         anchor = anchor.date()
     last_birthday = anchor.replace(year=anchor.year - age, day=min(anchor.day, 28))
-    return last_birthday - timedelta(days=rng.randint(0, 360))
+    born = last_birthday - timedelta(days=rng.randint(0, 360))
+    if (born.month, born.day) == (2, 29):  # born.year + 18 would have no Feb 29
+        born -= timedelta(days=1)
+    return born
 
 
 def has_condition(rng, condition, age):

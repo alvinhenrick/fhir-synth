@@ -119,11 +119,23 @@ and assignments too: `[a, *rest]` and `(a, *rest)` silently nest the list (use `
   answer-key `display` strings missing from the text, and visit diagnoses or drugs the note
   names but its answer key leaves out. Read the `clinical-notes` skill
   before writing notes.
-- **Ages:** an age or range in the request is the age on `ANCHOR`. Build `birthDate` so the
-  patient is exactly that age:
-  `ANCHOR.date().replace(year=ANCHOR.year - age, day=min(ANCHOR.day, 28)) - timedelta(days=rng.randint(0, 360))`
-  (`birth_date()` in `references/population.md`). `date(ANCHOR.year - age, rng.randint(1, 12), d)`
-  makes most patients a year younger than `age`, so "aged 18 to 45" gets 17-year-olds.
+- **Ages:** an age or range in the request is the age on `ANCHOR`. Build `birthDate` with
+  this helper (also in `references/population.md`), copied as is:
+
+  ```python
+  def birth_date(rng, age, anchor):
+      """A birthDate exactly `age` years before `anchor` (a date), never Feb 29."""
+      last_birthday = anchor.replace(year=anchor.year - age, day=min(anchor.day, 28))
+      born = last_birthday - timedelta(days=rng.randint(0, 360))
+      if (born.month, born.day) == (2, 29):  # born.year + 18 would have no Feb 29
+          born -= timedelta(days=1)
+      return born
+  ```
+
+  Call it as `birth_date(rng, age, ANCHOR.date())`. `date(ANCHOR.year - age, rng.randint(1, 12), d)`
+  makes most patients a year younger than `age`, so "aged 18 to 45" gets 17-year-olds. Adding
+  years to any other date that might be Feb 29 fails the same way: use
+  `d.replace(year=y, day=min(d.day, 28))`.
 - **Populations:** when the request doesn't give an age mix, prevalence or lab control,
   read `fhir-synth skills fhir-synth --file references/population.md` and copy its block:
   Census age x sex mix, diagnosed prevalence by age (hypertension, diabetes, COPD), HbA1c
