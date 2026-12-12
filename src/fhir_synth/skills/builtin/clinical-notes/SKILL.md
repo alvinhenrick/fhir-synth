@@ -26,8 +26,10 @@ that says something the codes don't is a wrong answer key.
    related.append({"reference": f"Condition/{oa['id']}", "display": "degenerative joint disease"})
    ```
 
-   Pick the surface form first, write it into the text, and reuse the same string for
-   `display`. Don't re-type it.
+   Record each fact in the key at the moment you write it into the text, in the same call,
+   so the key holds the words the note actually uses. The function that writes a note
+   returns its text *and* its key (see the sketch below). Each note gets its own key: a
+   discharge summary lists what the discharge summary says, not what the H&P said.
 
 ## What must agree
 
@@ -76,6 +78,9 @@ everything from the visit, or that notes vary. That's on you.
   something else ("HTN" in the text, "Essential hypertension" in `display`).
 - **Mention a diagnosis or medication from the visit without listing it,** or list one the
   text never mentions.
+- **Build `related` once per patient or per stay** and reuse it for every note. Most answer-key
+  failures are this, or a `display` copied from the code because the renderer chose the
+  words and didn't return them.
 
 ```python
 def age_on(birth, day):
@@ -119,7 +124,7 @@ your own phrase bank in the generator:
 ```python
 import base64
 
-text = render_note(rng, patient, encounter, facts, author)  # your function
+text, related = render_note(...)  # your function: one note's text and its answer key
 doc = {
     "resourceType": "DocumentReference",
     "id": f"note-{encounter_id}",
@@ -150,7 +155,7 @@ doc = {
     ],
     "context": {
         "encounter": [{"reference": f"Encounter/{encounter_id}"}],
-        "related": [{"reference": f"{r['resourceType']}/{r['id']}"} for r in mentioned],
+        "related": related,  # from render_note, for this note only
     },
 }
 ```
@@ -158,7 +163,9 @@ doc = {
 ## A rendering sketch
 
 The *shape*, kept small on purpose. Write your own banks: copying these four lines into
-every generator is the one-template problem again.
+every generator is the one-template problem again. The part to keep is `say`: every fact
+reaches the text through it, so the words in the note and the words in the key can't drift
+apart.
 
 ```python
 OPENERS = {
@@ -171,15 +178,22 @@ OPENERS = {
 NEGATED = ["Denies {x}.", "No {x}.", "Negative for {x}."]
 
 
-def render_note(rng, age, sex, dx_terms, negated, author):
-    lines = [
-        rng.choice(OPENERS[author]).format(
-            age=age, sex=sex, sx=sex[0].upper(), dx=rng.choice(dx_terms)
-        )
-    ]
-    for x in negated:  # each one is a refuted Condition listed in related
-        lines.append(rng.choice(NEGATED).format(x=x))
-    return "\n".join(lines)
+def say(related, resource, words):
+    """Add *resource* to the answer key with the exact *words* the note uses, and return them."""
+    related.append({"reference": f"{resource['resourceType']}/{resource['id']}", "display": words})
+    return words
+
+
+def render_note(rng, author, age, sex, dx, dx_words, negated, a1c):
+    """One note's text and its answer key, built together. Call it once per note."""
+    related = []
+    dx_text = say(related, dx, rng.choice(dx_words))
+    lines = [rng.choice(OPENERS[author]).format(age=age, sex=sex, sx=sex[0].upper(), dx=dx_text)]
+    for cond, words in negated:  # refuted Conditions
+        lines.append(rng.choice(NEGATED).format(x=say(related, cond, words)))
+    value = a1c["valueQuantity"]["value"]  # from the Observation, never drawn here
+    lines.append(f"{say(related, a1c, 'A1c')} {value}%.")
+    return "\n".join(lines), related
 ```
 
 Keep everything seeded: draw from `rng`, never from the clock.

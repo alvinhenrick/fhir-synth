@@ -327,7 +327,8 @@ def note_problems(resources: list[Resource]) -> list[tuple[str, str, str]]:
                 add(
                     "answer_key",
                     f"context.related {rt}/{rid} display {surface!r} isn't in the note text "
-                    "(reuse the exact string the note uses)",
+                    "(list only what this note says, in its words: have the function that writes "
+                    "each note return its own related list, adding each fact as it writes it)",
                 )
             elif rt == "Condition" and _is_refuted(target):
                 if not any(NEGATION.search(sentence_at(text, s)) for s in spots):
