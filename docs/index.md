@@ -45,6 +45,9 @@ notes that agree with the coded data.
   pass all three. The misses are one-off slips: an age just outside the asked range, a
   missing encounter, a crash in a rare branch.
 
+[Evaluation](evaluation.md) covers what each check means, how to rerun it, and what the
+numbers don't tell you.
+
 ## Where to go next
 
 - [Getting started](getting-started.md): connect Claude Code, Codex, VS Code, Cursor or PyCharm, or try the example generator.

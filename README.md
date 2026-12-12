@@ -200,7 +200,8 @@ notes that agree with the coded data.
   all three. The misses are one-off slips: an age just outside the asked range, a missing
   encounter, a crash in a rare branch.
 
-See [eval/README.md](eval/README.md) for the cases, the checks and how to run it.
+See [Evaluation](https://alvinhenrick.github.io/fhir-synth/evaluation/) for what each check means
+and what the numbers don't tell you, and [eval/README.md](eval/README.md) for how to run it.
 
 ## Limits worth knowing
 
