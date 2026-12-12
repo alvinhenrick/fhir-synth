@@ -2,6 +2,22 @@
 
 <!-- version list -->
 
+## v2.7.2 (2026-12-12)
+
+### Bug Fixes
+
+- **skills**: Never give a Feb 29 birthday
+  ([`051c2b2`](https://github.com/alvinhenrick/fhir-synth/commit/051c2b2b480c110b0fe76f0dd5e7494cd51696b2))
+
+### Documentation
+
+- Add an Evaluation page
+  ([`867930a`](https://github.com/alvinhenrick/fhir-synth/commit/867930af9c3cb24dfbbda26a528426845984ece8))
+
+- Refresh eval numbers from the v2.7.1 full run
+  ([`d89d6ac`](https://github.com/alvinhenrick/fhir-synth/commit/d89d6ac96c993f250ccb640565e4fe1d15c43c51))
+
+
 ## v2.7.1 (2026-12-12)
 
 ### Bug Fixes
