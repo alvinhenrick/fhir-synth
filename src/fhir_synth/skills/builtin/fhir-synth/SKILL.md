@@ -144,6 +144,10 @@ and assignments too: `[a, *rest]` and `(a, *rest)` silently nest the list (use `
   control. The request's own numbers always win.
 - Vary demographics, dates and values with `rng`. Keep values clinically consistent
   (HbA1c tracks diabetes control, meds match the conditions).
+- **Diagnoses:** a patient the request describes as having a disease ("patients with
+  hypertension") gets an active Condition for it, even when the request lists only other
+  resources. A `reasonCode` on an encounter or medication isn't a diagnosis; point it at the
+  Condition with `reasonReference` too.
 - Reference fields by resource: `references/reference-map.md`.
 - Fill the US Core must-support fields `fhir-synth run` reports as missing (Patient
   identifier/MRN, Condition category, MedicationRequest requester). They're advisory,
