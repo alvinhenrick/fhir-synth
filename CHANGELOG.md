@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v2.8.2 (2026-12-12)
+
+### Bug Fixes
+
+- Name the generator line in sandbox errors
+  ([`a86b3e3`](https://github.com/alvinhenrick/fhir-synth/commit/a86b3e351326273362e390629df7b189ee0af8fd))
+
+
 ## v2.8.1 (2026-12-12)
 
 ### Bug Fixes
