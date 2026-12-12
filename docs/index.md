@@ -30,9 +30,27 @@ No LLM runs inside fhir-synth unless you ask for one ([headless mode](guide/head
 - **Cheap at scale.** The LLM is involved once. Going from 10 patients to 10,000 is a rerun.
 - **Typed.** Resources are built with [`fhir.resources`](https://github.com/nazrulworld/fhir.resources) models, so a wrong field fails while the generator runs.
 
+## How well does it work?
+
+The repo's [`eval/`](https://github.com/alvinhenrick/fhir-synth/tree/main/eval) has 27 cases
+with checkable expectations: diabetes labs, Medicare claims, pediatric immunizations,
+longitudinal COPD, care teams, clinical notes with an answer key, and population mixes scored
+against published prevalence and lab-control figures. A run passes only if it's valid,
+deterministic, on request, clinically consistent (ages, event order, trajectories), holds up
+at 500–1,000 patients, and, where the case has them, matches the population figures and has
+notes that agree with the coded data.
+
+- **A coding agent with the skills** (Claude Sonnet): every case passes.
+- **The headless loop** (DeepSeek, 3 runs per case): 85% of runs pass, and 17 of 27 cases
+  pass all three. The misses are one-off slips: an age just outside the asked range, a
+  missing encounter, a crash in a rare branch.
+
 ## Where to go next
 
-- [Getting started](getting-started.md): connect Claude Code, Codex, VS Code, Cursor or PyCharm.
-- [Generators](guide/generators.md): the contract, `fhir-synth run`, output, sandboxing.
+- [Getting started](getting-started.md): connect Claude Code, Codex, VS Code, Cursor or PyCharm, or try the example generator.
+- [Generators](guide/generators.md): the contract, `fhir-synth run`, the checks, output, sandboxing.
 - [MCP server](guide/mcp.md): tools and the skills extension.
 - [Skills](guide/skills.md): what ships, and how to write your own.
+- [Metadata](guide/metadata.md): stamp security labels, tags and `source` on every resource.
+- [Headless mode](guide/headless.md): let fhir-synth call a model itself, for pipelines with no agent.
+- [Python API](guide/python.md): the same runner from your own code.

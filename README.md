@@ -127,6 +127,7 @@ fhir-synth spec Encounter Observation # what fhir_spec returns
 fhir-synth skills [NAME]              # list, or print one
 fhir-synth mcp                        # stdio MCP server
 fhir-synth generate "PROMPT" --model M  # headless; needs the [llm] extra
+fhir-synth --version
 ```
 
 Exit code is non-zero when a run fails, so `fhir-synth run` drops into CI as is.
@@ -147,7 +148,7 @@ runs/brave-phoenix/
 
 | Executor | Isolation | Use when |
 |---|---|---|
-| `local` (default) | smolagents AST interpreter, import allowlist, no filesystem/network | Day to day |
+| `local` (default) | smolagents AST interpreter, import allowlist, no filesystem/network. Guards against accidents, not a security boundary | Day to day |
 | `docker` | `--network none --read-only`, memory/CPU/PID limits, non-root | Untrusted generators |
 | `process` | None. Plain subprocess. | Generators you've reviewed, for speed |
 

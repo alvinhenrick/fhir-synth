@@ -68,6 +68,19 @@ uv tool install "git+https://github.com/alvinhenrick/fhir-synth"
 Tell the agent to start with `fhir-synth skills fhir-synth`. That skill has the workflow
 and the contract, and it points the agent at `fhir-synth run`.
 
+## Try a run first
+
+To see what a run looks like before an agent writes anything, run the example generator
+(adults with type 2 diabetes and three HbA1c results each):
+
+```bash
+curl -sO https://raw.githubusercontent.com/alvinhenrick/fhir-synth/main/examples/diabetes_a1c.py
+fhir-synth run diabetes_a1c.py -n 20 --seed 1   # writes runs/<name>/resources.ndjson
+```
+
+`fhir-synth --version` prints the installed version. The MCP server reports the same one
+to its client.
+
 ## Rerun without the agent
 
 Once you have a generator, the agent is out of the loop:

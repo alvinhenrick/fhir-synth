@@ -59,7 +59,6 @@ site/
 Thumbs.db
 uv.lock
 /skills/
-/examples/meta-bwell.yaml
 /runs/
 
 # eval outputs (agent-written generators and scores)
