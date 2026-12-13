@@ -64,7 +64,7 @@ each case runs 3 times and the eval reports both runs passed and cases that pass
 
 ## Results
 
-Last four full runs, December 11–12, 2026:
+Last seven full runs, December 11–12, 2026:
 
 | Author | Model | Runs passed | Cases passing every run | Cost per full run |
 |---|---|---|---|---|
@@ -73,19 +73,35 @@ Last four full runs, December 11–12, 2026:
 | Headless loop, v2.7.1 | DeepSeek | 68/81 (84%) | 17/27 | $0.35 |
 | Headless loop, v2.7.4 | DeepSeek | 66/81 (81%) | 19/27 | $0.37 |
 | Headless loop, v2.7.5 | DeepSeek | 78/81 (96%) | 24/27 | $0.36 |
+| Headless loop, v2.8.0 | DeepSeek | 70/81 (86%) | 20/27 | $0.36 |
+| Headless loop, v2.8.1 | DeepSeek | 66/81 (81%) | 16/27 | $0.36 |
+| Headless loop, v2.8.2 | DeepSeek | 68/81 (84%) | 19/27 | $0.33 |
 
-Read the headless numbers as a range, 81–96%, not as the latest run. Most of the last jump is
-noise: `ed-admission-notes` passed 3, 0, 0 and 3 runs across these four with nothing in its
-path changing. Only `htn-meds` (0 to 3) traces to a fix. A single full run moves by about six
-runs out of 81 on its own, so a change has to beat that before one run can show it.
+Read the headless numbers as a range, 81–96%, not as any one run. A single full run moves by
+about six runs out of 81 on its own: `ed-admission-notes` has passed 3, 0, 0, 3, 1, 2 and 3
+runs with little in its path changing, and v2.7.5's 96% now looks like a lucky high. A change
+has to beat that swing before one run can show it.
 
 Headless runs average 1.6 attempts and about 25 seconds each, and a full run costs under 40
 cents. Versions 2.7.1 to 2.7.5 removed six kinds of failure: ages outside the asked range,
 Feb 29 birthdays that crash date math, unrequested deaths that land before a visit, replies cut
 off at the model's output limit, a helper handed `new_id()` where it calls `new_id`, and a
-disease recorded only as a visit reason with no Condition. None of them came back in the
-latest run. The three misses it did have are familiar ones: hypertension prevalence above the
-NHIS range in `older-adults`, a wrong class name, and answer-key wording missing from a note.
+disease recorded only as a visit reason with no Condition.
+
+Version 2.8 made the runner stricter and its feedback clearer:
+
+- **2.8.0** rejects clinically impossible data: vitals and labs outside physiological limits,
+  systolic below diastolic, sex- or age-impossible codes, observations dated before their
+  encounter. It catches real bugs (5 of 88 kept headless generators dated observations months
+  before their visit) at the cost of an occasional run that can't fix one in three tries.
+- **2.8.1** builds each note's answer key while writing the note. Answer-key wording failures
+  fell from three runs to one.
+- **2.8.2** names the generator line in sandbox errors and gives the import for common FHIR
+  class mistakes. Runs ending in a crash fell from five to two, and first-try passes rose to
+  47 of 81.
+
+What still fails most: clinical notes (4 of 9 runs in the latest), mostly answer-key wording
+and visit facts missing from a note, and lab trajectories in `copd-trajectory`.
 
 `summarize.py` prints every miss with its reason, and the generator that caused it is kept for
 replay.
