@@ -1052,7 +1052,7 @@ ok, at most 4 runs. Each generator is scored once.</p>
 and tries again, up to 3 attempts. The model writes a different generator every time, so
 each case runs 3 times and the eval reports both runs passed and cases that passed all three.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>Last four full runs, December 11–12, 2026:</p>
+<p>Last seven full runs, December 11–12, 2026:</p>
 <table>
 <thead>
 <tr>
@@ -1099,19 +1099,52 @@ each case runs 3 times and the eval reports both runs passed and cases that pass
 <td>24/27</td>
 <td>$0.36</td>
 </tr>
+<tr>
+<td>Headless loop, v2.8.0</td>
+<td>DeepSeek</td>
+<td>70/81 (86%)</td>
+<td>20/27</td>
+<td>$0.36</td>
+</tr>
+<tr>
+<td>Headless loop, v2.8.1</td>
+<td>DeepSeek</td>
+<td>66/81 (81%)</td>
+<td>16/27</td>
+<td>$0.36</td>
+</tr>
+<tr>
+<td>Headless loop, v2.8.2</td>
+<td>DeepSeek</td>
+<td>68/81 (84%)</td>
+<td>19/27</td>
+<td>$0.33</td>
+</tr>
 </tbody>
 </table>
-<p>Read the headless numbers as a range, 81–96%, not as the latest run. Most of the last jump is
-noise: <code>ed-admission-notes</code> passed 3, 0, 0 and 3 runs across these four with nothing in its
-path changing. Only <code>htn-meds</code> (0 to 3) traces to a fix. A single full run moves by about six
-runs out of 81 on its own, so a change has to beat that before one run can show it.</p>
+<p>Read the headless numbers as a range, 81–96%, not as any one run. A single full run moves by
+about six runs out of 81 on its own: <code>ed-admission-notes</code> has passed 3, 0, 0, 3, 1, 2 and 3
+runs with little in its path changing, and v2.7.5's 96% now looks like a lucky high. A change
+has to beat that swing before one run can show it.</p>
 <p>Headless runs average 1.6 attempts and about 25 seconds each, and a full run costs under 40
 cents. Versions 2.7.1 to 2.7.5 removed six kinds of failure: ages outside the asked range,
 Feb 29 birthdays that crash date math, unrequested deaths that land before a visit, replies cut
 off at the model's output limit, a helper handed <code>new_id()</code> where it calls <code>new_id</code>, and a
-disease recorded only as a visit reason with no Condition. None of them came back in the
-latest run. The three misses it did have are familiar ones: hypertension prevalence above the
-NHIS range in <code>older-adults</code>, a wrong class name, and answer-key wording missing from a note.</p>
+disease recorded only as a visit reason with no Condition.</p>
+<p>Version 2.8 made the runner stricter and its feedback clearer:</p>
+<ul>
+<li><strong>2.8.0</strong> rejects clinically impossible data: vitals and labs outside physiological limits,
+  systolic below diastolic, sex- or age-impossible codes, observations dated before their
+  encounter. It catches real bugs (5 of 88 kept headless generators dated observations months
+  before their visit) at the cost of an occasional run that can't fix one in three tries.</li>
+<li><strong>2.8.1</strong> builds each note's answer key while writing the note. Answer-key wording failures
+  fell from three runs to one.</li>
+<li><strong>2.8.2</strong> names the generator line in sandbox errors and gives the import for common FHIR
+  class mistakes. Runs ending in a crash fell from five to two, and first-try passes rose to
+  47 of 81.</li>
+</ul>
+<p>What still fails most: clinical notes (4 of 9 runs in the latest), mostly answer-key wording
+and visit facts missing from a note, and lab trajectories in <code>copd-trajectory</code>.</p>
 <p><code>summarize.py</code> prints every miss with its reason, and the generator that caused it is kept for
 replay.</p>
 <h2 id="reproduce-it">Reproduce it<a class="headerlink" href="#reproduce-it" title="Permanent link">&para;</a></h2>
