@@ -90,11 +90,15 @@ def _hint(msg: str) -> str:
         )
     if m := _UNDEFINED.search(msg):
         return f" ({m[1]} isn't defined or imported)"
-    if (m := _NESTED.search(msg)) and (mod := class_to_module(m[2])):
-        return (
-            f" ({m[2]} is a class of its own, not an attribute of {m[1]}: "
-            f"from fhir.resources.{get_fhir_version()}.{mod} import {m[2]})"
-        )
+    if m := _NESTED.search(msg):
+        parent, attr = m[1], m[2]
+        # CareTeam.CareTeamParticipant, or Observation.Component for ObservationComponent
+        for cls in (attr, parent + attr):
+            if mod := class_to_module(cls):
+                return (
+                    f" ({cls} is a class of its own, not an attribute of {parent}: "
+                    f"from fhir.resources.{get_fhir_version()}.{mod} import {cls})"
+                )
     return ""
 
 
