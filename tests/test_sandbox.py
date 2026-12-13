@@ -189,3 +189,20 @@ class TestLocalErrorMessages:
         msg = self.run(code)
         assert "line 3" in msg
         assert "from fhir.resources.R4B.careteam import CareTeamParticipant" in msg
+
+    @pytest.mark.parametrize(
+        ("module", "parent", "attr", "cls"),
+        [
+            ("observation", "Observation", "Component", "ObservationComponent"),
+            ("encounter", "Encounter", "Participant", "EncounterParticipant"),
+        ],
+    )
+    def test_nested_class_by_short_name_gets_its_full_name(
+        self, module: str, parent: str, attr: str, cls: str
+    ) -> None:
+        code = (
+            f"from fhir.resources.R4B.{module} import {parent}\n"
+            "def generate_resources(n=1, seed=0):\n"
+            f"    return [{parent}.{attr}()]\n"
+        )
+        assert f"from fhir.resources.R4B.{module} import {cls}" in self.run(code)
