@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v2.8.3 (2026-12-13)
+
+### Bug Fixes
+
+- Hint nested FHIR classes reached by their short name
+  ([`35bc201`](https://github.com/alvinhenrick/fhir-synth/commit/35bc20116429294289cd209782a5cb0145c9d50d))
+
+
 ## v2.8.2 (2026-12-12)
 
 ### Bug Fixes
