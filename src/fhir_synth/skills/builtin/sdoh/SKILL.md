@@ -23,4 +23,7 @@ Generate SDOH Observations and Conditions:
   http://hl7.org/fhir/us/sdoh-clinicalcare/CodeSystem/SDOHCC-CodeSystemTemporaryCodes
   or social-history (http://terminology.hl7.org/CodeSystem/observation-category)
 - Link SDOH Conditions to Goals and ServiceRequests for care coordination.
+- Referrals (ServiceRequest.code): social worker 308440001, dietitian 103699006. A food bank
+  or community-resource referral has no SNOMED CT International code: use text only,
+  `{"text": "Referral to food bank"}`.
 

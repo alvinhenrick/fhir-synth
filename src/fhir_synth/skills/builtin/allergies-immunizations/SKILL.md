@@ -11,7 +11,7 @@ always: false
 - Types: allergy, intolerance. Categories: food, medication, environment, biologic.
 - Common allergies with proper SNOMED codes:
   * Penicillin (91936005), Sulfonamide (387406002), Aspirin (387458008)
-  * Latex (111088007), Peanut (91935009), Shellfish (227037002), Egg (91930004)
+  * Latex (111088007), Peanut (91935009), Shellfish (300913006), Egg (213020009)
   * Bee venom (288328004), Dust mite (260147004), Pollen (256259004)
 - Reactions with manifestation codes: Urticaria (126485001), Anaphylaxis (39579001),
   Angioedema (41291007), Rash (271807003), Nausea (422587007), Dyspnea (267036007)

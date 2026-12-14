@@ -33,6 +33,8 @@ Use realistic lab results with proper reference ranges:
 - HbA1c: LOINC 4548-4 (range 4.0–14.0 %)
 - Urinalysis: LOINC 24356-8 (panel)
 - COVID-19: LOINC 94500-6 (PCR), 94558-4 (antigen)
+- Pregnancy: gestational age 18185-9 (wk), fundal height 11881-0 (cm), fetal heart rate
+  55283-6 (/min)
 - Include referenceRange with low/high values and text (e.g. "4.5-11.0 x10^9/L").
 - Flag abnormal results with interpretation codes.
 

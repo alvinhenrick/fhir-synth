@@ -35,7 +35,7 @@ Include realistic condition codes (SNOMED CT / ICD-10):
   Huntington's (58756001), Epilepsy (84757009).
 - **Genetic syndromes**: BRCA1/BRCA2 positive (412734009), Lynch syndrome (315058005),
   Sickle cell trait (16402000), Cystic fibrosis carrier (401150006),
-  Hemophilia carrier (50536004).
+  Hemophilia carrier (191301000).
 - **Mental health**: Major depression (73867007), Bipolar disorder (13746004),
   Schizophrenia (58214004), Alcohol use disorder (7200002).
 - **Autoimmune**: Rheumatoid arthritis (69896004), Lupus (55464009),
