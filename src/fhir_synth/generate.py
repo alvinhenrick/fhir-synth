@@ -92,6 +92,12 @@ def _cut_off_problem(code: str) -> str:
     )
 
 
+# How many skills the model may pick. At 4, a request touching five skills dropped one: "visits
+# with labs, medications and a progress note" lost clinical-notes 3 times in 8, so the model
+# never saw the note pattern and the notes check never ran.
+MAX_SKILLS = 6
+
+
 def select_skills(prompt: str, skills: list[Skill], model: str) -> list[Skill]:
     """Let the model pick relevant skills from the catalog (name + description)."""
     pickable = [s for s in skills if not s.always]
@@ -100,10 +106,12 @@ def select_skills(prompt: str, skills: list[Skill], model: str) -> list[Skill]:
         model,
         "You choose reference material. Reply with a JSON array of skill names only.",
         f"Request: {prompt}\n\nSkills:\n{catalog}\n\n"
-        "Which skills (at most 4) would help write this data generator?",
+        f"Which skills (at most {MAX_SKILLS}) would help write this data generator? "
+        "Include every skill for something the request asks for.",
     )
     match = re.search(r"\[.*?\]", reply, flags=re.DOTALL)
-    names = set(json.loads(match.group(0))) if match else set()
+    picked = json.loads(match.group(0)) if match else []
+    names = set([n for n in picked if isinstance(n, str)][:MAX_SKILLS])  # in the model's order
     return [s for s in pickable if s.name in names]
 
 

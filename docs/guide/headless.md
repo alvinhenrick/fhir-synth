@@ -12,7 +12,7 @@ fhir-synth generate "5 patients with asthma and an albuterol prescription" \
 
 What it does:
 
-1. Asks the model to pick up to four relevant skills from the catalog.
+1. Asks the model to pick up to six relevant skills from the catalog.
 2. Builds a system prompt from the `fhir-synth` skill, its references, the chosen skills,
    and the spec for their resource types.
 3. Writes a generator, runs it through the same pipeline as `fhir-synth run`, and feeds
