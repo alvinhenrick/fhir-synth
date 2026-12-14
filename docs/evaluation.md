@@ -89,13 +89,38 @@ Under these checks, December 14, 2026:
 | Author | Model | Runs passed | Cases passing every run | Cost per full run |
 |---|---|---|---|---|
 | Headless loop, v2.9.2 | DeepSeek (`deepseek-chat`) | 60/81 (74%) | 13/27 | $0.37 |
+| Headless loop, v2.11.1 | DeepSeek (`deepseek-chat`) | 63/81 (78%) | 13/27 | $0.36 |
 
-That run scored 55/81 as it ran. Six failures were the eval's own bugs, fixed in 2.9.3: the
+The v2.9.2 run scored 55/81 as it ran. Six failures were the eval's own bugs, fixed in 2.9.3: the
 500-patient rerun scaled fixed counts as proportions ("5 of them have died" became exactly 125
 deaths at 500), it rescored note variety at a size where variety naturally falls, and the
 runner crashed on a generator that returned a Python `date`. Rescoring the kept generators
 with the fixed rules gives 60; the run lost to the crash isn't counted. This is the baseline
 for 2.9.
+
+**v2.11.1** is scored with the same rules, plus a stricter trajectory check (2.9.5): each
+code is its own series, and a patient with no matching data fails. Three runs more than the
+baseline is inside the normal swing (below), so the total doesn't prove much. What changed
+underneath does:
+
+| | v2.9.2 | v2.11.1 |
+|---|---|---|
+| Model-class crashes in rejected attempts | 25 | 3 |
+| Passed on the first try | 44/81 | 51/81 |
+| Model calls per run | 2.63 | 2.43 |
+| Clinical-note cases (9 runs) | 0 passed | 6 passed |
+
+Three changes did that. Generators write plain dicts instead of `fhir.resources` objects, so
+the runner reports every bad field at once instead of crashing on the first one (2.11). The
+clinical-notes skill names its own check, so a note set with no answer key is sent back to the
+model instead of passing as valid FHIR (2.10). Skill selection picks up to six skills: at
+four, the diabetes progress-note request dropped clinical-notes 3 times in 8, and the model
+never saw the note pattern (2.11.1).
+
+Other cases lost runs, which is why the total barely moved. Two of those losses are the eval's
+own rules. `peds-immunizations` went from 2/3 to 0/3 because its 500-patient rerun requires MMR
+for every child, and some generated children are 12 to 14 months old, when MMR isn't yet given.
+`legacy-dirty` fails its exact count when the duplicates it asks for add Patient records.
 
 Earlier runs, under the cohort-level checks, December 11–12:
 
@@ -124,11 +149,18 @@ that don't match the note, and sandbox errors with no line number.
 `fhir.resources` classes with a wrong field (a dict where `Claim.total` needs Money,
 `lifeCycleStatus` for `lifecycleStatus`); 3 used an invalid code; the rest were static checks,
 plausibility and the bigger-run probe. Almost all were fixed on a retry. None were IDs,
-references or dates, and no run needed its references repaired.
+references or dates, and no run needed its references repaired. In v2.11.1, 30 first attempts
+were rejected; model-class errors, the biggest group before, dropped to 2 of the 27 with a
+recorded reason.
 
-**What still fails most:** clinical notes (answer-key wording and recall), lab trajectories in
-`copd-trajectory`, hypertension prevalence against the NHIS reference, and invented codes the
-model doesn't fix in three tries.
+**What still fails most** (v2.11.1):
+
+- **Lab trajectories.** `copd-trajectory` passes 1 of 3. The skills give no FEV1 code, so one
+  generator recorded no FEV1 at all; others drift off the required direction at 500 patients.
+- **Runs that end invalid.** 5 of 81, three of them on the note cases: a note names a
+  condition its answer key leaves out, or an invented code survives three tries.
+- **Two eval rules** that fail realistic data: MMR for infants, and duplicates in the
+  dirty-data count.
 
 `summarize.py` prints every miss with its reason, and the generator that caused it is kept for
 replay.
