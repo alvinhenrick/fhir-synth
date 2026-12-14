@@ -909,6 +909,10 @@ with any <a href="https://docs.litellm.ai/docs/providers">LiteLLM</a> model.</p>
    back too. If attempts run out first, or a later attempt does worse, the loop keeps the
    last generator that passed at <code>-n</code>, writes its data, and lists <code>probe_problems</code> in the
    summary. <code>--probe-n 0</code> turns it off.</li>
+<li>Treats references the runner had to repair as a problem too. The runner repoints a
+   reference to a missing resource so the run can pass; the loop tells the model which
+   references broke and asks for a fix. If attempts run out, it keeps the repaired output
+   and lists the repairs in <code>probe_problems</code>.</li>
 </ol>
 <p>The run directory gets <code>prompt.txt</code> too.</p>
 <h2 id="models-and-keys">Models and keys<a class="headerlink" href="#models-and-keys" title="Permanent link">&para;</a></h2>
