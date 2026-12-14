@@ -115,3 +115,15 @@ def test_prompt_preview_and_offline_replay(tmp_path: Path, good_generator: str) 
     assert "sample" not in json.loads(result.stdout)
     assert not (replay / "prompt.txt").exists()
     assert (first / "resources.ndjson").read_bytes() == (replay / "resources.ndjson").read_bytes()
+
+
+def test_non_json_value_is_a_problem_not_a_crash() -> None:
+    code = (
+        "import datetime\n"
+        "def generate_resources(n=1, seed=0):\n"
+        "    return [{'resourceType': 'Patient', 'id': 'p1',\n"
+        "             'birthDate': datetime.date(1970, 1, 1)}]"
+    )
+    r = run_generator(code)
+    assert not r.ok and r.stage == "execute"
+    assert "birthDate is a date" in r.problems[0] and "isoformat" in r.problems[0]
