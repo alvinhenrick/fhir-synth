@@ -160,35 +160,39 @@ def each_has(res: Resources, p: dict[str, Any]) -> tuple[bool, str]:
 
 
 def trajectory(res: Resources, p: dict[str, Any]) -> tuple[bool, str]:
-    """Per patient: >= min_count observations with `codes`, spanning >= years, optionally
-    moving `direction` (up/down) from first to last."""
-    fails = []
-    for pid, obs in _by_patient(res, "Observation").items():
-        pts = sorted(
-            (d[0], o["valueQuantity"]["value"])
-            for o in obs
-            if _matches(_codes(o.get("code")), p["codes"])
-            and (d := _dates(o))
-            and "valueQuantity" in o
-        )
-        if not pts:
-            continue
+    """Per patient: >= min_count observations of one of `codes`, spanning >= years, optionally
+    moving `direction` (up/down) from first to last. Each code is its own series: FEV1 in
+    liters and FEV1 % predicted can't share one (a 48% reading isn't a rise from 2.3 L)."""
+
+    def ok(pts: list[tuple[date, float]]) -> bool:
+        pts.sort()
         span = (pts[-1][0] - pts[0][0]).days / 365.25
         direction = p.get("direction")
         moved = (
-            True
-            if direction is None
-            else pts[-1][1] < pts[0][1]
-            if direction == "down"
-            else pts[-1][1] > pts[0][1]
+            direction is None
+            or (direction == "down" and pts[-1][1] < pts[0][1])
+            or (direction == "up" and pts[-1][1] > pts[0][1])
         )
-        if len(pts) < p["min_count"] or span < p["years"] - 0.5 or not moved:
+        return len(pts) >= p["min_count"] and span >= p["years"] - 0.5 and moved
+
+    fails, without = [], []
+    by_patient = _by_patient(res, "Observation")
+    for pid in _patients(res):
+        series: dict[str, list[tuple[date, float]]] = {}
+        obs = by_patient.get(pid, [])
+        for o in obs:
+            codes = _codes(o.get("code"))
+            if not _matches(codes, p["codes"]) or not (d := _dates(o)) or "valueQuantity" not in o:
+                continue
+            key = min(c for c in codes if _matches({c}, p["codes"]))
+            series.setdefault(key, []).append((d[0], o["valueQuantity"]["value"]))
+        if not series:
+            without.append(pid)  # no observation with these codes at all
+        elif not any(ok(pts) for pts in series.values()):
             fails.append(pid)
-    n = len(_patients(res))
-    with_obs = len(_by_patient(res, "Observation"))
     return (
-        not fails and with_obs == n,
-        f"{len(fails)} patients off-trajectory, {n - with_obs} without data",
+        not fails and not without,
+        f"{len(fails)} patients off-trajectory, {len(without)} without data",
     )
 
 

@@ -106,6 +106,10 @@ How to use it:
   year younger than `age`, so a cohort "aged 40 to 80" gets 39-year-olds.
 - **Conditions:** call `has_condition(rng, name, age)` for each condition, independently. Use
   the codes in `CONDITION_CODES`.
+- **Healthy people have no conditions.** "Each with their active conditions" lists what each
+  patient has, which can be nothing. Never give a patient a default disease so their record
+  isn't empty: one generator gave hypertension to everyone who drew none, and its 65-74
+  prevalence came out 88% against 55%.
 - **Request-specified rates win.** If the prompt says "about 30% have hypertension", draw
   with 0.30 instead.
 - **Cohorts defined by a condition** ("adults with diabetes"): every patient has it, so skip

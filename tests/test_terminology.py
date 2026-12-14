@@ -37,9 +37,11 @@ def test_loinc_answer_and_part_codes_pass() -> None:
     assert check_loinc("LP75645-9") is None
 
 
-def test_loinc_bad_check_digit_suggests_correction() -> None:
+def test_loinc_bad_check_digit_offers_no_replacement_code() -> None:
+    # A corrected digit names a different real code, and models take the hint.
     msg = check_loinc("4548-5")
-    assert msg is not None and "4548-4" in msg and "made up" in msg
+    assert msg is not None and "made up" in msg and "4548-4" not in msg
+    assert "only text" in msg
 
 
 @pytest.mark.parametrize(
