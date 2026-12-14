@@ -34,9 +34,8 @@ import random
 import uuid
 
 from faker import Faker
-from fhir.resources.R4B.patient import Patient
 
-ANCHOR = datetime(2025, 1, 1, tzinfo=timezone.utc)   # "today" for the dataset. Never datetime.now().
+ANCHOR = datetime(2025, 1, 1, tzinfo=timezone.utc)  # "today" for the dataset. Never datetime.now().
 
 
 def generate_resources(n: int = 5, seed: int = 0) -> list[dict]:
@@ -47,10 +46,27 @@ def generate_resources(n: int = 5, seed: int = 0) -> list[dict]:
     def new_id() -> str:
         return str(uuid.UUID(int=rng.getrandbits(128), version=4))
 
+    def ref(r: dict) -> dict:
+        return {"reference": f"{r['resourceType']}/{r['id']}"}
+
     resources: list[dict] = []
     for _ in range(n):
-        patient = Patient(id=new_id(), gender=rng.choice(["male", "female"]), ...)
-        resources.append(patient.model_dump(exclude_none=True, mode="json"))
+        patient = {
+            "resourceType": "Patient",
+            "id": new_id(),
+            "gender": rng.choice(["male", "female"]),
+            "birthDate": date(1960, 5, 17).isoformat(),
+            # name, identifier, address, ...: see patient-variation
+        }
+        encounter = {
+            "resourceType": "Encounter",
+            "id": new_id(),
+            "status": "finished",
+            "class": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "AMB"},
+            "subject": ref(patient),
+            "period": {"start": ANCHOR.isoformat(), "end": ANCHOR.isoformat()},
+        }
+        resources += [patient, encounter]
     return resources
 ```
 
@@ -64,8 +80,15 @@ def generate_resources(n: int = 5, seed: int = 0) -> list[dict]:
   `date_time_this_year`): they depend on today's date, so the data drifts day to day.
   Derive every date from `ANCHOR` with `rng`. fhir-synth runs the script twice and
   rejects it if the outputs differ.
-- **Output:** a flat `list[dict]`. Build each resource with the `fhir.resources` model,
-  then `.model_dump(exclude_none=True, mode="json")`.
+- **Output:** a flat `list[dict]` of FHIR JSON. **Write each resource as a plain dict**, as
+  above. fhir-synth validates every resource against the `fhir.resources` model and reports
+  every problem in one pass, with its field path. Building model objects
+  (`Patient(...)`) stops at the first bad field, one error per attempt, and adds class
+  names and import paths to get wrong. Model classes still work if you prefer them; then
+  `.model_dump(exclude_none=True, mode="json")` each one, and don't mix models and dicts
+  in the same helper.
+- **JSON values only:** strings, numbers, booleans, lists, dicts. Dates and datetimes as
+  strings (`.isoformat()`), numbers as `int` or `float` (not `Decimal`).
 - **Exactly what was asked:** exactly `n` Patients. No Person, Organization or other
   extras unless the request needs them (a Claim needs an insurer Organization, for example).
 
@@ -82,17 +105,19 @@ and assignments too: `[a, *rest]` and `(a, *rest)` silently nest the list (use `
 
 ## Traps that fail validation
 
-- **Python field names differ from JSON names** when the JSON name is a Python keyword:
-  `Encounter(class_fhir=Coding(...))`, not `class_` or `class`. Check with `fhir_spec`.
+- **Field names are the JSON names:** `"class"` on Encounter, not `class_fhir`. The spec
+  lists model argument names; where they differ it shows `[JSON key: "class"]`, and the dict
+  uses that key. (In a model object it's the other way round: `Encounter(class_fhir=...)`.)
 - **Choice types `[x]`:** use the suffixed name (`valueQuantity`, `effectiveDateTime`,
   `onsetDateTime`, `medicationCodeableConcept`) and set exactly one variant per group.
 - **Lists:** any field typed `list[...]` takes a list, even for one item
-  (`category=[CodeableConcept(...)]`).
-- **Exact types:** where the spec says `Age`, `Duration` or `Money`, use that class, not `Quantity`.
+  (`"category": [{"coding": [...]}]`).
+- **Exact types:** where the spec says `Age`, `Duration` or `Money`, give that type's fields
+  (`Money` is `{"value": 120.5, "currency": "USD"}`), not a `Quantity`'s.
 - **Timezones:** every dateTime or instant with a time part needs a timezone.
   Date-only fields (`birthDate`) use `date(...).isoformat()`.
 - **Attachments:** `Attachment.data` is base64 (`base64.b64encode(text.encode()).decode()`).
-- **References:** every `Reference(reference="Type/id")` must point to a resource you
+- **References:** every `{"reference": "Type/id"}` must point to a resource you
   returned. Create in dependency order: Organization/Practitioner → Patient → Coverage →
   Encounter → clinical resources → CarePlan/Goal → Claim → EOB → Provenance.
 

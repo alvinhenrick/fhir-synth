@@ -18,7 +18,7 @@ from typing import Any
 
 from fhir_synth.runner import RunReport, run_generator
 from fhir_synth.skills import Skill, SkillLoader
-from fhir_synth.spec import import_guide, set_fhir_version, spec_summary
+from fhir_synth.spec import set_fhir_version, spec_summary
 from fhir_synth.validation.skill_checks import run_checks
 
 META_SKILL = "fhir-synth"
@@ -114,8 +114,9 @@ def _system_prompt(meta: Skill, chosen: list[Skill], fhir_version: str) -> str:
     for f in sorted(refs.glob("*.md")) if refs.is_dir() else []:
         parts.append(f.read_text())
     parts += [s.body for s in chosen]
+    # No model-class import list: generators write plain dicts (the fhir-synth skill says
+    # why), and the list only invites model objects. Agents still get it from fhir_spec.
     parts += [
-        f"FHIR {fhir_version} imports:\n{import_guide(types)}",
         f"FHIR {fhir_version} fields for the main resource types:\n{spec_summary(types)}",
         "Reply with the complete gen.py in one ```python block and nothing else.",
     ]
