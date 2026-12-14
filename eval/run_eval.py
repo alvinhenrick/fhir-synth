@@ -110,16 +110,20 @@ def rerun_bigger(code: str, case: dict[str, Any]) -> dict[str, Any]:
     """Rerun the generator at scale; score fidelity on that run when the case asks for it."""
     big = FIDELITY_N if case.get("fidelity") else SCALE_N
     r = run_generator(code, n=big)
-    scaled = dict(case, n=big, realism=[])
-    for spec in case.get("realism", []):
-        check = dict(spec)
-        if check["check"] in {"deceased", "count_with_condition"}:
-            for bound in ("low", "high"):
-                check[bound] = round(check[bound] * big / case["n"])
-        scaled["realism"].append(check)
+    # A fixed count in the request ("5 of them have died") has no meaning at another
+    # size: a generator that keeps 5 deaths at n=500 reads the request literally. Those
+    # checks are scored at the requested n only.
+    fixed = {"deceased", "count_with_condition"}
+    scaled = dict(
+        case, n=big, realism=[c for c in case.get("realism", []) if c["check"] not in fixed]
+    )
     metrics = dict(ok=r.ok, **score(r, scaled)) if r.ok else {"ok": False}
     if r.ok and case.get("notes"):
         metrics.update(notes(r.resources))
+        # Variety is a share of distinct notes, which falls as notes multiply: scored at n.
+        failed = [k for k in metrics["notes_failed"] if k != "variety"]
+        if not failed:
+            metrics["notes"] = 1.0
     passed = run_passed(metrics)
     row: dict[str, Any] = {
         "scale_ok": passed,

@@ -48,6 +48,23 @@ class RunReport:
         return d
 
 
+def _not_json(obj: Any, path: str = "") -> str | None:
+    """Path and type of the first value JSON can't hold, such as a date object, or None."""
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if (found := _not_json(v, f"{path}.{k}" if path else str(k))) is not None:
+                return found
+        return None
+    if isinstance(obj, list):
+        for i, v in enumerate(obj):
+            if (found := _not_json(v, f"{path}[{i}]")) is not None:
+                return found
+        return None
+    if obj is None or isinstance(obj, str | int | float | bool):
+        return None
+    return f"{path} is a {type(obj).__name__}"
+
+
 def _digest(resources: list[dict[str, Any]]) -> str:
     return hashlib.sha256(json.dumps(resources, sort_keys=True).encode()).hexdigest()
 
@@ -109,6 +126,18 @@ def run_generator(
         first = ex.execute(code, kwargs, timeout=timeout).resources
     except Exception as exc:  # noqa: BLE001 — surfaced to the author verbatim
         return done(ok=False, stage="execute", problems=[f"{type(exc).__name__}: {exc}"])
+
+    for i, r in enumerate(first):
+        if (bad := _not_json(r)) is not None:
+            return done(
+                ok=False,
+                stage="execute",
+                problems=[
+                    f"resource {i} ({r.get('resourceType', '?') if isinstance(r, dict) else '?'}): "
+                    f"{bad}, which FHIR JSON can't hold. Use strings for dates and times "
+                    "(date.isoformat()), and only str, int, float, bool, list and dict values."
+                ],
+            )
 
     deterministic = None
     if check_determinism:

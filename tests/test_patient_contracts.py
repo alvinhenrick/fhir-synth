@@ -127,3 +127,17 @@ def test_scale_rechecks_patient_contracts(monkeypatch):
     row = run_eval.rerun_bigger("unused", CASE)
     assert not row["scale_ok"]
     assert "failed Observation" in row["scale_problem"]
+
+
+def test_scale_scores_fixed_counts_at_n_only(monkeypatch):
+    # "5 of them have died" at n=20 says nothing about n=500: keeping 5 deaths is fine.
+    pytest.importorskip("pydantic_evals")
+    import run_eval
+
+    def fake_run(code, *, n):
+        return RunReport(ok=True, stage="done", deterministic=True, resources=cohort())
+
+    monkeypatch.setattr(run_eval, "SCALE_N", 2)
+    monkeypatch.setattr(run_eval, "run_generator", fake_run)
+    case = dict(CASE, realism=[{"check": "deceased", "low": 1, "high": 1}])
+    assert run_eval.rerun_bigger("unused", case)["scale_ok"]
