@@ -46,6 +46,7 @@ list, is the built-in `fhir-synth` skill: `fhir-synth skills fhir-synth`.
 fhir-synth run gen.py [-n N] [--seed S] [-v R4B|STU3] [-e local|docker|process]
                       [--out DIR] [--bundles] [--meta meta.yaml]
                       [--no-determinism-check] [--timeout SECONDS]
+                      [--check NAME ...]
 ```
 
 The pipeline, and the `stage` a failure reports:
@@ -63,6 +64,7 @@ flowchart LR
 | `execute` | Run in the chosen executor with `n` and `seed` |
 | `determinism` | Run again; fail if the output digest differs |
 | `validate` | Repair dangling references; validate every resource against its model, reference integrity, the offline terminology checks, the timeline check, the plausibility checks and the note checks. US Core gaps and plausibility warnings are reported but don't fail the run |
+| `skill checks` | Only with `--check`: the named checks of the skills the generator follows, e.g. `--check notes` for clinical-notes (every note has an encounter and an answer key, and mentions what was recorded at its visit). See [skill checks](skills.md#checks) |
 | `done` | Write the run directory |
 
 Exit code is 1 on failure, so it works in CI.

@@ -35,10 +35,10 @@ and what to use instead.
 
 | Tool | Arguments | Returns |
 |---|---|---|
-| `list_skills` | | Name and description of every skill |
+| `list_skills` | | Name, description, resource types and [checks](skills.md#checks) of every skill |
 | `get_skill` | `name`, `file="SKILL.md"` | A skill's body or one of its reference files |
 | `fhir_spec` | `resource_types`, `fhir_version="R4B"` | Field names, types, cardinality, then exact import paths |
-| `run_generator` | `path` or `code`, `n`, `seed`, `fhir_version`, `meta`, `bundles` | `ok`, `stage`, `problems`, validation summary, a 3-resource sample, and `run_dir` on success |
+| `run_generator` | `path` or `code`, `n`, `seed`, `fhir_version`, `meta`, `bundles`, `checks` | `ok`, `stage`, `problems`, validation summary, a 3-resource sample, and `run_dir` on success |
 | `validate_fhir` | `payload` or `path` | Validation summary for a Bundle, list, resource or NDJSON |
 
 `run_generator` writes to `--runs-dir`. Pass `path` when the agent has written the file to

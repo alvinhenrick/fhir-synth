@@ -12,6 +12,8 @@ sys.path.insert(0, str(ROOT / "eval"))
 from notes import notes  # noqa: E402
 
 from fhir_synth.runner import run_generator  # noqa: E402
+from fhir_synth.skills import SkillLoader  # noqa: E402
+from fhir_synth.validation.note_scoring import notes_problems  # noqa: E402
 
 SKILL_MD = ROOT / "src/fhir_synth/skills/builtin/clinical-notes/SKILL.md"
 
@@ -114,6 +116,10 @@ def test_skill_pattern_runs_in_sandbox_and_passes_notes_checks() -> None:
     assert r.ok, r.problems
     out = notes(r.resources)
     assert out["notes"] == 1.0, out["notes_detail"]
+    # Following the skill also satisfies its own check, which the headless loop runs.
+    assert notes_problems(r.resources) == []
+    skill = next(s for s in SkillLoader().discover() if s.name == "clinical-notes")
+    assert skill.checks == ["notes"]
     docs = [x for x in r.resources if x["resourceType"] == "DocumentReference"]
     assert all(ref.get("display") for d in docs for ref in d["context"]["related"])
 

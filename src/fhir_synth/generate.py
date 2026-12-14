@@ -19,6 +19,7 @@ from typing import Any
 from fhir_synth.runner import RunReport, run_generator
 from fhir_synth.skills import Skill, SkillLoader
 from fhir_synth.spec import import_guide, set_fhir_version, spec_summary
+from fhir_synth.validation.skill_checks import run_checks
 
 META_SKILL = "fhir-synth"
 
@@ -30,8 +31,9 @@ class GenerateResult:
     attempts: int
     skills: list[str]
     # Problems the generator still had after the last attempt, though its run passed:
-    # references the runner repaired, or failures at probe_n patients. The report above
-    # (at the requested n) is valid; these say what's still wrong with the code.
+    # references the runner repaired, the chosen skills' checks, or failures at probe_n
+    # patients. The report above (at the requested n) is valid; these say what's still
+    # wrong with the code.
     probe_problems: list[str] = field(default_factory=list)
     # Why each rejected attempt was rejected: {"attempt", "stage", "problems"}, oldest first.
     history: list[dict[str, Any]] = field(default_factory=list)
@@ -152,6 +154,7 @@ def generate(
     code = ""
     report: RunReport | None = None
     names = [s.name for s in chosen]
+    skill_checks = [c for s in chosen for c in s.checks]
     probe = probe_n if probe_n and (n is None or n < probe_n) else 0
     # The last attempt that passed at n but not at probe_n: kept so a worse retry can't
     # leave the caller with nothing valid.
@@ -174,6 +177,11 @@ def generate(
             # repoints a reference to a missing resource), and a bigger run's problems.
             late = _repair_problems(report)
             where = [f"reference repair (it passed with n={n}, seed={seed})"] if late else []
+            # The chosen skills' own rules, e.g. clinical notes need an answer key. Late, not a
+            # runner gate here, so valid data is still kept if the model can't satisfy them.
+            if checked := run_checks(skill_checks, report.resources):
+                where.append(f"skill checks ({', '.join(dict.fromkeys(skill_checks))})")
+                late += checked
             if probe:
                 big = run_generator(
                     code,
