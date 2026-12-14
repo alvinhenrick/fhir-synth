@@ -2,6 +2,19 @@
 
 <!-- version list -->
 
+## v2.11.0 (2026-12-14)
+
+### Code Style
+
+- Format the contract example (ruff formats Python blocks in Markdown)
+  ([`11a5637`](https://github.com/alvinhenrick/fhir-synth/commit/11a5637fe2563a4e4dc64f6d4ec69afe83f6615c))
+
+### Features
+
+- Generators write plain dicts, not model objects
+  ([`306b134`](https://github.com/alvinhenrick/fhir-synth/commit/306b13407383b31c9e985ae485be4981cb9ca436))
+
+
 ## v2.10.0 (2026-12-14)
 
 ### Features
