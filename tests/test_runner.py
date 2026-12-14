@@ -62,6 +62,7 @@ def test_dangling_reference_repaired() -> None:
     )
     r = run_generator(code)
     assert r.ok and r.references_repaired == 1
+    assert r.repair_details == ["Patient/missing → Patient/p1"]
 
 
 def test_meta_stamped(good_generator: str) -> None:

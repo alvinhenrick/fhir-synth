@@ -29,11 +29,24 @@ class GenerateResult:
     report: RunReport
     attempts: int
     skills: list[str]
-    # Problems the generator still had at probe_n patients after the last attempt. The
-    # report above (at the requested n) is valid; these say it won't hold at scale.
+    # Problems the generator still had after the last attempt, though its run passed:
+    # references the runner repaired, or failures at probe_n patients. The report above
+    # (at the requested n) is valid; these say what's still wrong with the code.
     probe_problems: list[str] = field(default_factory=list)
     # Why each rejected attempt was rejected: {"attempt", "stage", "problems"}, oldest first.
     history: list[dict[str, Any]] = field(default_factory=list)
+
+
+def _repair_problems(report: RunReport) -> list[str]:
+    """A passing run whose references the runner had to repair, as problems to fix."""
+    if not report.references_repaired:
+        return []
+    return [
+        f"{report.references_repaired} reference(s) pointed at resources that don't exist, "
+        "and the runner repointed each to the only resource of that type. Make every "
+        "reference name a resource you create (Type/id), e.g. the patient's own encounter: "
+        + "; ".join(report.repair_details[:5])
+    ]
 
 
 def _complete(model: str, system: str, user: str) -> str:
@@ -157,34 +170,40 @@ def generate(
             code, n=n, seed=seed, fhir_version=fhir_version, executor=executor, meta=meta
         )
         if report.ok:
-            if not probe:
-                return result(code, report, attempt)
-            big = run_generator(
-                code,
-                n=probe,
-                seed=seed + 1,  # another seed too: some branches hide behind one seed
-                fhir_version=fhir_version,
-                executor=executor,
-                meta=meta,
-                check_determinism=False,
-            )
-            big_problems = list(big.problems)
-            if big.ok and _patients(report) == n and _patients(big) != probe:
-                # n counted patients at the requested size, so it must at probe size too
-                big_problems.append(
-                    f"n={probe} produced {_patients(big)} Patient resources; generate exactly n "
-                    "(don't cap the count with a fixed list or range)"
+            # Problems with a run that passed: references the runner had to repair (it
+            # repoints a reference to a missing resource), and a bigger run's problems.
+            late = _repair_problems(report)
+            where = [f"reference repair (it passed with n={n}, seed={seed})"] if late else []
+            if probe:
+                big = run_generator(
+                    code,
+                    n=probe,
+                    seed=seed + 1,  # another seed too: some branches hide behind one seed
+                    fhir_version=fhir_version,
+                    executor=executor,
+                    meta=meta,
+                    check_determinism=False,
                 )
-            if not big_problems:
+                big_problems = list(big.problems)
+                if big.ok and _patients(report) == n and _patients(big) != probe:
+                    # n counted patients at the requested size, so it must at probe size too
+                    big_problems.append(
+                        f"n={probe} produced {_patients(big)} Patient resources; generate "
+                        "exactly n (don't cap the count with a fixed list or range)"
+                    )
+                if big_problems:
+                    where.append(
+                        f"stage '{big.stage}' when run with n={probe}, seed={seed + 1} "
+                        f"(it passed with n={n}, seed={seed})"
+                    )
+                late += big_problems
+            if not late:
                 return result(code, report, attempt)
-            fallback = result(code, report, attempt, big_problems)
+            fallback = result(code, report, attempt, late)
             if attempt == max_attempts:
                 return fallback
-            stage = (
-                f"stage '{big.stage}' when run with n={probe}, seed={seed + 1} "
-                f"(it passed with n={n}, seed={seed})"
-            )
-            problems = big_problems
+            stage = " and ".join(where)
+            problems = late
         elif cut_off(reply):
             stage, problems = "the output limit", [_cut_off_problem(code)]
         else:
