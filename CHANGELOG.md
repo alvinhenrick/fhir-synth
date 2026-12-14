@@ -2,6 +2,19 @@
 
 <!-- version list -->
 
+## v2.9.5 (2026-12-14)
+
+### Bug Fixes
+
+- Stop steering models to wrong codes, and score trajectories per code
+  ([`cdc08ee`](https://github.com/alvinhenrick/fhir-synth/commit/cdc08eead4d27e05b77556541ff084c4f31c50e8))
+
+### Documentation
+
+- Add the v2.9 baseline to the Evaluation page
+  ([`4a09311`](https://github.com/alvinhenrick/fhir-synth/commit/4a09311a65c4c20c05971b3306fc2d70ae5a61b3))
+
+
 ## v2.9.4 (2026-12-14)
 
 ### Bug Fixes
