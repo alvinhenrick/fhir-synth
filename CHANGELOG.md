@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v2.9.3 (2026-12-14)
+
+### Bug Fixes
+
+- Score fixed counts at n only, and report non-JSON values
+  ([`ad96afa`](https://github.com/alvinhenrick/fhir-synth/commit/ad96afae8970d3ba21cb24b018850a6403210cf3))
+
+
 ## v2.9.2 (2026-12-14)
 
 ### Bug Fixes
