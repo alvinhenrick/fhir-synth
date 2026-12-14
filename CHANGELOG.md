@@ -2,6 +2,24 @@
 
 <!-- version list -->
 
+## v2.11.2 (2026-12-14)
+
+### Bug Fixes
+
+- Verified code tables in the skills, and wrong skill codes fixed
+  ([`12f68bf`](https://github.com/alvinhenrick/fhir-synth/commit/12f68bf4acb9208590cb1dd8181e57bf57fa97a6))
+
+### Chores
+
+- **eval**: Don't require MMR from infants who aren't due yet
+  ([`66b260f`](https://github.com/alvinhenrick/fhir-synth/commit/66b260f106ec319fc195ca41636353fd1e50581c))
+
+### Documentation
+
+- V2.11.1 eval results
+  ([`66416c4`](https://github.com/alvinhenrick/fhir-synth/commit/66416c497826e281322ba5d7644132d81a840909))
+
+
 ## v2.11.1 (2026-12-14)
 
 ### Bug Fixes
