@@ -21,6 +21,10 @@ without an LLM.
 3. Write `gen.py` following the contract below.
 4. Run it: `fhir-synth run gen.py` (MCP: `run_generator`). Fix what it reports and
    re-run until it says `"ok": true`.
+5. Check the requested counts, codes and dates for each applicable patient. Show a sample
+   and return the paths to generator.py and resources.ndjson with a replay command.
+   Use `--sample 3` for a CLI preview. To keep a synthetic scenario alongside the data,
+   use `--prompt` (MCP: `prompt`). Avoid storing private details.
 
 ## The contract
 

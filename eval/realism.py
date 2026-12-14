@@ -19,7 +19,7 @@ _DATE_FIELDS = (
     "performedDateTime", "issued", "abatementDateTime",
 )  # fmt: skip
 _PERIOD_FIELDS = ("period", "effectivePeriod", "performedPeriod")
-_SUBJECT_FIELDS = ("subject", "patient", "beneficiary")
+_SUBJECT_FIELDS = ("subject", "patient", "beneficiary", "for")
 
 
 def _d(value: Any) -> date | None:
@@ -247,6 +247,53 @@ CHECKS = {
         trajectory, deceased, missing_rate, duplicates, started_after,
     )
 }  # fmt: skip
+
+
+def patient_contract(res: Resources, rule: dict[str, Any]) -> tuple[bool, str]:
+    """Count matching resources independently for every patient."""
+    patients = _patients(res)
+    by_patient = _by_patient(res, rule["type"])
+    anchor = _anchor(res) if "within_days" in rule else None
+
+    def matches(r: dict[str, Any]) -> bool:
+        if "coding" in rule:
+            return any(
+                c.get("system") == system and _matches({c["code"]}, patterns)
+                for c in (r.get("code") or {}).get("coding", [])
+                if isinstance(c.get("code"), str)
+                for system, patterns in rule["coding"].items()
+            )
+        field = {"DocumentReference": "type", "Immunization": "vaccineCode"}.get(
+            rule["type"], "code"
+        )
+        return not rule.get("codes") or _matches(_codes(r.get(field)), rule["codes"])
+
+    failed = []
+    for pid in patients:
+        records = [r for r in by_patient.get(pid, []) if matches(r)]
+        ok = (
+            len(records) == rule["count"] if "count" in rule else len(records) >= rule.get("min", 1)
+        )
+        if anchor or rule.get("distinct_dates"):
+            dates = [
+                r.get("effectiveDateTime") or (r.get("effectivePeriod") or {}).get("start")
+                for r in records
+            ]
+            days = [_d(d) for d in dates if isinstance(d, str) and len(d) >= 10]
+            if len(days) != len(records) or None in days:
+                ok = False
+            if rule.get("distinct_dates") and len(set(days)) != len(records):
+                ok = False
+            if anchor and any(
+                d and not 0 <= (anchor - d).days <= rule["within_days"] for d in days
+            ):
+                ok = False
+        if not ok:
+            failed.append(pid)
+    return (
+        bool(patients) and not failed,
+        f"{len(failed)}/{len(patients)} failed {rule['type']}, sample IDs {failed[:3]}",
+    )
 
 
 def realism(res: Resources, case: dict[str, Any]) -> dict[str, Any]:

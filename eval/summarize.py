@@ -50,8 +50,10 @@ def main() -> None:
         runs_of[key] = rs
 
     arms = [a for a in ORDER if a in rows] + [a for a in rows if a not in ORDER]
-    print("| arm | cases | runs passed | every run | ok | deterministic | adherence | realism |"
-          " fidelity | notes | scales | first-try ok | avg attempts | avg sec | total $ |")
+    print(
+        "| arm | cases | runs passed | every run | ok | deterministic | adherence | realism |"
+        " fidelity | notes | scales | first-try ok | avg attempts | avg sec | total $ |"
+    )
     print("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for a in arms:
         rs = rows[a]

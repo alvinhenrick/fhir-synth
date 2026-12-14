@@ -80,6 +80,23 @@ curl -sO https://raw.githubusercontent.com/alvinhenrick/fhir-synth/main/examples
 fhir-synth run diabetes_a1c.py -n 20 --seed 1   # writes runs/<name>/resources.ndjson
 ```
 
+### Keep the prompt, generator and sample together
+
+Ask your coding agent to write a generator for a synthetic cohort. For a local example,
+run the included generator and save the scenario with its output.
+
+```bash
+fhir-synth run examples/diabetes_a1c.py -n 5 --seed 7 --out runs/demo \
+  --prompt "Five patients with type 2 diabetes and three HbA1c results each" --sample 3
+fhir-synth run runs/demo/generator.py -n 500 --seed 7 --out runs/larger
+```
+
+The first command saves `prompt.txt`, `generator.py`, `resources.ndjson` and `run.json`.
+The preview shows the first three resources. The second command reuses the code offline.
+On `run`, the prompt records the scenario. To author new code from text, use your coding
+agent or `fhir-synth generate "..." --model MODEL --sample 3` with the LLM extra.
+Only save prompts containing synthetic information.
+
 ## The generator contract
 
 Every generator is one function:

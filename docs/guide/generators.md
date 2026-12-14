@@ -117,7 +117,11 @@ runs/brave-phoenix/
 ```
 
 Bundle entries use `PUT Type/id`, so loading them twice into a FHIR server is safe.
-Shared resources (Organization, Practitioner, ...) go into every patient's bundle.
+The exporter follows local references such as `Task.for` and `Provenance.target` to find
+each patient. Unlinked reference data such as Organization and Practitioner goes into every bundle.
+When patients are present, the exporter rejects duplicate or missing IDs, conflicting patient
+links, and clinical resources with no identifiable patient. Use local `Patient/id` references.
+For multi-patient relationships or external links, use NDJSON instead.
 
 ## Executors
 
