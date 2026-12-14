@@ -1059,7 +1059,7 @@ applicable note checks. Fixed death and pregnancy counts scale proportionally, r
 to the nearest integer. Runs that needed automatic reference repair record it in <code>references_repaired</code>
 but still pass. The headless loop sends repairs back to the model as a problem to fix, and
 keeps the repaired output only if attempts run out.
-The historical scores below predate these stricter checks.</p>
+Runs before 2.9 were scored without these checks; the results below say which is which.</p>
 <h2 id="the-cases">The cases<a class="headerlink" href="#the-cases" title="Permanent link">&para;</a></h2>
 <p>27 requests in
 <a href="https://github.com/alvinhenrick/fhir-synth/blob/main/eval/cases.yaml"><code>cases.yaml</code></a>, in four
@@ -1086,7 +1086,38 @@ ok, at most 4 runs. Each generator is scored once.</p>
 and tries again, up to 3 attempts. The model writes a different generator every time, so
 each case runs 3 times and the eval reports both runs passed and cases that passed all three.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p>Last seven full runs, December 11–12, 2026:</p>
+<p>Version 2.9 changed what a pass means, so its runs aren't comparable with the earlier ones.
+Every patient now has to meet the request, not just the cohort, and the 500-patient rerun
+repeats those checks. A generator that gave one patient three HbA1c results and four patients
+none used to pass <code>t2dm-a1c</code>; it fails now.</p>
+<p>Under these checks, December 14, 2026:</p>
+<table>
+<thead>
+<tr>
+<th>Author</th>
+<th>Model</th>
+<th>Runs passed</th>
+<th>Cases passing every run</th>
+<th>Cost per full run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Headless loop, v2.9.2</td>
+<td>DeepSeek (<code>deepseek-chat</code>)</td>
+<td>60/81 (74%)</td>
+<td>13/27</td>
+<td>$0.37</td>
+</tr>
+</tbody>
+</table>
+<p>That run scored 55/81 as it ran. Six failures were the eval's own bugs, fixed in 2.9.3: the
+500-patient rerun scaled fixed counts as proportions ("5 of them have died" became exactly 125
+deaths at 500), it rescored note variety at a size where variety naturally falls, and the
+runner crashed on a generator that returned a Python <code>date</code>. Rescoring the kept generators
+with the fixed rules gives 60; the run lost to the crash isn't counted. This is the baseline
+for 2.9.</p>
+<p>Earlier runs, under the cohort-level checks, December 11–12:</p>
 <table>
 <thead>
 <tr>
@@ -1107,7 +1138,7 @@ each case runs 3 times and the eval reports both runs passed and cases that pass
 </tr>
 <tr>
 <td>Headless loop, v2.7.0</td>
-<td>DeepSeek (<code>deepseek-chat</code>)</td>
+<td>DeepSeek</td>
 <td>69/81 (85%)</td>
 <td>17/27</td>
 <td>$0.33</td>
@@ -1156,29 +1187,22 @@ each case runs 3 times and the eval reports both runs passed and cases that pass
 </tr>
 </tbody>
 </table>
-<p>Read the headless numbers as a range, 81–96%, not as any one run. A single full run moves by
-about six runs out of 81 on its own: <code>ed-admission-notes</code> has passed 3, 0, 0, 3, 1, 2 and 3
-runs with little in its path changing, and v2.7.5's 96% now looks like a lucky high. A change
-has to beat that swing before one run can show it.</p>
-<p>Headless runs average 1.6 attempts and about 25 seconds each, and a full run costs under 40
-cents. Versions 2.7.1 to 2.7.5 removed six kinds of failure: ages outside the asked range,
-Feb 29 birthdays that crash date math, unrequested deaths that land before a visit, replies cut
-off at the model's output limit, a helper handed <code>new_id()</code> where it calls <code>new_id</code>, and a
-disease recorded only as a visit reason with no Condition.</p>
-<p>Version 2.8 made the runner stricter and its feedback clearer:</p>
-<ul>
-<li><strong>2.8.0</strong> rejects clinically impossible data: vitals and labs outside physiological limits,
-  systolic below diastolic, sex- or age-impossible codes, observations dated before their
-  encounter. It catches real bugs (5 of 88 kept headless generators dated observations months
-  before their visit) at the cost of an occasional run that can't fix one in three tries.</li>
-<li><strong>2.8.1</strong> builds each note's answer key while writing the note. Answer-key wording failures
-  fell from three runs to one.</li>
-<li><strong>2.8.2</strong> names the generator line in sandbox errors and gives the import for common FHIR
-  class mistakes. Runs ending in a crash fell from five to two, and first-try passes rose to
-  47 of 81.</li>
-</ul>
-<p>What still fails most: clinical notes (4 of 9 runs in the latest), mostly answer-key wording
-and visit facts missing from a note, and lab trajectories in <code>copd-trajectory</code>.</p>
+<p>Read those as a range, 81–96%, not as any one run. A single full run moves by about six runs
+out of 81 on its own: <code>ed-admission-notes</code> passed 3, 0, 0, 3, 1, 2 and 3 runs with little in
+its path changing. A change has to beat that swing before one run can show it.</p>
+<p>Headless runs average about 2.6 model calls and a full run costs under 40 cents. Versions 2.7
+and 2.8 removed whole kinds of failure: ages outside the asked range, Feb 29 birthdays, replies
+cut off at the output limit, clinically impossible values (the plausibility gate), answer keys
+that don't match the note, and sandbox errors with no line number.</p>
+<p><strong>Why first attempts fail.</strong> Since 2.9.1 each rejected attempt is recorded. In the v2.9.2 run,
+36 of 81 first attempts were rejected: 29 crashed while running, mostly building
+<code>fhir.resources</code> classes with a wrong field (a dict where <code>Claim.total</code> needs Money,
+<code>lifeCycleStatus</code> for <code>lifecycleStatus</code>); 3 used an invalid code; the rest were static checks,
+plausibility and the bigger-run probe. Almost all were fixed on a retry. None were IDs,
+references or dates, and no run needed its references repaired.</p>
+<p><strong>What still fails most:</strong> clinical notes (answer-key wording and recall), lab trajectories in
+<code>copd-trajectory</code>, hypertension prevalence against the NHIS reference, and invented codes the
+model doesn't fix in three tries.</p>
 <p><code>summarize.py</code> prints every miss with its reason, and the generator that caused it is kept for
 replay.</p>
 <h2 id="reproduce-it">Reproduce it<a class="headerlink" href="#reproduce-it" title="Permanent link">&para;</a></h2>
