@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v2.9.1 (2026-12-14)
+
+### Bug Fixes
+
+- Probe a second seed and record why each attempt was rejected
+  ([`1fb09af`](https://github.com/alvinhenrick/fhir-synth/commit/1fb09afabe70d71614028734b81ab78128db1f3d))
+
+
 ## v2.9.0 (2026-12-14)
 
 ### Bug Fixes
