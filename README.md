@@ -213,9 +213,9 @@ up at 500–1,000 patients, and, where the case has them, matches the population
 notes that agree with the coded data.
 
 - **A coding agent with the skills** (Claude Sonnet): every case passes.
-- **The headless loop** (DeepSeek, 3 runs per case): 81–96% of runs pass across the last seven
-  full runs; the latest passed 68 of 81, with 19 of 27 cases passing all three. Clinical notes
-  and lab trajectories fail most often.
+- **The headless loop** (DeepSeek, 3 runs per case): under the patient-level checks added
+  in 2.9, 60 of 81 runs pass (74%), with 13 of 27 cases passing all three. Clinical notes and
+  lab trajectories fail most often.
 
 See [Evaluation](https://alvinhenrick.github.io/fhir-synth/evaluation/) for what each check means
 and what the numbers don't tell you, and [eval/README.md](eval/README.md) for how to run it.
