@@ -902,9 +902,10 @@ with any <a href="https://docs.litellm.ai/docs/providers">LiteLLM</a> model.</p>
    and the spec for their resource types.</li>
 <li>Writes a generator, runs it through the same pipeline as <code>fhir-synth run</code>, and feeds
    any problems back. It stops when the run is ok or after <code>--max-attempts</code> (default 3).</li>
-<li>Runs a generator that passed once more at <code>--probe-n</code> patients (default 200, no
-   determinism check). A branch only some patients reach, such as one with a made-up code,
-   passes a 10-patient run and fails a 500-patient one; the probe feeds those problems
+<li>Runs a generator that passed once more at <code>--probe-n</code> patients (default 200) and the
+   next seed, with no determinism check. A branch only some patients reach, such as one
+   with a made-up code, passes a 10-patient run and fails a 500-patient one, and a branch
+   can hide behind one seed; the probe feeds those problems
    back too. If attempts run out first, or a later attempt does worse, the loop keeps the
    last generator that passed at <code>-n</code>, writes its data, and lists <code>probe_problems</code> in the
    summary. <code>--probe-n 0</code> turns it off.</li>
