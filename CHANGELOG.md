@@ -2,6 +2,27 @@
 
 <!-- version list -->
 
+## v2.9.0 (2026-12-14)
+
+### Bug Fixes
+
+- Enforce patient-level evaluation at both cohort sizes and isolate FHIR bundles
+  ([`d11a999`](https://github.com/alvinhenrick/fhir-synth/commit/d11a9990d67e0f2ca1a2e3949f89f309e3b92d69))
+
+- Let htn-meds pass and stop failing runs for repaired references
+  ([`cb8e553`](https://github.com/alvinhenrick/fhir-synth/commit/cb8e5533b53d04e4fbfdb22479388e04a29c8433))
+
+### Documentation
+
+- Add the v2.8 full eval runs to the Evaluation page
+  ([`6d48e43`](https://github.com/alvinhenrick/fhir-synth/commit/6d48e439d1c46536f3e2453b05303bab1970a0cc))
+
+### Features
+
+- Keep the synthetic prompt with agent-generated code and preview CLI samples
+  ([`cf81f56`](https://github.com/alvinhenrick/fhir-synth/commit/cf81f568b07336e91ad4268aa57d5a97667ad3c1))
+
+
 ## v2.8.3 (2026-12-13)
 
 ### Bug Fixes
