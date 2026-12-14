@@ -3,11 +3,24 @@
 from __future__ import annotations
 
 import json
-import re
+from collections import defaultdict, deque
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-_PATIENT_FIELDS = ("subject", "patient", "beneficiary")
+_SHARED_TYPES = {
+    "Practitioner",
+    "PractitionerRole",
+    "Organization",
+    "Location",
+    "HealthcareService",
+    "Medication",
+    "Substance",
+    "Questionnaire",
+    "ValueSet",
+    "CodeSystem",
+    "Endpoint",
+}
 
 
 def apply_meta(resources: list[dict[str, Any]], meta: dict[str, Any]) -> None:
@@ -34,34 +47,65 @@ def apply_meta(resources: list[dict[str, Any]], meta: dict[str, Any]) -> None:
             m["source"] = meta["source"]
 
 
-def _patient_id(resource: dict[str, Any]) -> str | None:
-    if resource.get("resourceType") == "Patient":
-        return resource.get("id")
-    for f in _PATIENT_FIELDS:
-        ref = resource.get(f)
-        if isinstance(ref, dict):
-            m = re.match(r"Patient/(.+)", ref.get("reference", ""))
-            if m:
-                return m.group(1)
-    return None
+def _references(obj: Any) -> Iterator[str]:
+    if isinstance(obj, dict):
+        if isinstance(obj.get("reference"), str):
+            yield obj["reference"]
+        for value in obj.values():
+            yield from _references(value)
+    elif isinstance(obj, list):
+        for item in obj:
+            yield from _references(item)
 
 
 def group_by_patient(resources: list[dict[str, Any]]) -> list[list[dict[str, Any]]]:
-    """One group per Patient: the Patient, everything pointing at it, plus shared
-    resources (Organization, Practitioner, ...) so each group stands alone."""
+    """Partition local references, refusing ambiguous or unowned clinical data."""
+    if not any(r.get("resourceType") == "Patient" for r in resources):
+        return [list(resources)]
+    nodes: dict[str, dict[str, Any]] = {}
     groups: dict[str, list[dict[str, Any]]] = {}
     for r in resources:
-        if r.get("resourceType") == "Patient":
-            groups.setdefault(r.get("id", f"p{len(groups)}"), []).append(r)
-    shared: list[dict[str, Any]] = []
-    for r in resources:
-        if r.get("resourceType") == "Patient":
+        if not r.get("id"):
+            raise ValueError("Patient bundles require resource ids")
+        key = f"{r['resourceType']}/{r['id']}"
+        if key in nodes:
+            raise ValueError(f"Duplicate bundle entry {key}")
+        nodes[key] = r
+        if r["resourceType"] == "Patient":
+            groups[key] = [r]
+
+    # Propagate ownership backwards along references (e.g. Task -> Encounter -> Patient).
+    # Never infer that a practitioner belongs to a patient merely because they saw them.
+    incoming: dict[str, list[str]] = defaultdict(list)
+    for key, r in nodes.items():
+        for ref in _references(r):
+            if ref in nodes:
+                incoming[ref].append(key)
+            elif ref.startswith("Patient/") or "/Patient/" in ref:
+                raise ValueError(f"{key} has unresolved patient reference {ref}")
+    owner = {key: key for key in groups}
+    queue = deque(groups)
+    while queue:
+        target = queue.popleft()
+        for source in incoming[target]:
+            if source in owner:
+                if owner[source] != owner[target]:
+                    raise ValueError(f"{source} links multiple patients")
+                continue
+            owner[source] = owner[target]
+            queue.append(source)
+
+    shared = []
+    for key, r in nodes.items():
+        if key in groups:
             continue
-        pid = _patient_id(r)
-        (groups[pid] if pid in groups else shared).append(r)
-    if not groups:
-        return [list(resources)]
-    return [shared + g for g in groups.values()]
+        if key in owner:
+            groups[owner[key]].append(r)
+        elif r["resourceType"] in _SHARED_TYPES:
+            shared.append(r)
+        else:
+            raise ValueError(f"Cannot determine patient for {key}")
+    return [shared + group for group in groups.values()]
 
 
 def transaction_bundle(resources: list[dict[str, Any]]) -> dict[str, Any]:

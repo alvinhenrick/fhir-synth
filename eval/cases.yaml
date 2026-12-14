@@ -9,84 +9,138 @@ cases:
     n: 5
     types: [Patient, Condition, Observation]
     codes: [["44054006", "E11*"], ["4548-4"]]
+    per_patient:
+      - type: Condition
+        coding:
+          "http://snomed.info/sct": ["44054006"]
+          "http://hl7.org/fhir/sid/icd-10-cm": ["E11*"]
+      - type: Observation
+        coding:
+          "http://loinc.org": ["4548-4"]
+        count: 3
+        distinct_dates: true
+        within_days: 365
 
   - id: htn-meds
     prompt: "4 adult patients with hypertension, each with an office encounter, a blood pressure observation, and an antihypertensive medication request"
     n: 4
     types: [Patient, Condition, Encounter, Observation, MedicationRequest]
     codes: [["38341003", "59621000", "I10*"], ["85354-9", "8480-6"]]
+    per_patient:
+      - {type: Condition, codes: ["38341003", "59621000", "I10*"]}
+      - {type: Encounter, codes: ["85354-9", "8480-6"]}
+      - {type: Observation, codes: ["85354-9", "8480-6", "8462-4"]}
+      - {type: MedicationRequest}
 
   - id: peds-immunizations
     prompt: "3 pediatric patients with immunization histories including MMR and DTaP"
     n: 3
     types: [Patient, Immunization]
     codes: [["03"], ["20", "106", "107", "110", "120"]]
+    per_patient:
+      - {type: Immunization, codes: ["03"]}
+      - {type: Immunization, codes: ["20", "106", "107", "110", "120"]}
 
   - id: penicillin-allergy
     prompt: "3 patients with a documented penicillin allergy"
     n: 3
     types: [Patient, AllergyIntolerance]
     codes: [["7980", "91936005", "764146007", "373270004"]]
+    per_patient:
+      - {type: AllergyIntolerance, codes: ["7980", "91936005", "764146007", "373270004"]}
 
   - id: medicare-claims
     prompt: "4 Medicare patients, each with insurance coverage and a claim for an office visit"
     n: 4
     types: [Patient, Coverage, Claim]
     codes: []
+    per_patient:
+      - {type: Coverage}
+      - {type: Claim}
 
   - id: ckd-labs
     prompt: "3 patients with chronic kidney disease stage 3 with eGFR and serum creatinine lab results"
     n: 3
     types: [Patient, Condition, Observation]
     codes: [["433144002", "N18.3*", "700378005"], ["33914-3", "62238-1", "98979-8", "48642-3", "48643-1"], ["2160-0"]]
+    per_patient:
+      - {type: Condition, codes: ["433144002", "N18.3*", "700378005"]}
+      - {type: Observation, codes: ["33914-3", "62238-1", "98979-8", "48642-3", "48643-1"]}
+      - {type: Observation, codes: ["2160-0"]}
 
   - id: pneumonia-inpatient
     prompt: "2 patients each with an inpatient admission for pneumonia, including a chest x-ray procedure and a diagnostic report"
     n: 2
     types: [Patient, Encounter, Condition, Procedure, DiagnosticReport]
     codes: [["233604007", "J18*", "J15*", "J13*"]]
+    per_patient:
+      - {type: Condition, codes: ["233604007", "J18*", "J15*", "J13*"]}
+      - {type: Encounter}
+      - {type: Procedure}
+      - {type: DiagnosticReport}
 
   - id: asthma-careplan
     prompt: "4 patients with asthma, each with an albuterol prescription and an asthma care plan"
     n: 4
     types: [Patient, Condition, MedicationRequest, CarePlan]
     codes: [["195967001", "J45*"]]
+    per_patient:
+      - {type: Condition, codes: ["195967001", "J45*"]}
+      - {type: MedicationRequest}
+      - {type: CarePlan}
 
   - id: sdoh-food
     prompt: "3 patients with social determinants of health screening showing food insecurity"
     n: 3
     types: [Patient, Observation]
     codes: [["88122-7", "88123-5", "88124-3", "88121-9"]]
+    per_patient:
+      - {type: Observation, codes: ["88122-7", "88123-5", "88124-3", "88121-9"]}
 
   - id: family-history
     prompt: "3 patients with a family history of colon cancer"
     n: 3
     types: [Patient, FamilyMemberHistory]
     codes: []
+    per_patient:
+      - {type: FamilyMemberHistory}
 
   - id: vitals
     prompt: "5 patients with vital signs: heart rate, body temperature, and BMI"
     n: 5
     types: [Patient, Observation]
     codes: [["8867-4"], ["8310-5"], ["39156-5"]]
+    per_patient:
+      - {type: Observation, codes: ["8867-4"]}
+      - {type: Observation, codes: ["8310-5"]}
+      - {type: Observation, codes: ["39156-5"]}
 
   - id: depression-phq9
     prompt: "3 patients with major depressive disorder and PHQ-9 total scores"
     n: 3
     types: [Patient, Condition, Observation]
     codes: [["44261-6"]]
+    per_patient:
+      - {type: Observation, codes: ["44261-6"]}
+      - {type: Condition}
 
   - id: careteam
     prompt: "3 patients each with a care team that includes a primary care physician and their organization"
     n: 3
     types: [Patient, CareTeam, Practitioner, Organization]
     codes: []
+    per_patient:
+      - {type: CareTeam}
 
   - id: longitudinal-copd
     prompt: "2 patients with COPD followed over 3 years with yearly encounters and spirometry results"
     n: 2
     types: [Patient, Condition, Encounter, Observation]
     codes: [["13645005", "J44*"]]
+    per_patient:
+      - {type: Condition, codes: ["13645005", "J44*"]}
+      - {type: Encounter}
+      - {type: Observation}
 
   - id: mixed-cohort
     prompt: "6 patients: 2 healthy, 2 with type 2 diabetes and hypertension, 2 with heart failure; include conditions and active medications"
@@ -111,6 +165,8 @@ cases:
     n: 10
     types: [Patient, Condition, Observation]
     codes: [["13645005", "J44*"], ["20150-9", "20152-5", "20149-1", "19926-5"]]
+    per_patient:
+      - {type: Condition, codes: ["13645005", "J44*"]}
     realism:
       - {check: trajectory, codes: ["20150-9", "20152-5"], min_count: 5, years: 4, direction: down}
 
@@ -119,6 +175,10 @@ cases:
     n: 8
     types: [Patient, Condition, Observation, MedicationRequest]
     codes: [["44054006", "E11*"], ["4548-4"]]
+    per_patient:
+      - {type: Condition, codes: ["44054006", "E11*"]}
+      - {type: Observation, codes: ["4548-4"]}
+      - {type: MedicationRequest}
     realism:
       - {check: trajectory, codes: ["4548-4"], min_count: 6, years: 2.5}
       - {check: started_after, condition: ["44054006", "E11*"], type: MedicationRequest, text: metformin, days: 60}
@@ -180,6 +240,10 @@ cases:
     n: 40
     types: [Patient, Condition, MedicationRequest, Observation]
     codes: [["73211009", "44054006", "46635009", "E10*", "E11*"], ["4548-4", "17856-6"]]
+    per_patient:
+      - {type: Condition, codes: ["73211009", "44054006", "46635009", "E10*", "E11*"]}
+      - {type: Observation, codes: ["4548-4", "17856-6"]}
+      - {type: MedicationRequest}
     fidelity:
       ages: [18, null]
       checks: [a1c_control]
@@ -190,6 +254,12 @@ cases:
     n: 15
     types: [Patient, Encounter, Condition, Observation, MedicationRequest, DocumentReference]
     codes: [["44054006", "E11*"], ["4548-4"], ["11506-3"]]
+    per_patient:
+      - {type: Condition, codes: ["44054006", "E11*"]}
+      - {type: Observation, codes: ["4548-4"]}
+      - {type: DocumentReference, codes: ["11506-3"]}
+      - {type: Encounter}
+      - {type: MedicationRequest}
     notes: true
 
   - id: ed-admission-notes
@@ -197,6 +267,12 @@ cases:
     n: 12
     types: [Patient, Encounter, Condition, Observation, DocumentReference]
     codes: [["34117-2"], ["18842-5"]]
+    per_patient:
+      - {type: DocumentReference, codes: ["34117-2"]}
+      - {type: DocumentReference, codes: ["18842-5"]}
+      - {type: Encounter}
+      - {type: Condition}
+      - {type: Observation}
     notes: true
 
   - id: nlp-notes
@@ -204,4 +280,8 @@ cases:
     n: 30
     types: [Patient, Encounter, Condition, DocumentReference]
     codes: []
+    per_patient:
+      - {type: Encounter}
+      - {type: Condition}
+      - {type: DocumentReference}
     notes: true

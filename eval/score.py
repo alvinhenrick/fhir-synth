@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from realism import realism
+from realism import patient_contract, realism
 
 from fhir_synth.runner import RunReport
 
@@ -54,11 +54,18 @@ def score(report: RunReport, case: dict[str, Any]) -> dict[str, Any]:
     code_hit = sum(_hit(g, codes) for g in groups) / len(groups) if groups else 1.0
     count_ok = 1.0 if patients == case["n"] else 0.0
 
+    failures = []
+    for rule in case.get("per_patient", []):
+        passed, detail = patient_contract(resources, rule)
+        if not passed:
+            failures.append(detail)
     return {
+        "patient_failures": failures,
         "quality": round(1 - v.get("invalid", total) / total, 4),
         "us_core_compliance": v.get("us_core_compliance", 0.0),
         "deterministic": report.deterministic,
-        "adherence": round((count_ok + type_hit + code_hit) / 3, 4),
+        "references_repaired": report.references_repaired,
+        "adherence": 0.0 if failures else round((count_ok + type_hit + code_hit) / 3, 4),
         "patients": patients,
         "patients_expected": case["n"],
         "count_ok": count_ok,
@@ -74,6 +81,8 @@ def score(report: RunReport, case: dict[str, Any]) -> dict[str, Any]:
 def run_passed(row: dict[str, Any]) -> bool:
     """One run passes when every gate does: valid, deterministic, fully on-request and
     realistic, holds at scale, and (where the case has them) fidelity and notes at 1.0."""
+    if row.get("references_repaired"):
+        return False
     if not (row.get("ok") and row.get("deterministic")):
         return False
     if row.get("adherence", 0.0) < 1.0 or row.get("realism", 0.0) < 1.0:

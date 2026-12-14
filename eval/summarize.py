@@ -26,6 +26,7 @@ def gates_failed(r: dict) -> list[str]:
     if not r.get("ok"):
         return ["valid"]
     out = [] if r.get("deterministic") else ["deterministic"]
+    out += ["repaired"] if r.get("references_repaired") else []
     out += [k for k in ("adherence", "realism") if r.get(k, 0.0) < 1.0]
     out += ["scales"] if r.get("scale_ok") is False else []
     return out + [k for k in ("fidelity", "notes") if r.get(k, 1.0) < 1.0]

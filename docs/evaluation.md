@@ -33,6 +33,19 @@ sits under `unverified`: it's reported but not scored.
 An optional LLM judge (`--judge MODEL`) reads one sampled patient per case. It's advisory and
 never gates a run, because judges drift.
 
+## Patient-level checks
+
+Cases with `per_patient` rules require every patient to satisfy each listed rule.
+For example, `t2dm-a1c` requires a matching diagnosis and exactly three LOINC 4548-4
+observations on distinct dates within 365 days of the latest clinical date in the data.
+A matching code on another patient's record cannot satisfy the rule. The report includes
+sample failing patient IDs in `patient_failures`.
+
+The larger run repeats the determinism, exact population count, adherence, realism and
+applicable note checks. Fixed death and pregnancy counts scale proportionally, rounded
+to the nearest integer. Both sizes fail if automatic reference repair was necessary.
+The historical scores below predate these stricter checks.
+
 ## The cases
 
 27 requests in

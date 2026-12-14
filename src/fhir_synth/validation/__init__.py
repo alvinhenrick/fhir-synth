@@ -49,6 +49,8 @@ def validate(resources: list[dict[str, Any]]) -> dict[str, Any]:
         f"{e['resourceType']}/{e['id']}: {'; '.join(e['errors'][:3])}"
         for e in vr.errors[:MAX_MESSAGES]
     ]
+    if not resources:
+        errors.append("Expected at least one FHIR resource")
     errors += [
         f"{t['resourceType']}/{t['id']} terminology: {'; '.join(t['problems'][:3])}"
         for t in tx[: max(0, MAX_MESSAGES - len(errors))]
@@ -71,7 +73,7 @@ def validate(resources: list[dict[str, Any]]) -> dict[str, Any]:
     invalid_ids |= {(p["resourceType"], p["id"]) for p in pl.errors}
     invalid_ids |= {(n["resourceType"], n["id"]) for n in nt}
     return {
-        "ok": vr.is_valid and not tx and not tl and not pl.errors and not nt,
+        "ok": bool(resources) and vr.is_valid and not tx and not tl and not pl.errors and not nt,
         "resource_count": vr.total,
         "resource_counts": counts,
         "invalid": len(invalid_ids),

@@ -104,13 +104,23 @@ def run_host(case: dict[str, Any]) -> tuple[RunReport, int, str]:
 def rerun_bigger(code: str, case: dict[str, Any]) -> dict[str, Any]:
     """Rerun the generator at scale; score fidelity on that run when the case asks for it."""
     big = FIDELITY_N if case.get("fidelity") else SCALE_N
-    r = run_generator(code, n=big, check_determinism=False)
-    patients = r.validation.get("resource_counts", {}).get("Patient", 0)
+    r = run_generator(code, n=big)
+    scaled = dict(case, n=big, realism=[])
+    for spec in case.get("realism", []):
+        check = dict(spec)
+        if check["check"] in {"deceased", "count_with_condition"}:
+            for bound in ("low", "high"):
+                check[bound] = round(check[bound] * big / case["n"])
+        scaled["realism"].append(check)
+    metrics = dict(ok=r.ok, **score(r, scaled)) if r.ok else {"ok": False}
+    if r.ok and case.get("notes"):
+        metrics.update(notes(r.resources))
+    passed = run_passed(metrics)
     row: dict[str, Any] = {
-        "scale_ok": r.ok and patients >= big,
+        "scale_ok": passed,
         "scale_n": big,
         "scale_seconds": r.seconds,
-        "scale_problem": "" if r.ok else "; ".join(r.problems)[:200],
+        "scale_problem": "" if passed else ("; ".join(r.problems) or str(metrics))[:500],
     }
     if case.get("fidelity"):
         if r.ok:
@@ -188,7 +198,7 @@ class Scores(Evaluator[CaseInput, Row, Row]):
     def evaluate(self, ctx: EvaluatorContext[CaseInput, Row, Row]) -> dict[str, bool | float]:
         r = ctx.output
         out: dict[str, bool | float] = {
-            "valid": bool(r.get("ok")),
+            "valid": bool(r.get("ok")) and not r.get("references_repaired"),
             "deterministic": bool(r.get("deterministic")),
             "adherence": float(r.get("adherence", 0.0)),
             "realism": float(r.get("realism", 0.0)),

@@ -108,8 +108,14 @@ def validate_resources(resources: list[dict[str, Any]]) -> ValidationResult:
     """
     result = ValidationResult(total=len(resources))
 
+    seen: dict[tuple[str, str], int] = {}
     for i, resource in enumerate(resources):
         errs = validate_resource(resource)
+        kind, rid = resource.get("resourceType"), resource.get("id")
+        if isinstance(kind, str) and isinstance(rid, str) and rid:
+            first = seen.setdefault((kind, rid), i)
+            if first != i:
+                errs.append(f"Duplicate {kind}/{rid} at index {i}, first seen at index {first}")
         if errs:
             result.invalid += 1
             resource_type = resource.get("resourceType", "Unknown")
@@ -126,7 +132,11 @@ def validate_resources(resources: list[dict[str, Any]]) -> ValidationResult:
 
     # Check referential integrity
     ref_errors = validate_references(resources)
+    by_index = {e["index"]: e for e in result.errors}
     for ref_err in ref_errors:
+        if ref_err["index"] in by_index:
+            by_index[ref_err["index"]]["errors"].extend(ref_err["errors"])
+            continue
         result.invalid += 1
         result.valid -= 1
         result.errors.append(ref_err)
