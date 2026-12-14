@@ -123,6 +123,14 @@ def verhoeff_valid(number: str) -> bool:
     return c == 0
 
 
+# What to do instead. Deliberately no corrected check digit: fixing the digit of a made-up
+# code gives a different real code, and a model will take the hint (62766-9 became 62766-1).
+MADE_UP = (
+    "Don't guess another number: use a code from the skills, or, where the request doesn't "
+    'need a code, a CodeableConcept with only text, e.g. {"text": "Improve asthma control"}.'
+)
+
+
 def check_loinc(code: str) -> str | None:
     if re.fullmatch(r"L[APL]\d{1,8}-\d", code):
         return None  # answer (LA), answer list (LL) or part (LP) code: shape only
@@ -131,10 +139,7 @@ def check_loinc(code: str) -> str | None:
         return f"LOINC {code!r} isn't shaped NNNNN-N"
     expected = luhn_check_digit(m.group(1))
     if int(m.group(2)) != expected:
-        return (
-            f"LOINC {code!r} has a bad check digit (would be {m.group(1)}-{expected}); "
-            "the code is likely made up"
-        )
+        return f"LOINC {code!r} has a bad check digit; the code is likely made up. {MADE_UP}"
     return None
 
 
@@ -144,7 +149,7 @@ def check_snomed(code: str) -> str | None:
     if code[-3:-1] not in ("00", "10"):
         return f"SNOMED CT {code!r} isn't a concept id (partition {code[-3:-1]})"
     if not verhoeff_valid(code):
-        return f"SNOMED CT {code!r} fails its Verhoeff check digit; the code is likely made up"
+        return f"SNOMED CT {code!r} fails its Verhoeff check digit; the code is likely made up. {MADE_UP}"
     return None
 
 
