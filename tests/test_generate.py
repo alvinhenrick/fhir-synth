@@ -183,3 +183,30 @@ def generate_resources(n: int = 3, seed: int = 0) -> list[dict]:
     _scripted(monkeypatch, families)
     result = gen.generate("10 families", model="fake", n=10)  # 20 patients for n=10
     assert result.attempts == 1 and not result.probe_problems
+
+
+DANGLING = """
+def generate_resources(n: int = 1, seed: int = 0) -> list[dict]:
+    return [{"resourceType": "Patient", "id": "p1"},
+            {"resourceType": "Observation", "id": "o1", "status": "final",
+             "code": {"text": "x"}, "subject": {"reference": "Patient/missing"}}]
+"""
+
+
+def test_repaired_references_are_fed_back(
+    monkeypatch: pytest.MonkeyPatch, good_generator: str
+) -> None:
+    # The runner repairs the reference and passes; the model still hears about it.
+    llm = _scripted(monkeypatch, DANGLING, good_generator)
+    result = gen.generate("1 patient", model="fake", n=1, probe_n=0)
+    assert result.attempts == 2 and result.report.references_repaired == 0
+    retry = llm.calls[2][1]
+    assert "reference repair" in retry and "Patient/missing → Patient/p1" in retry
+    assert result.history[0]["stage"].startswith("reference repair")
+
+
+def test_repaired_output_kept_when_attempts_run_out(monkeypatch: pytest.MonkeyPatch) -> None:
+    _scripted(monkeypatch, DANGLING)
+    result = gen.generate("1 patient", model="fake", n=1, probe_n=0, max_attempts=1)
+    assert result.report.ok and result.report.references_repaired == 1  # data still usable
+    assert any("Patient/missing" in p for p in result.probe_problems)

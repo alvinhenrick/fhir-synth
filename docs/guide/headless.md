@@ -24,6 +24,10 @@ What it does:
    back too. If attempts run out first, or a later attempt does worse, the loop keeps the
    last generator that passed at `-n`, writes its data, and lists `probe_problems` in the
    summary. `--probe-n 0` turns it off.
+5. Treats references the runner had to repair as a problem too. The runner repoints a
+   reference to a missing resource so the run can pass; the loop tells the model which
+   references broke and asks for a fix. If attempts run out, it keeps the repaired output
+   and lists the repairs in `probe_problems`.
 
 The run directory gets `prompt.txt` too.
 

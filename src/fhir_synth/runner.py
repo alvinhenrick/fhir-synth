@@ -30,6 +30,8 @@ class RunReport:
     validation: dict[str, Any] = field(default_factory=dict)
     deterministic: bool | None = None
     references_repaired: int = 0
+    # What the repair changed, "Type/old → Type/new" (first 10), so a caller can say what broke.
+    repair_details: list[str] = field(default_factory=list)
     n: int | None = None
     seed: int = 0
     fhir_version: str = "R4B"
@@ -141,6 +143,7 @@ def run_generator(
         validation=report,
         deterministic=deterministic,
         references_repaired=repair["repaired"],
+        repair_details=repair["details"][:10],
     )
 
 

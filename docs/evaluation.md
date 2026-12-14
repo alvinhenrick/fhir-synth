@@ -44,8 +44,8 @@ sample failing patient IDs in `patient_failures`.
 The larger run repeats the determinism, exact population count, adherence, realism and
 applicable note checks. Fixed death and pregnancy counts scale proportionally, rounded
 to the nearest integer. Runs that needed automatic reference repair record it in `references_repaired`
-but still pass: the runner accepts repaired output, so the model never hears about it and
-can't fix it.
+but still pass. The headless loop sends repairs back to the model as a problem to fix, and
+keeps the repaired output only if attempts run out.
 The historical scores below predate these stricter checks.
 
 ## The cases
