@@ -43,7 +43,9 @@ sample failing patient IDs in `patient_failures`.
 
 The larger run repeats the determinism, exact population count, adherence, realism and
 applicable note checks. Fixed death and pregnancy counts scale proportionally, rounded
-to the nearest integer. Both sizes fail if automatic reference repair was necessary.
+to the nearest integer. Runs that needed automatic reference repair record it in `references_repaired`
+but still pass: the runner accepts repaired output, so the model never hears about it and
+can't fix it.
 The historical scores below predate these stricter checks.
 
 ## The cases

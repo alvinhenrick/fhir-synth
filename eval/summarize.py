@@ -26,7 +26,6 @@ def gates_failed(r: dict) -> list[str]:
     if not r.get("ok"):
         return ["valid"]
     out = [] if r.get("deterministic") else ["deterministic"]
-    out += ["repaired"] if r.get("references_repaired") else []
     out += [k for k in ("adherence", "realism") if r.get(k, 0.0) < 1.0]
     out += ["scales"] if r.get("scale_ok") is False else []
     return out + [k for k in ("fidelity", "notes") if r.get(k, 1.0) < 1.0]
@@ -51,8 +50,10 @@ def main() -> None:
         runs_of[key] = rs
 
     arms = [a for a in ORDER if a in rows] + [a for a in rows if a not in ORDER]
-    print("| arm | cases | runs passed | every run | ok | deterministic | adherence | realism |"
-          " fidelity | notes | scales | first-try ok | avg attempts | avg sec | total $ |")
+    print(
+        "| arm | cases | runs passed | every run | ok | deterministic | adherence | realism |"
+        " fidelity | notes | scales | first-try ok | avg attempts | avg sec | total $ |"
+    )
     print("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for a in arms:
         rs = rows[a]

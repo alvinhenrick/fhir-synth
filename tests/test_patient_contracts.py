@@ -54,9 +54,11 @@ def evaluate(resources, repairs=0):
     return dict(ok=True, **score(report, dict(CASE, n=2)))
 
 
-def test_complete_cohort_passes_without_repair():
+def test_complete_cohort_passes_and_records_repairs():
     assert run_passed(evaluate(cohort()))
-    assert not run_passed(evaluate(cohort(), 1))
+    repaired = evaluate(cohort(), 1)
+    assert run_passed(repaired)  # the runner accepted it, so the eval does too
+    assert repaired["references_repaired"] == 1
 
 
 @pytest.mark.parametrize(

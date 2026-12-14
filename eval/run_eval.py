@@ -198,7 +198,7 @@ class Scores(Evaluator[CaseInput, Row, Row]):
     def evaluate(self, ctx: EvaluatorContext[CaseInput, Row, Row]) -> dict[str, bool | float]:
         r = ctx.output
         out: dict[str, bool | float] = {
-            "valid": bool(r.get("ok")) and not r.get("references_repaired"),
+            "valid": bool(r.get("ok")),
             "deterministic": bool(r.get("deterministic")),
             "adherence": float(r.get("adherence", 0.0)),
             "realism": float(r.get("realism", 0.0)),

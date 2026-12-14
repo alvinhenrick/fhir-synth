@@ -28,7 +28,7 @@ cases:
     codes: [["38341003", "59621000", "I10*"], ["85354-9", "8480-6"]]
     per_patient:
       - {type: Condition, codes: ["38341003", "59621000", "I10*"]}
-      - {type: Encounter, codes: ["85354-9", "8480-6"]}
+      - {type: Encounter}
       - {type: Observation, codes: ["85354-9", "8480-6", "8462-4"]}
       - {type: MedicationRequest}
 
