@@ -141,3 +141,29 @@ def test_scale_scores_fixed_counts_at_n_only(monkeypatch):
     monkeypatch.setattr(run_eval, "run_generator", fake_run)
     case = dict(CASE, realism=[{"check": "deceased", "low": 1, "high": 1}])
     assert run_eval.rerun_bigger("unused", case)["scale_ok"]
+
+
+def test_min_age_months_exempts_children_not_yet_due() -> None:
+    from realism import patient_contract
+
+    def child(pid: str, born: str) -> dict:
+        return {"resourceType": "Patient", "id": pid, "birthDate": born}
+
+    def mmr(pid: str) -> dict:
+        return {
+            "resourceType": "Immunization",
+            "id": f"i-{pid}",
+            "patient": {"reference": f"Patient/{pid}"},
+            "occurrenceDateTime": "2025-01-01",
+            "vaccineCode": {"coding": [{"system": "http://hl7.org/fhir/sid/cvx", "code": "03"}]},
+        }
+
+    # Anchor is the latest clinical date, 2025-01-01: the infant is 13 months old.
+    res = [child("older", "2020-06-01"), child("infant", "2023-12-01"), mmr("older")]
+    rule = {"type": "Immunization", "codes": ["03"]}
+    assert not patient_contract(res, rule)[0]
+    assert patient_contract(res, dict(rule, min_age_months=15))[0]
+    # An older child without MMR still fails.
+    res.append(child("missed", "2019-01-01"))
+    ok, detail = patient_contract(res, dict(rule, min_age_months=15))
+    assert not ok and "1/2" in detail
