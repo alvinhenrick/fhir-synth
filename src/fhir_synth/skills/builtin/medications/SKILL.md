@@ -38,7 +38,11 @@ MedicationStatement ──basedOn──▶ MedicationRequest (optional)
 
 - **RxNorm** (`http://www.nlm.nih.gov/research/umls/rxnorm`) — primary US ingredient/strength code system. Always include for clinical drugs.
 - **NDC** (`http://hl7.org/fhir/sid/ndc`) — package-level code (used on `MedicationDispense.medicationCodeableConcept` to reflect what was actually pulled from the shelf).
-- **SNOMED CT** for route codes (e.g. `26643006`=Oral, `78421000`=Intramuscular, `47625008`=Intravenous).
+- **SNOMED CT** for route codes (`dosageInstruction.route`): `26643006` Oral, `447694001`
+  Respiratory tract (inhalers, nebulizers), `34206005` Subcutaneous (insulin), `47625008`
+  Intravenous, `78421000` Intramuscular, `6064005` Topical, `46713006` Nasal, `37839007`
+  Sublingual, `45890007` Transdermal. For another route, use text only:
+  `{"text": "Rectal"}`.
 
 ## Realism rules
 

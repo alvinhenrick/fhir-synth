@@ -54,7 +54,7 @@ Use dual coding when possible (ICD-10-CM + SNOMED CT):
 **Endocrinology:**
 - E03.9 Hypothyroidism (SNOMED 40930008)
 - E05.90 Hyperthyroidism (SNOMED 34486009)
-- E11.65 DM with hyperglycemia (SNOMED 609567009)
+- E11.65 DM with hyperglycemia (SNOMED 368051000119109, US edition)
 
 **Mental Health:**
 - F32.1 Major depression, moderate (SNOMED 73867007)

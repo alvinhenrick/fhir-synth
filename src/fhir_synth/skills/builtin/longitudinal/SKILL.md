@@ -146,9 +146,16 @@ Pillar 4: Dapagliflozin 10mg QD (RxNorm: 2371643) — SGLT2i
 ### Key LOINC codes
 | Test | LOINC |
 |---|---|
+| FEV1 (volume, L) | 20150-9 |
+| FEV1 measured/predicted (%) | 20152-5 |
+| FEV1 predicted (L) | 20149-1 |
 | FEV1/FVC ratio | 19926-5 |
+| Spirometry panel (DiagnosticReport) | 81459-0 |
 | O2 saturation (SpO2) | 2708-6 |
-| Smoking pack-years | 64234-8 |
+| Smoking pack-years | 8664-5 |
+
+A FEV1 trajectory is one code per series: 20150-9 in L, or 20152-5 in %. Don't record the
+FEV1/FVC ratio as "FEV1"; it's a different measurement.
 
 ### GOLD staging by FEV1 (% predicted)
 - GOLD 1: ≥80% (mild)

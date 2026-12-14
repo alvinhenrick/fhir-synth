@@ -28,7 +28,7 @@ Use dual coding when possible:
 - 27447 Total knee arthroplasty (SNOMED 609588000)
 - 27130 Total hip arthroplasty (SNOMED 52734007)
 - 27245 ORIF femur fracture (SNOMED 57470004)
-- 29881 Knee arthroscopy with meniscectomy (SNOMED 112727005)
+- 29881 Knee arthroscopy with meniscectomy (SNOMED 302490008)
 
 **Cardiology:**
 - 93458 Left heart catheterization (SNOMED 41976001)
@@ -37,19 +37,19 @@ Use dual coding when possible:
 - 33208 Pacemaker insertion (SNOMED 307280005)
 
 **GI / Endoscopy:**
-- 43239 EGD with biopsy (SNOMED 386810004)
+- 43239 EGD with biopsy (SNOMED 76009000, esophagogastroduodenoscopy)
 - 45380 Colonoscopy with biopsy (SNOMED 73761001)
 - 47563 Lap cholecystectomy with cholangiogram (SNOMED 45595009)
 
 **Pulmonary / Critical Care:**
 - 31600 Tracheostomy (SNOMED 48387007)
 - 94002 Mechanical ventilation initiation (SNOMED 40617009)
-- 32405 Lung biopsy (SNOMED 15081005)
+- 32405 Lung biopsy (SNOMED 78603008)
 
 **OB/GYN:**
 - 59510 Cesarean delivery (SNOMED 11466000)
 - 59400 Vaginal delivery (SNOMED 177184002)
-- 58661 Laparoscopic salpingectomy (SNOMED 287664005)
+- 58661 Laparoscopic salpingectomy (SNOMED 315059002)
 
 **Urology:**
 - 52601 TURP (SNOMED 90199006)
@@ -61,7 +61,7 @@ Use dual coding when possible:
 
 **Radiology (Interventional):**
 - 36556 Central line insertion (SNOMED 392230005)
-- 75625 Aortography (SNOMED 77343006)
+- 75625 Aortography (SNOMED 54640009)
 
 **Emergency / Bedside:**
 - 36415 Venipuncture (SNOMED 82078001)
@@ -87,7 +87,7 @@ Use Procedure.outcome with codes from http://snomed.info/sct:
 ## Complications
 
 Include Procedure.complication and complicationDetail:
-- Infection (SNOMED 128241005), Hemorrhage (131148009), Wound dehiscence (225553008).
+- Surgical site infection (SNOMED 433202001), Hemorrhage (131148009), Wound dehiscence (225553008).
 
 ## Performers
 
