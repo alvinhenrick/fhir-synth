@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 import pytest
@@ -210,3 +211,14 @@ def test_repaired_output_kept_when_attempts_run_out(monkeypatch: pytest.MonkeyPa
     result = gen.generate("1 patient", model="fake", n=1, probe_n=0, max_attempts=1)
     assert result.report.ok and result.report.references_repaired == 1  # data still usable
     assert any("Patient/missing" in p for p in result.probe_problems)
+
+
+def test_skill_selection_is_capped_in_the_models_order(monkeypatch: pytest.MonkeyPatch) -> None:
+    from fhir_synth.skills import SkillLoader
+
+    skills = SkillLoader().discover()
+    names = [s.name for s in skills if not s.always]
+    picked = list(reversed(names))[: gen.MAX_SKILLS + 2]
+    monkeypatch.setattr(gen, "_complete", FakeLLM([json.dumps(picked)]))
+    chosen = {s.name for s in gen.select_skills("x", skills, "fake")}
+    assert chosen == set(picked[: gen.MAX_SKILLS])
