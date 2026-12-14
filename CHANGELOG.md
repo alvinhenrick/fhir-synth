@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v2.9.2 (2026-12-14)
+
+### Bug Fixes
+
+- Tell the model when its references needed repair
+  ([`7d221ca`](https://github.com/alvinhenrick/fhir-synth/commit/7d221ca2623125a943076e1069242eec82d2ce4a))
+
+
 ## v2.9.1 (2026-12-14)
 
 ### Bug Fixes
