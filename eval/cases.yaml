@@ -38,8 +38,10 @@ cases:
     types: [Patient, Immunization]
     codes: [["03"], ["20", "106", "107", "110", "120"]]
     per_patient:
-      - {type: Immunization, codes: ["03"]}
-      - {type: Immunization, codes: ["20", "106", "107", "110", "120"]}
+      # MMR dose 1 is given at 12-15 months and DTaP dose 1 at 2 months (CDC schedule), so
+      # younger children are exempt: an infant without MMR is on schedule, not a miss.
+      - {type: Immunization, codes: ["03"], min_age_months: 15}
+      - {type: Immunization, codes: ["20", "106", "107", "110", "120"], min_age_months: 3}
 
   - id: penicillin-allergy
     prompt: "3 patients with a documented penicillin allergy"

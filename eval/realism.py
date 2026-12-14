@@ -254,10 +254,28 @@ CHECKS = {
 
 
 def patient_contract(res: Resources, rule: dict[str, Any]) -> tuple[bool, str]:
-    """Count matching resources independently for every patient."""
+    """Count matching resources independently for every patient.
+
+    `min_age_months` exempts patients younger than that on the data's anchor date: a rule
+    like "has MMR" only holds once the vaccine is due (12-15 months), and a 500-patient
+    pediatric cohort has infants."""
     patients = _patients(res)
     by_patient = _by_patient(res, rule["type"])
     anchor = _anchor(res) if "within_days" in rule else None
+    if "min_age_months" in rule:
+        today = _anchor(res)
+
+        def months_old(p: dict[str, Any]) -> int | None:
+            born = _d(p.get("birthDate"))
+            if born is None:
+                return None
+            return (today.year - born.year) * 12 + today.month - born.month - (today.day < born.day)
+
+        patients = {
+            pid: p
+            for pid, p in patients.items()
+            if (m := months_old(p)) is None or m >= rule["min_age_months"]
+        }
 
     def matches(r: dict[str, Any]) -> bool:
         if "coding" in rule:
