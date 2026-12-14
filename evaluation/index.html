@@ -1109,14 +1109,66 @@ none used to pass <code>t2dm-a1c</code>; it fails now.</p>
 <td>13/27</td>
 <td>$0.37</td>
 </tr>
+<tr>
+<td>Headless loop, v2.11.1</td>
+<td>DeepSeek (<code>deepseek-chat</code>)</td>
+<td>63/81 (78%)</td>
+<td>13/27</td>
+<td>$0.36</td>
+</tr>
 </tbody>
 </table>
-<p>That run scored 55/81 as it ran. Six failures were the eval's own bugs, fixed in 2.9.3: the
+<p>The v2.9.2 run scored 55/81 as it ran. Six failures were the eval's own bugs, fixed in 2.9.3: the
 500-patient rerun scaled fixed counts as proportions ("5 of them have died" became exactly 125
 deaths at 500), it rescored note variety at a size where variety naturally falls, and the
 runner crashed on a generator that returned a Python <code>date</code>. Rescoring the kept generators
 with the fixed rules gives 60; the run lost to the crash isn't counted. This is the baseline
 for 2.9.</p>
+<p><strong>v2.11.1</strong> is scored with the same rules, plus a stricter trajectory check (2.9.5): each
+code is its own series, and a patient with no matching data fails. Three runs more than the
+baseline is inside the normal swing (below), so the total doesn't prove much. What changed
+underneath does:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>v2.9.2</th>
+<th>v2.11.1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model-class crashes in rejected attempts</td>
+<td>25</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Passed on the first try</td>
+<td>44/81</td>
+<td>51/81</td>
+</tr>
+<tr>
+<td>Model calls per run</td>
+<td>2.63</td>
+<td>2.43</td>
+</tr>
+<tr>
+<td>Clinical-note cases (9 runs)</td>
+<td>0 passed</td>
+<td>6 passed</td>
+</tr>
+</tbody>
+</table>
+<p>Three changes did that. Generators write plain dicts instead of <code>fhir.resources</code> objects, so
+the runner reports every bad field at once instead of crashing on the first one (2.11). The
+clinical-notes skill names its own check, so a note set with no answer key is sent back to the
+model instead of passing as valid FHIR (2.10). Skill selection picks up to six skills: at
+four, the diabetes progress-note request dropped clinical-notes 3 times in 8, and the model
+never saw the note pattern (2.11.1).</p>
+<p>Other cases lost runs, which is why the total barely moved. Two of those losses are the eval's
+own rules. <code>peds-immunizations</code> went from 2/3 to 0/3 because its 500-patient rerun requires MMR
+for every child, and some generated children are 12 to 14 months old, when MMR isn't yet given.
+<code>legacy-dirty</code> fails its exact count when the duplicates it asks for add Patient records.</p>
 <p>Earlier runs, under the cohort-level checks, December 11–12:</p>
 <table>
 <thead>
@@ -1199,10 +1251,18 @@ that don't match the note, and sandbox errors with no line number.</p>
 <code>fhir.resources</code> classes with a wrong field (a dict where <code>Claim.total</code> needs Money,
 <code>lifeCycleStatus</code> for <code>lifecycleStatus</code>); 3 used an invalid code; the rest were static checks,
 plausibility and the bigger-run probe. Almost all were fixed on a retry. None were IDs,
-references or dates, and no run needed its references repaired.</p>
-<p><strong>What still fails most:</strong> clinical notes (answer-key wording and recall), lab trajectories in
-<code>copd-trajectory</code>, hypertension prevalence against the NHIS reference, and invented codes the
-model doesn't fix in three tries.</p>
+references or dates, and no run needed its references repaired. In v2.11.1, 30 first attempts
+were rejected; model-class errors, the biggest group before, dropped to 2 of the 27 with a
+recorded reason.</p>
+<p><strong>What still fails most</strong> (v2.11.1):</p>
+<ul>
+<li><strong>Lab trajectories.</strong> <code>copd-trajectory</code> passes 1 of 3. The skills give no FEV1 code, so one
+  generator recorded no FEV1 at all; others drift off the required direction at 500 patients.</li>
+<li><strong>Runs that end invalid.</strong> 5 of 81, three of them on the note cases: a note names a
+  condition its answer key leaves out, or an invented code survives three tries.</li>
+<li><strong>Two eval rules</strong> that fail realistic data: MMR for infants, and duplicates in the
+  dirty-data count.</li>
+</ul>
 <p><code>summarize.py</code> prints every miss with its reason, and the generator that caused it is kept for
 replay.</p>
 <h2 id="reproduce-it">Reproduce it<a class="headerlink" href="#reproduce-it" title="Permanent link">&para;</a></h2>
