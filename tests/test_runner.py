@@ -80,3 +80,37 @@ def test_write_run(tmp_path: Path, good_generator: str) -> None:
     bundles = sorted((out / "bundles").glob("*.json"))
     assert len(bundles) == 2
     assert json.loads(bundles[0].read_text())["type"] == "transaction"
+
+
+def test_prompt_preview_and_offline_replay(tmp_path: Path, good_generator: str) -> None:
+    from typer.testing import CliRunner
+
+    from fhir_synth.cli import app
+
+    script = tmp_path / "source.py"
+    script.write_text(good_generator)
+    first, replay = tmp_path / "first", tmp_path / "replay"
+    args = ["-n", "2", "--seed", "7"]
+    cli = CliRunner()
+    result = cli.invoke(
+        app,
+        [
+            "run",
+            str(script),
+            *args,
+            "--out",
+            str(first),
+            "--prompt",
+            "Two patients",
+            "--sample",
+            "2",
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    assert len(json.loads(result.stdout)["sample"]) == 2
+    assert (first / "prompt.txt").read_text() == "Two patients"
+    result = cli.invoke(app, ["run", str(first / "generator.py"), *args, "--out", str(replay)])
+    assert result.exit_code == 0, result.output
+    assert "sample" not in json.loads(result.stdout)
+    assert not (replay / "prompt.txt").exists()
+    assert (first / "resources.ndjson").read_bytes() == (replay / "resources.ndjson").read_bytes()

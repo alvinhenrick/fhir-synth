@@ -74,6 +74,10 @@ def run(
         bool, typer.Option(help="Also write per-patient transaction bundles.")
     ] = False,
     meta: Annotated[Path | None, typer.Option(help="YAML with FHIR meta to stamp.")] = None,
+    prompt: Annotated[
+        str | None, typer.Option(help="Save this synthetic scenario in prompt.txt.")
+    ] = None,
+    sample: Annotated[int, typer.Option(min=0, help="Preview the first N resources.")] = 0,
     determinism_check: Annotated[bool, typer.Option(help="Run twice and compare.")] = True,
     timeout: Annotated[int, typer.Option(help="Seconds per execution.")] = 120,
 ) -> None:
@@ -91,9 +95,11 @@ def run(
         meta=_load_meta(meta),
         timeout=timeout,
     )
-    summary = report.summary()
+    summary = report.summary(sample=sample)
     if report.resources:
-        summary["run_dir"] = str(write_run(report, code, out or create_run_dir(), bundles=bundles))
+        summary["run_dir"] = str(
+            write_run(report, code, out or create_run_dir(), bundles=bundles, prompt=prompt)
+        )
     _emit(summary)
     raise typer.Exit(0 if report.ok else 1)
 
@@ -159,6 +165,7 @@ def generate(
     meta: Annotated[Path | None, typer.Option(help="YAML with FHIR meta to stamp.")] = None,
     skills_dir: Annotated[list[Path] | None, typer.Option()] = None,
     max_attempts: int = 3,
+    sample: Annotated[int, typer.Option(min=0, help="Preview the first N resources.")] = 0,
     probe_n: Annotated[
         int, typer.Option(help="Also check the generator at this many patients (0 = off).")
     ] = 200,
@@ -182,9 +189,10 @@ def generate(
         meta=_load_meta(meta),
         probe_n=probe_n,
     )
-    run_dir = write_run(result.report, result.code, out or create_run_dir(), bundles=bundles)
-    (run_dir / "prompt.txt").write_text(prompt)
-    summary = result.report.summary()
+    run_dir = write_run(
+        result.report, result.code, out or create_run_dir(), bundles=bundles, prompt=prompt
+    )
+    summary = result.report.summary(sample=sample)
     summary.update(run_dir=str(run_dir), attempts=result.attempts, skills=result.skills)
     if result.probe_problems:
         summary["probe_problems"] = result.probe_problems[:15]

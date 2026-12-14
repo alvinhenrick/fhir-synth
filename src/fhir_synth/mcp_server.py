@@ -221,6 +221,7 @@ def build_server(
         fhir_version: str = "R4B",
         meta: dict[str, Any] | None = None,
         bundles: bool = False,
+        prompt: str | None = None,
     ) -> dict[str, Any]:
         """Check, run (twice, for determinism), repair references and validate a generator.
 
@@ -228,6 +229,7 @@ def build_server(
         `n` = number of patients (default: the script's own default); `seed` makes it
         reproducible. `meta` is a FHIR Meta fragment stamped on every resource
         ({"security": [...], "tag": [...], "profile": [...], "source": "..."}).
+        Optional `prompt` saves the synthetic scenario in prompt.txt. Omit private details.
         Returns ok, the stage it stopped at, problems to fix, counts, a 3-resource sample
         and the run directory holding generator.py, resources.ndjson and run.json.
         """
@@ -242,7 +244,9 @@ def build_server(
         )
         result = report.summary(sample=3)
         if report.resources:
-            run_dir = write_run(report, src, create_run_dir(runs_dir), bundles=bundles)
+            run_dir = write_run(
+                report, src, create_run_dir(runs_dir), bundles=bundles, prompt=prompt
+            )
             result["run_dir"] = str(run_dir.resolve())
         return result
 

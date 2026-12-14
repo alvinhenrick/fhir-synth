@@ -122,12 +122,15 @@ def test_run_generator_tool_by_path(tmp_path: Path, good_generator: str) -> None
     script.write_text(good_generator)
     out = _json(
         _run(
-            lambda c: c.call_tool("run_generator", {"path": str(script), "n": 2, "seed": 5}),
+            lambda c: c.call_tool(
+                "run_generator", {"path": str(script), "n": 2, "seed": 5, "prompt": "Two patients"}
+            ),
             tmp_path,
         )
     )
     assert out["ok"] and out["resource_count"] == 6 and len(out["sample"]) == 3
     assert (Path(out["run_dir"]) / "resources.ndjson").exists()
+    assert (Path(out["run_dir"]) / "prompt.txt").read_text() == "Two patients"
 
 
 def test_run_generator_tool_reports_problems(tmp_path: Path) -> None:

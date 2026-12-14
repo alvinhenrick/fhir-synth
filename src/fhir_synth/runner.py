@@ -144,10 +144,18 @@ def run_generator(
     )
 
 
-def write_run(report: RunReport, code: str, out_dir: Path, *, bundles: bool = False) -> Path:
+def write_run(
+    report: RunReport, code: str, out_dir: Path, *, bundles: bool = False, prompt: str | None = None
+) -> Path:
     """Persist a run: generator.py, resources.ndjson, run.json (+ per-patient bundles)."""
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "generator.py").write_text(code)
+    prompt_path = out_dir / "prompt.txt"
+    if prompt is not None:
+        prompt_path.write_text(prompt, encoding="utf-8")
+    elif (out_dir / "run.json").is_file() and prompt_path.is_file():
+        # A reused output directory must not misattribute the new data.
+        prompt_path.unlink()
     write_ndjson(report.resources, out_dir / "resources.ndjson")
     if bundles:
         write_patient_bundles(report.resources, out_dir / "bundles")
