@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v2.11.1 (2026-12-14)
+
+### Bug Fixes
+
+- Let skill selection pick up to six skills
+  ([`9006170`](https://github.com/alvinhenrick/fhir-synth/commit/900617045d369a15da6f2fade735e99def38a532))
+
+
 ## v2.11.0 (2026-12-14)
 
 ### Code Style
