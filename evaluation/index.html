@@ -1052,8 +1052,10 @@ never gates a run, because judges drift.</p>
 <p>Cases with <code>per_patient</code> rules require every patient to satisfy each listed rule.
 For example, <code>t2dm-a1c</code> requires a matching diagnosis and exactly three LOINC 4548-4
 observations on distinct dates within 365 days of the latest clinical date in the data.
-A matching code on another patient's record cannot satisfy the rule. The report includes
-sample failing patient IDs in <code>patient_failures</code>.</p>
+A matching code on another patient's record cannot satisfy the rule. A rule can exempt
+patients younger than <code>min_age_months</code> on the data's latest date: <code>peds-immunizations</code> wants
+MMR only from 15 months, when the first dose is due. The report includes sample failing
+patient IDs in <code>patient_failures</code>.</p>
 <p>The larger run repeats the determinism, exact population count, adherence, realism and
 applicable note checks. Fixed death and pregnancy counts scale proportionally, rounded
 to the nearest integer. Runs that needed automatic reference repair record it in <code>references_repaired</code>
@@ -1165,10 +1167,13 @@ clinical-notes skill names its own check, so a note set with no answer key is se
 model instead of passing as valid FHIR (2.10). Skill selection picks up to six skills: at
 four, the diabetes progress-note request dropped clinical-notes 3 times in 8, and the model
 never saw the note pattern (2.11.1).</p>
-<p>Other cases lost runs, which is why the total barely moved. Two of those losses are the eval's
-own rules. <code>peds-immunizations</code> went from 2/3 to 0/3 because its 500-patient rerun requires MMR
-for every child, and some generated children are 12 to 14 months old, when MMR isn't yet given.
-<code>legacy-dirty</code> fails its exact count when the duplicates it asks for add Patient records.</p>
+<p>Other cases lost runs, which is why the total barely moved. One loss was the eval's own rule:
+<code>peds-immunizations</code> went from 2/3 to 0/3 because its 500-patient rerun required MMR for every
+child, including 12-to-14-month-olds who aren't due yet. A per-patient rule can now
+exempt children under an age (<code>min_age_months</code>). Rescored that way, two of the three runs
+pass; the third still leaves 10 of 488 children over 15 months without MMR.
+<code>legacy-dirty</code> is a real miss: it asks for 50 records, 3 of them duplicates, and two
+generators returned 53.</p>
 <p>Earlier runs, under the cohort-level checks, December 11–12:</p>
 <table>
 <thead>
@@ -1260,8 +1265,8 @@ recorded reason.</p>
   generator recorded no FEV1 at all; others drift off the required direction at 500 patients.</li>
 <li><strong>Runs that end invalid.</strong> 5 of 81, three of them on the note cases: a note names a
   condition its answer key leaves out, or an invented code survives three tries.</li>
-<li><strong>Two eval rules</strong> that fail realistic data: MMR for infants, and duplicates in the
-  dirty-data count.</li>
+<li><strong>Counting what was asked.</strong> "50 records, 3 of which are duplicates" came back as 53
+  records in two of three runs.</li>
 </ul>
 <p><code>summarize.py</code> prints every miss with its reason, and the generator that caused it is kept for
 replay.</p>
