@@ -610,10 +610,11 @@ def spec_summary(resource_types: list[str] | None = None) -> str:
         "    ✗ datetime.now().isoformat()      ← NO timezone — v2 strict validation rejects this",
         "    ✗ datetime.utcnow().isoformat()   ← NO timezone — same problem",
         "    For date-only DateTime fields: date(2025, 3, 8).isoformat()",
-        "  Decimal: use Decimal (from decimal import Decimal), not float.",
-        "  list[X]: STRICT — wrap a single value in a list, e.g. type=[CodeableConcept(...)]",
-        "    ✓ Encounter(type=[CodeableConcept(...)], identifier=[Identifier(...)])",
-        "    ✗ Encounter(type=CodeableConcept(...))   ← v2 strict validation rejects this",
+        "  Numbers: int or float in a dict (Decimal only inside model objects).",
+        "  list[X]: STRICT — a list even for one value:",
+        '    ✓ "type": [{"text": "Office visit"}]',
+        '    ✗ "type": {"text": "Office visit"}   ← rejected',
+        '  Names below are model arguments; a dict uses the [JSON key: "..."] where one is shown.',
         "",
     ]
 
