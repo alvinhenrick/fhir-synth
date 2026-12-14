@@ -163,8 +163,9 @@ Generate synthetic FHIR test data by writing a Python generator script.
    generate_resources(n, seed), sandbox rules, and the field-name traps.
 2. Read only the domain skills that match the request (list_skills).
 3. Look up fields you're unsure about with fhir_spec. Don't guess.
-4. Call run_generator (prefer `path` to a gen.py in the user's repo). Fix what it
-   reports and re-run until ok is true. The script is the deliverable: it replays with
+4. Call run_generator (prefer `path` to a gen.py in the user's repo), passing the
+   `checks` of the skills you used (list_skills shows them). Fix what it reports and
+   re-run until ok is true. The script is the deliverable: it replays with
    any n/seed, without an LLM.
 """
 
@@ -194,6 +195,7 @@ def build_server(
                 "name": s.name,
                 "description": s.description,
                 "resource_types": list(s.resource_types),
+                "checks": list(s.checks),
                 "files": [f.uri for f in catalog.files[s.name]],
             }
             for s in catalog.skills
@@ -222,6 +224,7 @@ def build_server(
         meta: dict[str, Any] | None = None,
         bundles: bool = False,
         prompt: str | None = None,
+        checks: list[str] | None = None,
     ) -> dict[str, Any]:
         """Check, run (twice, for determinism), repair references and validate a generator.
 
@@ -230,6 +233,8 @@ def build_server(
         reproducible. `meta` is a FHIR Meta fragment stamped on every resource
         ({"security": [...], "tag": [...], "profile": [...], "source": "..."}).
         Optional `prompt` saves the synthetic scenario in prompt.txt. Omit private details.
+        `checks` runs the named skill checks (the `checks` list_skills shows for the skills
+        you used, e.g. ["notes"] for clinical-notes); their problems fail the run.
         Returns ok, the stage it stopped at, problems to fix, counts, a 3-resource sample
         and the run directory holding generator.py, resources.ndjson and run.json.
         """
@@ -240,7 +245,13 @@ def build_server(
         else:
             raise ValueError("Pass either path or code")
         report = _run_generator(
-            src, n=n, seed=seed, fhir_version=fhir_version, executor=executor, meta=meta
+            src,
+            n=n,
+            seed=seed,
+            fhir_version=fhir_version,
+            executor=executor,
+            meta=meta,
+            checks=checks,
         )
         result = report.summary(sample=3)
         if report.resources:

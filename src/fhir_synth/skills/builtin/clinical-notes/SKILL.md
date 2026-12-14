@@ -3,6 +3,7 @@ name: clinical-notes
 description: Generate clinical notes (progress notes, history and physicals, discharge summaries, consultation and procedure notes) as DocumentReference resources whose text agrees with the coded data, with an answer key linking each note to the facts it mentions. Use when user mentions clinical notes, progress notes, H&P, discharge summary, consult note, note text, narrative, free text, unstructured text, NLP, extraction, or a test set for clinical language models.
 resource_types: [DocumentReference]
 always: false
+checks: [notes]
 ---
 
 # Clinical notes

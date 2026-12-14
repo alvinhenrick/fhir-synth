@@ -19,12 +19,13 @@ from fhir_synth.output import apply_meta, write_ndjson, write_patient_bundles
 from fhir_synth.sandbox import check_script, fix_common_imports, get_executor
 from fhir_synth.spec import set_fhir_version
 from fhir_synth.validation import repair_references, validate
+from fhir_synth.validation.skill_checks import run_checks
 
 
 @dataclass
 class RunReport:
     ok: bool
-    stage: str  # where it stopped: checks | execute | determinism | validate | done
+    stage: str  # where it stopped: checks | execute | determinism | validate | skill checks | done
     problems: list[str] = field(default_factory=list)
     resources: list[dict[str, Any]] = field(default_factory=list)
     validation: dict[str, Any] = field(default_factory=dict)
@@ -89,6 +90,7 @@ def run_generator(
     check_determinism: bool = True,
     meta: dict[str, Any] | None = None,
     timeout: int = 120,
+    checks: list[str] | None = None,
 ) -> RunReport:
     """Run `generate_resources(n, seed)` from *code* and validate the output.
 
@@ -102,6 +104,8 @@ def run_generator(
         check_determinism: Run twice and fail if outputs differ.
         meta: FHIR Meta fragment stamped on every resource (security/tag/profile/source).
         timeout: Seconds per execution.
+        checks: Skill checks to run once validation passes (a skill's `checks:`, e.g.
+            ["notes"]). Their problems fail the run at stage "skill checks".
     """
     started = time.monotonic()
     set_fhir_version(fhir_version)
@@ -164,10 +168,14 @@ def run_generator(
     if meta:
         apply_meta(resources, meta)
     report = validate(resources)
+    problems = report["errors"]
+    stage = "done" if report["ok"] else "validate"
+    if report["ok"] and checks and (problems := run_checks(checks, resources)):
+        stage = "skill checks"
     return done(
-        ok=report["ok"],
-        stage="done" if report["ok"] else "validate",
-        problems=report["errors"],
+        ok=not problems and report["ok"],
+        stage=stage,
+        problems=problems,
         resources=resources,
         validation=report,
         deterministic=deterministic,

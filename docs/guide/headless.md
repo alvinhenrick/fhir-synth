@@ -28,6 +28,9 @@ What it does:
    reference to a missing resource so the run can pass; the loop tells the model which
    references broke and asks for a fix. If attempts run out, it keeps the repaired output
    and lists the repairs in `probe_problems`.
+6. Runs the [checks](skills.md#checks) of the skills it chose, such as `notes` for
+   clinical-notes, and feeds failures back the same way: a run with notes but no answer key
+   is valid FHIR, so only the skill's check catches it.
 
 The run directory gets `prompt.txt` too.
 

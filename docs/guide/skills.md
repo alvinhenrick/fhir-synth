@@ -48,6 +48,24 @@ resource_types: [Condition, Observation, Procedure]
 | `description` | yes | What it covers and when to use it. This is what the agent decides on, so name the conditions, codes and resource types |
 | `resource_types` | no | FHIR types it covers. Headless mode loads their spec into the prompt |
 | `always` | no | Headless mode always includes it (default false) |
+| `checks` | no | Checks to run when the skill is in use, e.g. `[notes]`. See [Checks](#checks) |
+
+### Checks
+
+Some rules only hold when a skill is in use. A request for clinical notes wants each note to
+carry an answer key; a request for a scanned referral letter wants a DocumentReference without
+one. The runner can't tell which was asked, so it doesn't demand these of every run. A skill
+names them instead:
+
+| Check | Used by | Fails when |
+|---|---|---|
+| `notes` | `clinical-notes` | there are no notes; a note lacks text, a LOINC type, a date or an encounter; a note has no answer key (`context.related`); no condition or medication request names a note's encounter; a visit's notes mention fewer than 90% of the conditions and medication requests recorded at it |
+
+`generate` runs the checks of the skills it chose and feeds failures back to the model; if
+attempts run out, it keeps the valid data and lists them in `probe_problems`. With an agent,
+`list_skills` shows each skill's `checks`, and the agent passes them to `run_generator`
+(or `fhir-synth run --check notes`). The checks are code in `fhir_synth.validation.skill_checks`;
+a name that isn't there logs a warning and is skipped.
 
 Load them with `--skills-dir` on `mcp`, `skills` or `generate`. Write codes you have checked
 against the code system. A wrong code in a skill turns into a wrong code in every generator

@@ -143,3 +143,19 @@ def test_validate_fhir_tool(tmp_path: Path) -> None:
     payload = json.dumps({"resourceType": "Patient", "id": "p", "birthDate": "yesterday"})
     out = _json(_run(lambda c: c.call_tool("validate_fhir", {"payload": payload}), tmp_path))
     assert not out["ok"] and out["invalid"] == 1
+
+
+def test_run_generator_tool_runs_skill_checks(tmp_path: Path) -> None:
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).parent))
+    from test_skill_checks import note_gen
+
+    async def go(c: Client) -> tuple[Any, Any]:
+        listed = await c.call_tool("list_skills", {})
+        args = {"code": note_gen(key=False), "n": 2, "checks": ["notes"]}
+        return _json(listed), _json(await c.call_tool("run_generator", args))
+
+    listed, out = _run(go, tmp_path)
+    assert next(s for s in listed if s["name"] == "clinical-notes")["checks"] == ["notes"]
+    assert not out["ok"] and out["stage"] == "skill checks"

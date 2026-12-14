@@ -80,6 +80,10 @@ def run(
     sample: Annotated[int, typer.Option(min=0, help="Preview the first N resources.")] = 0,
     determinism_check: Annotated[bool, typer.Option(help="Run twice and compare.")] = True,
     timeout: Annotated[int, typer.Option(help="Seconds per execution.")] = 120,
+    check: Annotated[
+        list[str] | None,
+        typer.Option(help="Skill check to run (repeatable), e.g. --check notes."),
+    ] = None,
 ) -> None:
     """Check, run and validate a generator script; write NDJSON. Exit 1 if not ok."""
     from fhir_synth.runner import run_generator, write_run
@@ -94,6 +98,7 @@ def run(
         check_determinism=determinism_check,
         meta=_load_meta(meta),
         timeout=timeout,
+        checks=check,
     )
     summary = report.summary(sample=sample)
     if report.resources:

@@ -13,6 +13,8 @@ from pathlib import Path
 
 import yaml
 
+from fhir_synth.validation.skill_checks import unknown_checks
+
 logger = logging.getLogger(__name__)
 
 # agentskills.io spec constraints
@@ -41,6 +43,8 @@ class Skill:
         body: Markdown instruction body (loaded on demand).
         resource_types: FHIR resource types this skill covers.
         always: Whether headless mode always includes this skill.
+        checks: Names of checks (fhir_synth.validation.skill_checks) to run when this
+            skill is in use, e.g. ``[notes]``.
         path: Filesystem path to the SKILL.md file.
         source: Origin of the skill (`"builtin"` or `"user"`).
     """
@@ -50,6 +54,7 @@ class Skill:
     body: str
     resource_types: list[str] = field(default_factory=list)
     always: bool = False
+    checks: list[str] = field(default_factory=list)
     path: str = ""
     source: str = "builtin"
 
@@ -97,7 +102,7 @@ def _parse_skill_md(content: str, skill_path: str, source: str = "builtin") -> S
         logger.warning("Description too long in %s, truncating", skill_path)
         description = description[:MAX_SKILL_DESCRIPTION_LENGTH]
 
-    # Parse extension fields (resource_types, always).
+    # Parse extension fields (resource_types, always, checks).
     # The agentskills.io spec uses `description` as the selection signal;
     # legacy `keywords:` fields are ignored if present.
     raw_types = meta.get("resource_types", [])
@@ -105,12 +110,18 @@ def _parse_skill_md(content: str, skill_path: str, source: str = "builtin") -> S
 
     always = bool(meta.get("always", False))
 
+    raw_checks = meta.get("checks", [])
+    checks = [str(c) for c in raw_checks] if isinstance(raw_checks, list) else []
+    if unknown := unknown_checks(checks):
+        logger.warning("Unknown checks %s in %s; they won't run", unknown, skill_path)
+
     return Skill(
         name=name,
         description=description,
         body=body,
         resource_types=resource_types,
         always=always,
+        checks=checks,
         path=skill_path,
         source=source,
     )
