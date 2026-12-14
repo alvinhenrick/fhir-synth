@@ -583,6 +583,10 @@ def _backbone_expansion(field_name: str, type_label: str, indent: int = 6) -> li
     return lines
 
 
+# Nested (backbone) lines shown for a resource's optional fields; every field is listed.
+_NESTED_BUDGET = 24
+
+
 def spec_summary(resource_types: list[str] | None = None) -> str:
     """Compact text summary of the FHIR spec for the given resources.
 
@@ -660,10 +664,10 @@ def spec_summary(resource_types: list[str] | None = None) -> str:
             variants = ", ".join(f"{f.name} ({_render_field_type(f)})" for f in group_fields)
             lines.append(f"    {group_name}[x] {tag}: {variants}")
 
-        # Key optional fields with types (skip noise fields AND choice fields, cap at 12)
-        # US Core must-support optional fields are always shown (exempt from cap)
+        # Optional fields with types (skip noise fields and choice fields).
+        # US Core must-support optional fields come first, with their nested parts.
         opt_us_core: list[str] = []
-        opt_regular: list[str] = []
+        opt_regular: list[tuple[str, list[str]]] = []
         for f in meta.all_fields:
             if not f.required and f.name not in _skip and f.name not in choice_field_names:
                 t = _render_field_type(f)
@@ -671,22 +675,25 @@ def spec_summary(resource_types: list[str] | None = None) -> str:
                 ref_tag = " [ref]" if f.is_reference else ""
                 alias_note = f' [JSON key: "{f.alias}"]' if f.alias else ""
                 field_json_name = f.alias or f.name
-                entry_lines = [f"    {f.name}: {t}{ref_tag}{alias_note}"]
-                entry_lines.extend(_backbone_expansion(f.name, base_t, indent=6))
+                nested = _backbone_expansion(f.name, base_t, indent=6)
                 if field_json_name in us_core_fields:
                     opt_us_core.extend(
                         [f"    {f.name}: {t}{ref_tag}  [US CORE]{alias_note}"]
                         + _backbone_expansion(f.name, base_t, indent=6)
                     )
                 else:
-                    opt_regular.extend(entry_lines)
+                    opt_regular.append((f"    {f.name}: {t}{ref_tag}{alias_note}", nested))
 
         lines.extend(opt_us_core)  # always show US Core optional fields
-        for line in opt_regular[:12]:
-            lines.append(line)
-        remaining = len(opt_regular) - 12
-        if remaining > 0:
-            lines.append(f"    … and {remaining} more fields")
+        # Every optional field gets its line: a field the model can't see, it guesses
+        # (Claim.total as a dict instead of Money). Nested parts are expanded only within
+        # a budget, so a resource with many backbone elements stays compact.
+        budget = _NESTED_BUDGET
+        for field_line, nested in opt_regular:
+            lines.append(field_line)
+            if len(nested) <= budget:
+                lines.extend(nested)
+                budget -= len(nested)
         lines.append("")
 
     return "\n".join(lines)

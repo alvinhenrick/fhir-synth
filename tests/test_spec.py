@@ -226,3 +226,10 @@ def test_spec_summary_choice_fields_not_in_optional_list():
     # medicationCodeableConcept/medicationReference should NOT appear as standalone optional lines
     assert not any("medicationCodeableConcept:" in line for line in optional_lines)
     assert not any("medicationReference:" in line for line in optional_lines)
+
+
+def test_spec_summary_lists_every_optional_field():
+    """A field the model can't see, it guesses: Claim.total crashed generators as a dict."""
+    text = spec_summary(["Claim"])
+    assert "    total: Money" in text
+    assert "more fields" not in text
