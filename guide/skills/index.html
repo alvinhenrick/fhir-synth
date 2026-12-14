@@ -636,6 +636,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Writing your own">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checks
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -865,6 +882,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Writing your own">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checks
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -981,8 +1015,39 @@ writing a generator. The format follows <a href="https://agentskills.io">agentsk
 <td>no</td>
 <td>Headless mode always includes it (default false)</td>
 </tr>
+<tr>
+<td><code>checks</code></td>
+<td>no</td>
+<td>Checks to run when the skill is in use, e.g. <code>[notes]</code>. See <a href="#checks">Checks</a></td>
+</tr>
 </tbody>
 </table>
+<h3 id="checks">Checks<a class="headerlink" href="#checks" title="Permanent link">&para;</a></h3>
+<p>Some rules only hold when a skill is in use. A request for clinical notes wants each note to
+carry an answer key; a request for a scanned referral letter wants a DocumentReference without
+one. The runner can't tell which was asked, so it doesn't demand these of every run. A skill
+names them instead:</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Used by</th>
+<th>Fails when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>notes</code></td>
+<td><code>clinical-notes</code></td>
+<td>there are no notes; a note lacks text, a LOINC type, a date or an encounter; a note has no answer key (<code>context.related</code>); no condition or medication request names a note's encounter; a visit's notes mention fewer than 90% of the conditions and medication requests recorded at it</td>
+</tr>
+</tbody>
+</table>
+<p><code>generate</code> runs the checks of the skills it chose and feeds failures back to the model; if
+attempts run out, it keeps the valid data and lists them in <code>probe_problems</code>. With an agent,
+<code>list_skills</code> shows each skill's <code>checks</code>, and the agent passes them to <code>run_generator</code>
+(or <code>fhir-synth run --check notes</code>). The checks are code in <code>fhir_synth.validation.skill_checks</code>;
+a name that isn't there logs a warning and is skipped.</p>
 <p>Load them with <code>--skills-dir</code> on <code>mcp</code>, <code>skills</code> or <code>generate</code>. Write codes you have checked
 against the code system. A wrong code in a skill turns into a wrong code in every generator
 that reads it.</p>
