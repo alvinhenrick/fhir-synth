@@ -742,6 +742,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#patient-level-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Patient-level checks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-cases" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -896,6 +907,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#patient-level-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Patient-level checks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-cases" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1026,6 +1048,18 @@ cites the source it was read from. A number that hasn't been checked against a p
 sits under <code>unverified</code>: it's reported but not scored.</p>
 <p>An optional LLM judge (<code>--judge MODEL</code>) reads one sampled patient per case. It's advisory and
 never gates a run, because judges drift.</p>
+<h2 id="patient-level-checks">Patient-level checks<a class="headerlink" href="#patient-level-checks" title="Permanent link">&para;</a></h2>
+<p>Cases with <code>per_patient</code> rules require every patient to satisfy each listed rule.
+For example, <code>t2dm-a1c</code> requires a matching diagnosis and exactly three LOINC 4548-4
+observations on distinct dates within 365 days of the latest clinical date in the data.
+A matching code on another patient's record cannot satisfy the rule. The report includes
+sample failing patient IDs in <code>patient_failures</code>.</p>
+<p>The larger run repeats the determinism, exact population count, adherence, realism and
+applicable note checks. Fixed death and pregnancy counts scale proportionally, rounded
+to the nearest integer. Runs that needed automatic reference repair record it in <code>references_repaired</code>
+but still pass: the runner accepts repaired output, so the model never hears about it and
+can't fix it.
+The historical scores below predate these stricter checks.</p>
 <h2 id="the-cases">The cases<a class="headerlink" href="#the-cases" title="Permanent link">&para;</a></h2>
 <p>27 requests in
 <a href="https://github.com/alvinhenrick/fhir-synth/blob/main/eval/cases.yaml"><code>cases.yaml</code></a>, in four

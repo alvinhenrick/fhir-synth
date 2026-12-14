@@ -1173,7 +1173,11 @@ the eval, not enforced here. See the <code>clinical-notes</code> skill.</p>
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>  bundles/            with --bundles: patient_001.json, ... transaction Bundles
 </code></pre></div>
 <p>Bundle entries use <code>PUT Type/id</code>, so loading them twice into a FHIR server is safe.
-Shared resources (Organization, Practitioner, ...) go into every patient's bundle.</p>
+The exporter follows local references such as <code>Task.for</code> and <code>Provenance.target</code> to find
+each patient. Unlinked reference data such as Organization and Practitioner goes into every bundle.
+When patients are present, the exporter rejects duplicate or missing IDs, conflicting patient
+links, and clinical resources with no identifiable patient. Use local <code>Patient/id</code> references.
+For multi-patient relationships or external links, use NDJSON instead.</p>
 <h2 id="executors">Executors<a class="headerlink" href="#executors" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
