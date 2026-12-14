@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v2.9.4 (2026-12-14)
+
+### Bug Fixes
+
+- List every optional field in the spec given to the model
+  ([`b0404eb`](https://github.com/alvinhenrick/fhir-synth/commit/b0404eb068099a6f24ccd9a880b2be5cdccecb1e))
+
+
 ## v2.9.3 (2026-12-14)
 
 ### Bug Fixes
