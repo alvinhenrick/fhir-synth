@@ -35,7 +35,7 @@ import uuid
 
 from faker import Faker
 
-ANCHOR = datetime(2025, 1, 1, tzinfo=timezone.utc)   # "today" for the dataset. Never datetime.now().
+ANCHOR = datetime(2025, 1, 1, tzinfo=timezone.utc)  # "today" for the dataset. Never datetime.now().
 
 
 def generate_resources(n: int = 5, seed: int = 0) -> list[dict]:
