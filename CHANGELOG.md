@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v2.10.0 (2026-12-14)
+
+### Features
+
+- Skill checks, starting with clinical notes
+  ([`9a6dedc`](https://github.com/alvinhenrick/fhir-synth/commit/9a6dedcb63b8ae64d3f3e5243d2ca360e82a610f))
+
+
 ## v2.9.5 (2026-12-14)
 
 ### Bug Fixes
