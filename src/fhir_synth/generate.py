@@ -32,6 +32,8 @@ class GenerateResult:
     # Problems the generator still had at probe_n patients after the last attempt. The
     # report above (at the requested n) is valid; these say it won't hold at scale.
     probe_problems: list[str] = field(default_factory=list)
+    # Why each rejected attempt was rejected: {"attempt", "stage", "problems"}, oldest first.
+    history: list[dict[str, Any]] = field(default_factory=list)
 
 
 def _complete(model: str, system: str, user: str) -> str:
@@ -120,9 +122,10 @@ def generate(
 ) -> GenerateResult:
     """Ask *model* for a generator, run it, feed problems back, repeat.
 
-    A generator that passes at *n* is run again at *probe_n* patients (no determinism
-    check), because code in a branch only some patients reach, such as a made-up code,
-    passes a small run and fails a big one. Its problems are fed back like any other.
+    A generator that passes at *n* is run again at *probe_n* patients and a different seed
+    (no determinism check), because code in a branch only some patients reach, such as a
+    made-up code, passes a small run and fails a big one, and a branch can hide behind one
+    seed. Its problems are fed back like any other.
     ``probe_n=0`` turns this off.
     """
     set_fhir_version(fhir_version)
@@ -140,6 +143,13 @@ def generate(
     # The last attempt that passed at n but not at probe_n: kept so a worse retry can't
     # leave the caller with nothing valid.
     fallback: GenerateResult | None = None
+    history: list[dict[str, Any]] = []
+
+    def result(
+        code: str, report: RunReport, attempts: int, probe_problems: list[str] | None = None
+    ) -> GenerateResult:
+        return GenerateResult(code, report, attempts, names, list(probe_problems or []), history)
+
     for attempt in range(1, max_attempts + 1):
         reply = _complete(model, system, user)
         code = extract_code(reply)
@@ -148,11 +158,11 @@ def generate(
         )
         if report.ok:
             if not probe:
-                return GenerateResult(code, report, attempt, names)
+                return result(code, report, attempt)
             big = run_generator(
                 code,
                 n=probe,
-                seed=seed,
+                seed=seed + 1,  # another seed too: some branches hide behind one seed
                 fhir_version=fhir_version,
                 executor=executor,
                 meta=meta,
@@ -166,16 +176,22 @@ def generate(
                     "(don't cap the count with a fixed list or range)"
                 )
             if not big_problems:
-                return GenerateResult(code, report, attempt, names)
-            fallback = GenerateResult(code, report, attempt, names, big_problems)
+                return result(code, report, attempt)
+            fallback = result(code, report, attempt, big_problems)
             if attempt == max_attempts:
                 return fallback
-            stage = f"stage '{big.stage}' when run with n={probe} (it passed with n={n})"
+            stage = (
+                f"stage '{big.stage}' when run with n={probe}, seed={seed + 1} "
+                f"(it passed with n={n}, seed={seed})"
+            )
             problems = big_problems
         elif cut_off(reply):
             stage, problems = "the output limit", [_cut_off_problem(code)]
         else:
             stage, problems = f"stage '{report.stage}'", report.problems
+        history.append(
+            {"attempt": attempt, "stage": stage, "problems": [p[:300] for p in problems[:3]]}
+        )
         user = (
             f"Request: {prompt}\n\nYour previous gen.py:\n```python\n{code}\n```\n\n"
             f"fhir-synth rejected it at {stage}:\n- "
@@ -186,4 +202,4 @@ def generate(
     if fallback is not None:
         fallback.attempts = max_attempts
         return fallback
-    return GenerateResult(code, report, max_attempts, names)
+    return result(code, report, max_attempts)

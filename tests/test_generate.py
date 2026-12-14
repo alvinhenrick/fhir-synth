@@ -42,6 +42,10 @@ def test_loop_feeds_problems_back_and_succeeds(fake: FakeLLM) -> None:
     assert "not-a-skill" not in result.skills
     retry_user = fake.calls[2][1]
     assert "uuid4" in retry_user and "stage 'checks'" in retry_user
+    # The rejected first attempt is recorded, so an eval can tell why first tries fail.
+    [first] = result.history
+    assert first["attempt"] == 1 and first["stage"] == "stage 'checks'"
+    assert any("uuid4" in p for p in first["problems"])
 
 
 def test_system_prompt_carries_contract_and_spec(fake: FakeLLM) -> None:
@@ -116,7 +120,17 @@ def test_probe_catches_a_branch_only_big_runs_reach(
     result = gen.generate("10 patients", model="fake", n=10)
     assert result.report.ok and result.attempts == 2 and not result.probe_problems
     retry = llm.calls[2][1]
-    assert "n=200 (it passed with n=10)" in retry and "85221008" in retry
+    assert "n=200, seed=1 (it passed with n=10, seed=0)" in retry and "85221008" in retry
+
+
+SEED_BRANCH = RARE_BRANCH.replace("if i >= 150:", "if seed != 0 and i == 0:")
+
+
+def test_probe_runs_another_seed(monkeypatch: pytest.MonkeyPatch, good_generator: str) -> None:
+    # Passes at seed 0 at any size; only another seed reaches the made-up code.
+    llm = _scripted(monkeypatch, SEED_BRANCH, good_generator)
+    result = gen.generate("10 patients", model="fake", n=10)
+    assert result.attempts == 2 and "85221008" in llm.calls[2][1]
 
 
 def test_probe_problems_reported_when_attempts_run_out(monkeypatch: pytest.MonkeyPatch) -> None:

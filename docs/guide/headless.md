@@ -17,9 +17,10 @@ What it does:
    and the spec for their resource types.
 3. Writes a generator, runs it through the same pipeline as `fhir-synth run`, and feeds
    any problems back. It stops when the run is ok or after `--max-attempts` (default 3).
-4. Runs a generator that passed once more at `--probe-n` patients (default 200, no
-   determinism check). A branch only some patients reach, such as one with a made-up code,
-   passes a 10-patient run and fails a 500-patient one; the probe feeds those problems
+4. Runs a generator that passed once more at `--probe-n` patients (default 200) and the
+   next seed, with no determinism check. A branch only some patients reach, such as one
+   with a made-up code, passes a 10-patient run and fails a 500-patient one, and a branch
+   can hide behind one seed; the probe feeds those problems
    back too. If attempts run out first, or a later attempt does worse, the loop keeps the
    last generator that passed at `-n`, writes its data, and lists `probe_problems` in the
    summary. `--probe-n 0` turns it off.

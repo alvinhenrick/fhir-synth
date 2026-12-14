@@ -82,10 +82,15 @@ class CaseInput:
 # ── the task: run one arm on one case, return a flat result row ──────────
 
 
+# Why each rejected attempt of the latest generate() run was rejected.
+_history: list[dict[str, Any]] = []
+
+
 def run_generate(case: dict[str, Any], model: str, run: int) -> tuple[RunReport, int, str]:
     from fhir_synth.generate import generate
 
     result = generate(case["prompt"], model=model, n=case["n"])
+    _history[:] = result.history
     out = HERE / "results" / "generate" / case["id"]
     out.mkdir(parents=True, exist_ok=True)
     (out / "gen.py").write_text(result.code)  # the latest run
@@ -162,6 +167,7 @@ def make_task(arm: str, model: str, cases: dict[str, dict[str, Any]], args: argp
                 run_generate(case, model, run) if arm == "generate" else run_host(case)
             )
             row.update(ok=report.ok, stage=report.stage, attempts=attempts, **score(report, case))
+            row["attempt_history"] = list(_history) if arm == "generate" else []
             if case.get("notes"):
                 row.update(notes(report.resources) if report.ok else {"notes": 0.0})
             if not report.ok:
