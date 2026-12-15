@@ -42,8 +42,8 @@ notes that agree with the coded data.
 
 - **A coding agent with the skills** (Claude Sonnet): every case passes.
 - **The headless loop** (DeepSeek, 3 runs per case): under the patient-level checks added
-  in 2.9, 63 of 81 runs pass (78%) as of 2.11.1, with 13 of 27 cases passing all three.
-  Lab trajectories fail most often.
+  in 2.9, 68 of 81 runs pass (84%) as of 2.11.3, with 17 of 27 cases passing all three.
+  Clinical notes fail most often.
 
 [Evaluation](evaluation.md) covers what each check means, how to rerun it, and what the
 numbers don't tell you.
