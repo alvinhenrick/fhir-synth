@@ -92,6 +92,7 @@ Under these checks, December 14, 2026:
 |---|---|---|---|---|
 | Headless loop, v2.9.2 | DeepSeek (`deepseek-chat`) | 60/81 (74%) | 13/27 | $0.37 |
 | Headless loop, v2.11.1 | DeepSeek (`deepseek-chat`) | 63/81 (78%) | 13/27 | $0.36 |
+| Headless loop, v2.11.3 | DeepSeek (`deepseek-chat`) | 68/81 (84%) | 17/27 | $0.68 |
 
 The v2.9.2 run scored 55/81 as it ran. Six failures were the eval's own bugs, fixed in 2.9.3: the
 500-patient rerun scaled fixed counts as proportions ("5 of them have died" became exactly 125
@@ -127,6 +128,32 @@ pass; the third still leaves 10 of 488 children over 15 months without MMR.
 `legacy-dirty` is a real miss: it asks for 50 records, 3 of them duplicates, and two
 generators returned 53.
 
+**v2.11.3** adds verified code tables to the skills and fixes the codes they already had.
+Every LOINC, SNOMED CT, RxNorm, ICD-10-CM, CVX and CPT code the skills write was looked up on
+HL7's terminology server, and 20 were wrong: "EGD with biopsy" coded as a phobic disorder,
+empagliflozin as a methotrexate injector, glipizide as glyburide, codes that don't exist.
+`eval/audit_skill_codes.py` reruns that check. The skill also now says counts inside a
+request are part of `n`.
+
+| | v2.11.1 | v2.11.3 |
+|---|---|---|
+| Runs passed | 63/81 | 68/81 |
+| Cases passing every run | 13/27 | 17/27 |
+| Final run valid | 76/81 | 80/81 |
+| Passed on the first try | 51/81 | 54/81 |
+| Rejections for an invented code | 12 | 8 |
+
+Eight runs over the baseline is just past the normal swing, and part of the gain is the eval,
+not the generators: `peds-immunizations` went from 0 to 2 because its MMR rule stopped failing
+infants who aren't due yet. `copd-trajectory` (1 to 2, FEV1 codes) and `copd-trajectory` (1 to 2, FEV1 codes) gained; `ed-admission-notes` fell from 2 to
+0, each run for a different reason, a case that has swung from 0 to 3 before.
+
+**Cost doubled** for this run, from $0.36 to $0.68, with the same 2.4 model calls per run: each
+call cost about twice as much, across nearly every case. The skills grew by only a few tables,
+which doesn't account for it. The eval records dollars, not tokens, so it can't yet say
+whether the prompt, the reply or DeepSeek's prompt cache changed. Treat the cost column as
+unexplained until it does.
+
 Earlier runs, under the cohort-level checks, December 11–12:
 
 | Author | Model | Runs passed | Cases passing every run | Cost per full run |
@@ -158,14 +185,15 @@ references or dates, and no run needed its references repaired. In v2.11.1, 30 f
 were rejected; model-class errors, the biggest group before, dropped to 2 of the 27 with a
 recorded reason.
 
-**What still fails most** (v2.11.1):
+**What still fails most** (v2.11.3):
 
-- **Lab trajectories.** `copd-trajectory` passes 1 of 3. The skills give no FEV1 code, so one
-  generator recorded no FEV1 at all; others drift off the required direction at 500 patients.
-- **Runs that end invalid.** 5 of 81, three of them on the note cases: a note names a
-  condition its answer key leaves out, or an invented code survives three tries.
-- **Counting what was asked.** "50 records, 3 of which are duplicates" came back as 53
-  records in two of three runs.
+- **Clinical notes.** 4 of the 13 failures. A note names a symptom its answer key leaves out,
+  notes read too much alike, a recall miss, and one generator ran out of operations at 500
+  patients.
+- **Per-patient rules at 500 patients.** `t2dm-a1c` fails on 2 and 6 patients out of 500, and
+  one `peds-immunizations` run leaves 35 of 491 children without a due vaccine.
+- **Trajectories.** `copd-trajectory` and `t2dm-longitudinal` each have one run where 6 of 10
+  patients don't move the required way.
 
 `summarize.py` prints every miss with its reason, and the generator that caused it is kept for
 replay.
