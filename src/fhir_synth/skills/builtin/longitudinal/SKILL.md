@@ -59,7 +59,7 @@ Use this skill whenever a prompt requests multi-visit patient histories, disease
 ```
 Step 1: Metformin 500mg BID (RxNorm: 6809)   → at diagnosis
 Step 2: Metformin 1000mg BID (RxNorm: 6809)  → 3 months if HbA1c > 7.5%
-Step 3: Add Semaglutide 0.5mg (RxNorm: 2200644) OR Empagliflozin 10mg (RxNorm: 1544385)
+Step 3: Add Semaglutide 0.5mg weekly injection (RxNorm: 1991302) OR Empagliflozin 10mg (RxNorm: 1545653)
         → 6–12 months if HbA1c > 7.5% on max Metformin
 Step 4: Add Glargine insulin 10 units QHS (RxNorm: 274783)
         → if HbA1c > 9.0% on dual oral therapy
@@ -134,7 +134,7 @@ Step 4: Spironolactone 25mg QD (RxNorm: 9997) → resistant HTN
 Pillar 1: Carvedilol 6.25mg BID → titrate to 25mg BID (RxNorm: 20352)
 Pillar 2: Lisinopril 5mg QD → titrate to 40mg QD (RxNorm: 29046)
 Pillar 3: Spironolactone 25mg QD (RxNorm: 9997) — MRA
-Pillar 4: Dapagliflozin 10mg QD (RxNorm: 2371643) — SGLT2i
+Pillar 4: Dapagliflozin 10mg QD (RxNorm: 1488564) — SGLT2i
 ```
 - Diuresis: Furosemide 40mg QD (RxNorm: 4603) — add for volume overload
 - Decompensation encounter: weight +3kg, dyspnea → IV diuresis → discharge with uptitration
@@ -165,8 +165,8 @@ FEV1/FVC ratio as "FEV1"; it's a different measurement.
 
 ### Medication escalation
 ```
-GOLD 1–2: SABA PRN → Tiotropium 18mcg QD (RxNorm: 274091)
-GOLD 3: LABA + LAMA → Budesonide/Formoterol 160/4.5 BID (RxNorm: 895994)
+GOLD 1–2: SABA PRN → Tiotropium 18mcg QD (RxNorm: 69120)
+GOLD 3: LABA + LAMA → Budesonide/Formoterol 160/4.5 BID (RxNorm: 1359861)
 GOLD 4: Triple therapy + pulmonology referral + O2 assessment
 ```
 - Exacerbation: Prednisone 40mg x5d + Azithromycin 500mg x5d
@@ -205,7 +205,7 @@ GOLD 4: Triple therapy + pulmonology referral + O2 assessment
 Step 1: Atorvastatin 40mg QD (RxNorm: 617310) — high-intensity statin
 Step 2: Atorvastatin 80mg QD — maximum intensity
 Step 3: Add Ezetimibe 10mg QD (RxNorm: 341248) — if LDL > 70 on max statin
-Step 4: Add Evolocumab 140mg SQ Q2W (PCSK9i, RxNorm: 1860487) — very high risk
+Step 4: Add Evolocumab 140mg SQ Q2W (PCSK9i, RxNorm: 1665684) — very high risk
 ```
 - LDL reduction: statin ~50%, + ezetimibe additional ~15–20%
 - Check LFTs and CK at baseline; recheck lipids at 6–12 weeks after any change

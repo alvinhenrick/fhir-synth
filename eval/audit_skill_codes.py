@@ -1,5 +1,5 @@
-"""Check every LOINC and SNOMED CT code written in the built-in skills against a terminology
-server: does it exist, is it active, and what does it mean?
+"""Check every LOINC, SNOMED CT, RxNorm, ICD-10-CM, CVX and CPT code written in the built-in
+skills against a terminology server: does it exist, is it active, and what does it mean?
 
 A wrong code in a skill turns into a wrong code in every generator that reads it, and the
 runner's offline checks only prove a code is well formed (check digit), not that it means
@@ -25,10 +25,29 @@ from fhir_synth.validation.terminology import check_snomed
 
 SKILLS = Path(__file__).resolve().parents[1] / "src/fhir_synth/skills/builtin"
 SERVER = "https://tx.fhir.org/r4"
-SYSTEMS = {"loinc": "http://loinc.org", "snomed": "http://snomed.info/sct"}
+SYSTEMS = {
+    "loinc": "http://loinc.org",
+    "snomed": "http://snomed.info/sct",
+    "rxnorm": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "icd10cm": "http://hl7.org/fhir/sid/icd-10-cm",
+    "cvx": "http://hl7.org/fhir/sid/cvx",
+    "cpt": "http://www.ama-assn.org/go/cpt",
+}
 # Lines whose numbers aren't LOINC or SNOMED CT: CDC race and ethnicity codes share the LOINC
-# shape, and the NPI helper has a random range.
-SKIP = re.compile(r"Race|Hispanic|Alaska Native|randint|RxNorm|rxnorm|CVX|NPI", re.I)
+# shape, the NPI helper has a random range, and drug, vaccine and procedure lists have their
+# own systems (found by the patterns below).
+SKIP = re.compile(
+    r"Race|Hispanic|Alaska Native|randint|RxNorm|rxnorm|CVX|NPI|productOrService", re.I
+)
+# Where the other systems' codes are written. A skill states the system in words, so each
+# pattern is tied to how the skills write it; --all shows what was found.
+RXNORM = re.compile(r"RxNorm:? (\d{2,8})\b")
+RX_LIST = re.compile(r"^\s*\* [A-Za-z ]+: .*\(")  # "* Statins: Atorvastatin (83367), ..."
+PAREN = re.compile(r"\((\d{1,8})\)")
+CVX_LIST = re.compile(r"\(([\d, ]+)\)")
+CPT = re.compile(r"(?<![\d.-])(\d{5})(?= [A-Za-z])")
+ICD10 = re.compile(r"(?<![\w.])([A-TV-Z]\d{2}(?:\.[0-9A-Z]{1,4})?)(?![\w.*])")
+NOT_ICD = re.compile(r"HCPCS|CDT|ICD-10-PCS|C28161|R4B", re.I)
 
 
 def lookup(system: str, code: str) -> tuple[str | None, str]:
@@ -67,7 +86,27 @@ def codes_in_skills() -> dict[tuple[str, str], tuple[str, str]]:
             for m in re.finditer(r"(?<![\w.-])(\d{6,18})(?![\w-])", line):
                 if check_snomed(m.group(1)) is None:
                     found.setdefault(("snomed", m.group(1)), (where, line.strip()))
+        for line in path.read_text().splitlines():
+            for system, code in _other_codes(where, line):
+                found.setdefault((system, code), (where, line.strip()))
     return found
+
+
+def _other_codes(where: str, line: str) -> list[tuple[str, str]]:
+    out = [("rxnorm", c) for c in RXNORM.findall(line)]
+    if where.startswith("medications/") and RX_LIST.search(line):
+        out += [("rxnorm", c) for c in PAREN.findall(line)]
+    if "concept ID" in line:  # terminology.md: "e.g., 6809 Metformin, 29046 Lisinopril"
+        out += [("rxnorm", c) for c in re.findall(r"(\d{3,8}) [A-Z]", line)]
+    if where.startswith("allergies-immunizations/") and line.lstrip().startswith("* "):
+        out += [("cvx", c.strip()) for g in CVX_LIST.findall(line) for c in g.split(",") if len(c.strip()) <= 3]
+    if "COVID-19 mRNA, 140" in line:  # terminology.md CVX examples
+        out += [("cvx", c) for c in re.findall(r"(\d{2,3}) [A-Z]", line)]
+    if where.startswith(("procedures/", "claims-eob/")) or "5-digit" in line:
+        out += [("cpt", c) for c in CPT.findall(line)]
+    if not NOT_ICD.search(line):
+        out += [("icd10cm", c) for c in ICD10.findall(line)]
+    return out
 
 
 def main() -> int:

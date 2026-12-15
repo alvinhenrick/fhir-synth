@@ -44,7 +44,7 @@ Use dual coding when possible:
 **Pulmonary / Critical Care:**
 - 31600 Tracheostomy (SNOMED 48387007)
 - 94002 Mechanical ventilation initiation (SNOMED 40617009)
-- 32405 Lung biopsy (SNOMED 78603008)
+- 32408 Core needle lung biopsy (SNOMED 78603008)
 
 **OB/GYN:**
 - 59510 Cesarean delivery (SNOMED 11466000)
