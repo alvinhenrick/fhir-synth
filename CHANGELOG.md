@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v2.11.3 (2026-12-15)
+
+### Bug Fixes
+
+- Correct drug and procedure codes in the skills, and count duplicates inside n
+  ([`ae26b1e`](https://github.com/alvinhenrick/fhir-synth/commit/ae26b1e5faf417e6a4f4cd0fe13892f1abbd7aed))
+
+
 ## v2.11.2 (2026-12-14)
 
 ### Bug Fixes
