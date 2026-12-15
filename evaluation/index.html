@@ -1118,6 +1118,13 @@ none used to pass <code>t2dm-a1c</code>; it fails now.</p>
 <td>13/27</td>
 <td>$0.36</td>
 </tr>
+<tr>
+<td>Headless loop, v2.11.3</td>
+<td>DeepSeek (<code>deepseek-chat</code>)</td>
+<td>68/81 (84%)</td>
+<td>17/27</td>
+<td>$0.68</td>
+</tr>
 </tbody>
 </table>
 <p>The v2.9.2 run scored 55/81 as it ran. Six failures were the eval's own bugs, fixed in 2.9.3: the
@@ -1174,6 +1181,57 @@ exempt children under an age (<code>min_age_months</code>). Rescored that way, t
 pass; the third still leaves 10 of 488 children over 15 months without MMR.
 <code>legacy-dirty</code> is a real miss: it asks for 50 records, 3 of them duplicates, and two
 generators returned 53.</p>
+<p><strong>v2.11.3</strong> adds verified code tables to the skills and fixes the codes they already had.
+Every LOINC, SNOMED CT, RxNorm, ICD-10-CM, CVX and CPT code the skills write was looked up on
+HL7's terminology server, and 20 were wrong: "EGD with biopsy" coded as a phobic disorder,
+empagliflozin as a methotrexate injector, glipizide as glyburide, codes that don't exist.
+<code>eval/audit_skill_codes.py</code> reruns that check. The skill also now says counts inside a
+request are part of <code>n</code>.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>v2.11.1</th>
+<th>v2.11.3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Runs passed</td>
+<td>63/81</td>
+<td>68/81</td>
+</tr>
+<tr>
+<td>Cases passing every run</td>
+<td>13/27</td>
+<td>17/27</td>
+</tr>
+<tr>
+<td>Final run valid</td>
+<td>76/81</td>
+<td>80/81</td>
+</tr>
+<tr>
+<td>Passed on the first try</td>
+<td>51/81</td>
+<td>54/81</td>
+</tr>
+<tr>
+<td>Rejections for an invented code</td>
+<td>12</td>
+<td>8</td>
+</tr>
+</tbody>
+</table>
+<p>Eight runs over the baseline is just past the normal swing, and part of the gain is the eval,
+not the generators: <code>peds-immunizations</code> went from 0 to 2 because its MMR rule stopped failing
+infants who aren't due yet. <code>copd-trajectory</code> (1 to 2, FEV1 codes) and <code>copd-trajectory</code> (1 to 2, FEV1 codes) gained; <code>ed-admission-notes</code> fell from 2 to
+0, each run for a different reason, a case that has swung from 0 to 3 before.</p>
+<p><strong>Cost doubled</strong> for this run, from $0.36 to $0.68, with the same 2.4 model calls per run: each
+call cost about twice as much, across nearly every case. The skills grew by only a few tables,
+which doesn't account for it. The eval records dollars, not tokens, so it can't yet say
+whether the prompt, the reply or DeepSeek's prompt cache changed. Treat the cost column as
+unexplained until it does.</p>
 <p>Earlier runs, under the cohort-level checks, December 11–12:</p>
 <table>
 <thead>
@@ -1259,14 +1317,15 @@ plausibility and the bigger-run probe. Almost all were fixed on a retry. None we
 references or dates, and no run needed its references repaired. In v2.11.1, 30 first attempts
 were rejected; model-class errors, the biggest group before, dropped to 2 of the 27 with a
 recorded reason.</p>
-<p><strong>What still fails most</strong> (v2.11.1):</p>
+<p><strong>What still fails most</strong> (v2.11.3):</p>
 <ul>
-<li><strong>Lab trajectories.</strong> <code>copd-trajectory</code> passes 1 of 3. The skills give no FEV1 code, so one
-  generator recorded no FEV1 at all; others drift off the required direction at 500 patients.</li>
-<li><strong>Runs that end invalid.</strong> 5 of 81, three of them on the note cases: a note names a
-  condition its answer key leaves out, or an invented code survives three tries.</li>
-<li><strong>Counting what was asked.</strong> "50 records, 3 of which are duplicates" came back as 53
-  records in two of three runs.</li>
+<li><strong>Clinical notes.</strong> 4 of the 13 failures. A note names a symptom its answer key leaves out,
+  notes read too much alike, a recall miss, and one generator ran out of operations at 500
+  patients.</li>
+<li><strong>Per-patient rules at 500 patients.</strong> <code>t2dm-a1c</code> fails on 2 and 6 patients out of 500, and
+  one <code>peds-immunizations</code> run leaves 35 of 491 children without a due vaccine.</li>
+<li><strong>Trajectories.</strong> <code>copd-trajectory</code> and <code>t2dm-longitudinal</code> each have one run where 6 of 10
+  patients don't move the required way.</li>
 </ul>
 <p><code>summarize.py</code> prints every miss with its reason, and the generator that caused it is kept for
 replay.</p>
