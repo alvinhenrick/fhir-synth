@@ -91,6 +91,8 @@ def generate_resources(n: int = 5, seed: int = 0) -> list[dict]:
   strings (`.isoformat()`), numbers as `int` or `float` (not `Decimal`).
 - **Exactly what was asked:** exactly `n` Patients. No Person, Organization or other
   extras unless the request needs them (a Claim needs an insurer Organization, for example).
+  Counts inside the request are part of `n`, not on top of it: "50 records, 3 of which are
+  duplicates" is 47 people plus 3 duplicate records, 50 Patient resources in all, not 53.
 
 ## Sandbox
 

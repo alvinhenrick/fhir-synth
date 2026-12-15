@@ -48,7 +48,7 @@ MedicationStatement ──basedOn──▶ MedicationRequest (optional)
 
 - **POLYPHARMACY**: Geriatric patients commonly take 5–15 medications. Common combinations:
   * Antihypertensives: Lisinopril (RxNorm 29046), Amlodipine (17767), Metoprolol (6918)
-  * Diabetes: Metformin (6809), Glipizide (4815), Insulin glargine (261551)
+  * Diabetes: Metformin (6809), Glipizide (4821), Insulin glargine (274783)
   * Statins: Atorvastatin (83367), Rosuvastatin (301542)
   * Anticoagulants: Warfarin (11289), Apixaban (1364430), Rivaroxaban (1114195)
   * Pain: Acetaminophen (161), Ibuprofen (5640), Tramadol (10689)
