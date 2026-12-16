@@ -7,6 +7,8 @@ Two independent axes:
               resource types, clinical codes.
   realism   — does the data behave like the request: prevalence, trajectories,
               dates in order, requested messiness (eval/realism.py).
+  story     — for a patient-story case: the package's `story` check, run here whether or
+              not generate() chose the patient-story skill.
 """
 
 from __future__ import annotations
@@ -16,6 +18,7 @@ from typing import Any
 from realism import patient_contract, realism
 
 from fhir_synth.runner import RunReport
+from fhir_synth.validation.skill_checks import CheckContext, run_checks
 
 
 def _all_codes(obj: Any, out: set[str]) -> None:
@@ -78,13 +81,21 @@ def score(report: RunReport, case: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def story(report: RunReport) -> dict[str, Any]:
+    """The story check on a run: 1.0 when it passes. Scored at the requested n only: a
+    story is one Patient, so the bigger rerun is only asked to stay valid and on-request."""
+    problems = run_checks(["story"], report.resources, CheckContext(anchor=report.anchor))
+    return {"story": 0.0 if problems else 1.0, "story_problems": [p[:300] for p in problems]}
+
+
 def run_passed(row: dict[str, Any]) -> bool:
     """One run passes when every gate does: valid, deterministic, fully on-request and
-    realistic, holds at scale, and (where the case has them) fidelity and notes at 1.0."""
+    realistic, holds at scale, and (where the case has them) fidelity, notes and story at
+    1.0."""
     if not (row.get("ok") and row.get("deterministic")):
         return False
     if row.get("adherence", 0.0) < 1.0 or row.get("realism", 0.0) < 1.0:
         return False
     if row.get("scale_ok") is False:
         return False
-    return all(row.get(k, 1.0) >= 1.0 for k in ("fidelity", "notes"))
+    return all(row.get(k, 1.0) >= 1.0 for k in ("fidelity", "notes", "story"))
