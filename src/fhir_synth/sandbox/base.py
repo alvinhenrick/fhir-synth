@@ -5,14 +5,27 @@ from __future__ import annotations
 import enum
 import json
 from dataclasses import dataclass, field
+from datetime import date
 from typing import Any, Protocol, runtime_checkable
 
 
 @dataclass
 class ExecutionResult:
-    """What a backend returns: the list `generate_resources()` produced."""
+    """What a backend returns: the list `generate_resources()` produced, and the script's
+    module-level ANCHOR as an ISO date (None when it declares none)."""
 
     resources: list[dict[str, Any]] = field(default_factory=list)
+    anchor: str | None = None
+
+
+def iso_date(value: Any) -> str | None:
+    """ANCHOR as read inside the sandbox (its isoformat() or str()) → "YYYY-MM-DD", or None."""
+    if not isinstance(value, str):
+        return None
+    try:
+        return date.fromisoformat(value[:10]).isoformat()
+    except ValueError:
+        return None
 
 
 @runtime_checkable
@@ -58,6 +71,9 @@ def get_executor(backend: str | Backend = Backend.LOCAL) -> Executor:
 def parse_output(output: Any) -> ExecutionResult:
     """Normalise a backend's raw output into a checked ExecutionResult."""
     data = json.loads(output) if isinstance(output, str) else output
+    anchor = None
+    if isinstance(data, dict) and "__resources__" in data:  # resources + ANCHOR
+        anchor, data = iso_date(data.get("__anchor__")), data["__resources__"]
     if isinstance(data, dict) and "__error__" in data:
         raise RuntimeError(data["__error__"])
     if not isinstance(data, list):
@@ -75,4 +91,4 @@ def parse_output(output: Any) -> ExecutionResult:
                 f"Item {i} has no resourceType (keys: {list(r)[:5]}) — "
                 'call .model_dump(exclude_none=True, mode="json") on each model'
             )
-    return ExecutionResult(resources=data)
+    return ExecutionResult(resources=data, anchor=anchor)

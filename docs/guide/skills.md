@@ -21,6 +21,7 @@ fhir-synth skills fhir-synth --file references/terminology.md
 | `coverage`, `claims-eob` | Payers, claims, EOBs |
 | `longitudinal`, `edge-cases`, `provenance-data-quality` | Time, unusual patients, messy data |
 | `empi` | One person across several EMRs: Person → Patient links |
+| `patient-story` | One patient's history around a placeholder Patient, to load onto a patient who already exists in another system: one Patient, no Person, every reference inside the set, full dates on or before `ANCHOR` |
 
 ## Writing your own
 
@@ -60,12 +61,14 @@ names them instead:
 | Check | Used by | Fails when |
 |---|---|---|
 | `notes` | `clinical-notes` | there are no notes; a note lacks text, a LOINC type, a date or an encounter; a note has no answer key (`context.related`); no condition or medication request names a note's encounter; a visit's notes mention fewer than 90% of the conditions and medication requests recorded at it |
+| `story` | `patient-story` | there isn't exactly one Patient; there is a Person; a date is a year or year-month, or after the generator's `ANCHOR`; the generator declares no `ANCHOR`; the Patient's name appears outside a name element (notes, narrative, other text) other than a reference's display; a resource id appears outside its `id` and references; a value is `[]`, `{}` or `""` |
 
 `generate` runs the checks of the skills it chose and feeds failures back to the model; if
 attempts run out, it keeps the valid data and lists them in `probe_problems`. With an agent,
 `list_skills` shows each skill's `checks`, and the agent passes them to `run_generator`
 (or `fhir-synth run --check notes`). The checks are code in `fhir_synth.validation.skill_checks`;
-a name that isn't there logs a warning and is skipped.
+a name that isn't there logs a warning and is skipped. Besides the resources, a check gets the
+run's context: the generator's `ANCHOR`, which `story` compares dates against.
 
 Load them with `--skills-dir` on `mcp`, `skills` or `generate`. Write codes you have checked
 against the code system. A wrong code in a skill turns into a wrong code in every generator

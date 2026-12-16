@@ -11,7 +11,10 @@ from fhir_synth import __version__
 from fhir_synth.cli import app
 from fhir_synth.runner import run_generator
 
-EXAMPLES = sorted((Path(__file__).resolve().parents[1] / "examples").glob("*.py"))
+EXAMPLES_DIR = Path(__file__).resolve().parents[1] / "examples"
+# A patient story is one placeholder Patient by design, so it gets its own test.
+STORY = EXAMPLES_DIR / "patient_story.py"
+EXAMPLES = sorted(p for p in EXAMPLES_DIR.glob("*.py") if p != STORY)
 
 
 @pytest.mark.parametrize("path", EXAMPLES, ids=lambda p: p.name)
@@ -20,6 +23,14 @@ def test_example_generator_runs_clean(path: Path) -> None:
     assert report.ok, report.problems
     assert report.deterministic
     assert report.validation["resource_counts"]["Patient"] == 20
+
+
+def test_patient_story_example_passes_the_story_check() -> None:
+    report = run_generator(STORY.read_text(), n=1, seed=1, checks=["story"])
+    assert report.ok, report.problems
+    assert report.deterministic
+    assert report.validation["resource_counts"]["Patient"] == 1
+    assert report.anchor is not None
 
 
 def test_examples_exist() -> None:

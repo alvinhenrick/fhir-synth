@@ -93,7 +93,8 @@ It isn't a security boundary against a hostile author. Use `docker` for that.
 - **Everything is a flag.** No environment variables configure fhir-synth. The one exception is
   headless mode, which reads the model provider's API key from its usual variable or a `.env` file.
 - **Every run leaves a record.** `run.json` holds the stage, problems, counts, determinism result,
-  code hash, `n`, `seed` and duration, next to the exact `generator.py` that produced the data.
+  code hash, `n`, `seed`, the generator's `ANCHOR` and duration, next to the exact `generator.py`
+  that produced the data.
 - **CI-friendly.** `fhir-synth run` exits non-zero on failure.
 - **Optional headless mode.** `fhir-synth generate` runs the same loop with any LiteLLM model, for
   pipelines with no agent. It's an extra (`[llm]`), not part of the core.

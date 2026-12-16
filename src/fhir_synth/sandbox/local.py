@@ -22,7 +22,7 @@ from smolagents.local_python_executor import (
 )
 
 from fhir_synth.sandbox.base import ExecutionResult, parse_output
-from fhir_synth.sandbox.checks import ALLOWED_MODULE_PREFIXES, ALLOWED_MODULES
+from fhir_synth.sandbox.checks import ALLOWED_MODULE_PREFIXES, ALLOWED_MODULES, declares_anchor
 from fhir_synth.spec import class_to_module, get_fhir_version
 
 _AUTHORIZED_IMPORTS: list[str] = (
@@ -117,7 +117,14 @@ class LocalExecutor:
     def execute(
         self, code: str, kwargs: dict[str, int] | None = None, timeout: int = 60
     ) -> ExecutionResult:
-        call = f"\n_fs_result = generate_resources(**{kwargs or {}!r})\n_fs_result\n"
+        call = f"\n_fs_result = generate_resources(**{kwargs or {}!r})\n"
+        if declares_anchor(code):  # read ANCHOR here, in the interpreter, after the run
+            call += (
+                '_fs_anchor = ANCHOR.isoformat() if hasattr(ANCHOR, "isoformat") else ANCHOR\n'
+                '{"__resources__": _fs_result, "__anchor__": _fs_anchor}\n'
+            )
+        else:
+            call += "_fs_result\n"
         try:
             output, _ = evaluate_python_code(
                 code + call,

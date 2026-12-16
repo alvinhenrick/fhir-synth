@@ -127,3 +127,49 @@ def test_non_json_value_is_a_problem_not_a_crash() -> None:
     r = run_generator(code)
     assert not r.ok and r.stage == "execute"
     assert "birthDate is a date" in r.problems[0] and "isoformat" in r.problems[0]
+
+
+NO_ANCHOR = """
+def generate_resources(n: int = 1, seed: int = 0) -> list[dict]:
+    return [{"resourceType": "Patient", "id": f"p{i}", "gender": "female"} for i in range(n)]
+"""
+
+STORY_EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "patient_story.py"
+
+
+def test_anchor_recorded_as_an_iso_date(tmp_path: Path, good_generator: str) -> None:
+    r = run_generator(good_generator, n=1)
+    assert r.anchor == "2025-01-01"
+    assert r.summary()["anchor"] == "2025-01-01"
+    out = write_run(r, good_generator, tmp_path / "run")
+    assert json.loads((out / "run.json").read_text())["anchor"] == "2025-01-01"
+
+
+def test_anchor_is_null_when_the_script_declares_none(tmp_path: Path) -> None:
+    r = run_generator(NO_ANCHOR, n=1)
+    assert r.ok and r.anchor is None
+    out = write_run(r, NO_ANCHOR, tmp_path / "run")
+    assert json.loads((out / "run.json").read_text())["anchor"] is None
+
+
+def test_anchor_read_by_the_process_executor(good_generator: str) -> None:
+    assert run_generator(good_generator, n=1, executor="process").anchor == "2025-01-01"
+    assert run_generator(NO_ANCHOR, n=1, executor="process").anchor is None
+
+
+def test_story_check_stops_a_run_that_breaks_a_rule(good_generator: str) -> None:
+    r = run_generator(good_generator, n=2, checks=["story"])
+    assert not r.ok and r.stage == "skill checks"
+    assert any("2 Patient resources" in p for p in r.problems)
+
+
+def test_story_check_without_anchor_stops_the_run() -> None:
+    r = run_generator(NO_ANCHOR, n=1, checks=["story"])
+    assert not r.ok and r.stage == "skill checks"
+    assert any("ANCHOR" in p for p in r.problems)
+
+
+def test_clean_single_patient_story_passes() -> None:
+    r = run_generator(STORY_EXAMPLE.read_text(), n=1, checks=["story"])
+    assert r.ok, r.problems
+    assert r.stage == "done" and r.anchor is not None

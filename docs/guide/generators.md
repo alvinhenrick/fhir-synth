@@ -114,9 +114,14 @@ runs/brave-phoenix/
   generator.py        the exact script
   resources.ndjson    one resource per line
   run.json            ok, stage, problems, validation summary, deterministic,
-                      code_sha256, n, seed, seconds
+                      code_sha256, n, seed, anchor, seconds
   bundles/            with --bundles: patient_001.json, ... transaction Bundles
 ```
+
+`anchor` is the generator's module-level `ANCHOR` as an ISO date (`"2025-01-01"`), read inside
+the sandbox after the script runs, or `null` when the script declares none. Every date a
+generator writes is computed from it, so a loader can shift the data to a new anchor; the CLI's
+and MCP `run_generator`'s summaries carry it too.
 
 Bundle entries use `PUT Type/id`, so loading them twice into a FHIR server is safe.
 The exporter follows local references such as `Task.for` and `Provenance.target` to find

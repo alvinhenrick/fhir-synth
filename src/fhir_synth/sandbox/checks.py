@@ -208,8 +208,26 @@ _RUNNER_TEMPLATE = textwrap.dedent("""\
         print(_json.dumps({{"__error__": "Code must define generate_resources()"}}))
         _sys.exit(1)
     _result = _fn(**{kwargs!r})
-    print(_json.dumps(_result, default=str))
+    _anchor = _glb.get("ANCHOR")
+    _anchor = _anchor.isoformat() if hasattr(_anchor, "isoformat") else _anchor
+    print(_json.dumps({{"__resources__": _result, "__anchor__": _anchor}}, default=str))
 """)
+
+
+def declares_anchor(code: str) -> bool:
+    """Whether *code* assigns a module-level ANCHOR. Only whether: its value is read inside
+    the sandbox, after the script runs."""
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return False
+    for node in tree.body:
+        targets = node.targets if isinstance(node, ast.Assign) else []
+        if isinstance(node, ast.AnnAssign):
+            targets = [node.target]
+        if any(isinstance(t, ast.Name) and t.id == "ANCHOR" for t in targets):
+            return True
+    return False
 
 
 def build_runner_script(code: str, kwargs: dict[str, int]) -> str:
