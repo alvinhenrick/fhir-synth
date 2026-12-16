@@ -928,9 +928,10 @@ rerun it with a different <code>n</code> or <code>seed</code> whenever you need 
 <li><strong>Typed.</strong> Resources are built with <a href="https://github.com/nazrulworld/fhir.resources"><code>fhir.resources</code></a> models, so a wrong field fails while the generator runs.</li>
 </ul>
 <h2 id="how-well-does-it-work">How well does it work?<a class="headerlink" href="#how-well-does-it-work" title="Permanent link">&para;</a></h2>
-<p>The repo's <a href="https://github.com/alvinhenrick/fhir-synth/tree/main/eval"><code>eval/</code></a> has 27 cases
+<p>The repo's <a href="https://github.com/alvinhenrick/fhir-synth/tree/main/eval"><code>eval/</code></a> has 28 cases
 with checkable expectations: diabetes labs, Medicare claims, pediatric immunizations,
-longitudinal COPD, care teams, clinical notes with an answer key, and population mixes scored
+longitudinal COPD, care teams, clinical notes with an answer key, a patient story to load onto
+an existing patient, and population mixes scored
 against published prevalence and lab-control figures. A run passes only if it's valid,
 deterministic, on request, clinically consistent (ages, event order, trajectories), holds up
 at 500–1,000 patients, and, where the case has them, matches the population figures and has

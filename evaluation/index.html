@@ -1040,6 +1040,10 @@ passes only when every gate holds:</p>
 <td><strong>notes</strong></td>
 <td>On clinical-note cases, notes agree with the coded data, mention the encounter's conditions and medications, carry a complete answer key, and don't all read the same.</td>
 </tr>
+<tr>
+<td><strong>story</strong></td>
+<td>On the patient-story case, the run passes the <code>story</code> check: one placeholder Patient, no Person, full dates on or before <code>ANCHOR</code>, the name only in Patient.name, ids only as ids and references, nothing empty.</td>
+</tr>
 </tbody>
 </table>
 <p>Every reference value in
@@ -1063,8 +1067,8 @@ but still pass. The headless loop sends repairs back to the model as a problem t
 keeps the repaired output only if attempts run out.
 Runs before 2.9 were scored without these checks; the results below say which is which.</p>
 <h2 id="the-cases">The cases<a class="headerlink" href="#the-cases" title="Permanent link">&para;</a></h2>
-<p>27 requests in
-<a href="https://github.com/alvinhenrick/fhir-synth/blob/main/eval/cases.yaml"><code>cases.yaml</code></a>, in four
+<p>28 requests in
+<a href="https://github.com/alvinhenrick/fhir-synth/blob/main/eval/cases.yaml"><code>cases.yaml</code></a>, in five
 groups:</p>
 <ul>
 <li><strong>Clinical scenarios (14).</strong> Diabetes labs, hypertension meds, pediatric immunizations,
@@ -1078,6 +1082,9 @@ groups:</p>
   control, so the generator has to get them from the skills' reference tables.</li>
 <li><strong>Clinical notes (3).</strong> Diabetes progress notes, ED admission and discharge notes, and notes
   written for NLP testing with an answer key.</li>
+<li><strong>Patient story (1).</strong> A year of diabetes care around one placeholder patient, to load onto
+  a test patient who already exists elsewhere. Added in 2.12, after the runs below: their
+  totals are out of 27 cases.</li>
 </ul>
 <h2 id="two-ways-to-author">Two ways to author<a class="headerlink" href="#two-ways-to-author" title="Permanent link">&para;</a></h2>
 <p><strong>Host.</strong> A coding agent writes the generator with only the CLI and the skills, the way you'd
