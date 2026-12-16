@@ -1,6 +1,7 @@
 """Run a generator script end to end and say exactly what's wrong with it.
 
     check → execute → execute again (determinism) → repair refs → meta → validate
+      → skill checks (only those asked for)
 
 This is the one operation every surface (CLI, MCP, headless `generate`) shares.
 No LLM involved.
@@ -19,7 +20,7 @@ from fhir_synth.output import apply_meta, write_ndjson, write_patient_bundles
 from fhir_synth.sandbox import check_script, fix_common_imports, get_executor
 from fhir_synth.spec import set_fhir_version
 from fhir_synth.validation import repair_references, validate
-from fhir_synth.validation.skill_checks import run_checks
+from fhir_synth.validation.skill_checks import CheckContext, run_checks
 
 
 @dataclass
@@ -35,6 +36,9 @@ class RunReport:
     repair_details: list[str] = field(default_factory=list)
     n: int | None = None
     seed: int = 0
+    # The script's module-level ANCHOR as an ISO date, None when it declares none. Every date
+    # a generator writes is relative to it, so a loader can shift them to a new anchor.
+    anchor: str | None = None
     fhir_version: str = "R4B"
     code_sha256: str = ""
     seconds: float = 0.0
@@ -127,9 +131,11 @@ def run_generator(
     kwargs = {"seed": seed} | ({"n": n} if n is not None else {})
     ex = get_executor(executor)
     try:
-        first = ex.execute(code, kwargs, timeout=timeout).resources
+        result = ex.execute(code, kwargs, timeout=timeout)
     except Exception as exc:  # noqa: BLE001 — surfaced to the author verbatim
         return done(ok=False, stage="execute", problems=[f"{type(exc).__name__}: {exc}"])
+    first = result.resources
+    base["anchor"] = result.anchor
 
     for i, r in enumerate(first):
         if (bad := _not_json(r)) is not None:
@@ -170,7 +176,8 @@ def run_generator(
     report = validate(resources)
     problems = report["errors"]
     stage = "done" if report["ok"] else "validate"
-    if report["ok"] and checks and (problems := run_checks(checks, resources)):
+    context = CheckContext(anchor=result.anchor)
+    if report["ok"] and checks and (problems := run_checks(checks, resources, context)):
         stage = "skill checks"
     return done(
         ok=not problems and report["ok"],

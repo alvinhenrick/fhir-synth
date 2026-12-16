@@ -19,7 +19,7 @@ from typing import Any
 from fhir_synth.runner import RunReport, run_generator
 from fhir_synth.skills import Skill, SkillLoader
 from fhir_synth.spec import set_fhir_version, spec_summary
-from fhir_synth.validation.skill_checks import run_checks
+from fhir_synth.validation.skill_checks import CheckContext, run_checks
 
 META_SKILL = "fhir-synth"
 
@@ -188,7 +188,8 @@ def generate(
             where = [f"reference repair (it passed with n={n}, seed={seed})"] if late else []
             # The chosen skills' own rules, e.g. clinical notes need an answer key. Late, not a
             # runner gate here, so valid data is still kept if the model can't satisfy them.
-            if checked := run_checks(skill_checks, report.resources):
+            context = CheckContext(anchor=report.anchor)
+            if checked := run_checks(skill_checks, report.resources, context):
                 where.append(f"skill checks ({', '.join(dict.fromkeys(skill_checks))})")
                 late += checked
             if probe:

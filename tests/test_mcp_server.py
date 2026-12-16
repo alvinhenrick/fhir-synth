@@ -129,6 +129,7 @@ def test_run_generator_tool_by_path(tmp_path: Path, good_generator: str) -> None
         )
     )
     assert out["ok"] and out["resource_count"] == 6 and len(out["sample"]) == 3
+    assert out["anchor"] == "2025-01-01"
     assert (Path(out["run_dir"]) / "resources.ndjson").exists()
     assert (Path(out["run_dir"]) / "prompt.txt").read_text() == "Two patients"
 

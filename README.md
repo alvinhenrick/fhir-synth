@@ -132,7 +132,8 @@ Skills are also served through the [MCP skills extension](https://github.com/mod
 (`skills/list`, `skills/get`, `skill://` resources) for clients that support it. The tools are the fallback
 for clients that don't.
 
-**Skills**: 20 built-in, from `patient-variation` and `vitals-and-labs` to `claims-eob`, `sdoh` and `empi`.
+**Skills**: 21 built-in, from `patient-variation` and `vitals-and-labs` to `claims-eob`, `sdoh` and `empi`.
+`patient-story` writes one patient's history to load onto a patient who already exists elsewhere.
 Each is a folder with a `SKILL.md`. Add your own with `--skills-dir`.
 
 **CLI**
@@ -155,7 +156,7 @@ Exit code is non-zero when a run fails, so `fhir-synth run` drops into CI as is.
 runs/brave-phoenix/
   generator.py        the script that produced this data
   resources.ndjson    one resource per line (Bulk Data style)
-  run.json            ok, stage, problems, counts, determinism, code hash, seconds
+  run.json            ok, stage, problems, counts, determinism, anchor, code hash, seconds
   bundles/            with --bundles: one transaction Bundle per patient, PUT Type/id
 ```
 
