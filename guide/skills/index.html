@@ -969,6 +969,10 @@ writing a generator. The format follows <a href="https://agentskills.io">agentsk
 <td><code>empi</code></td>
 <td>One person across several EMRs: Person → Patient links</td>
 </tr>
+<tr>
+<td><code>patient-story</code></td>
+<td>One patient's history around a placeholder Patient, to load onto a patient who already exists in another system: one Patient, no Person, every reference inside the set, full dates on or before <code>ANCHOR</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="writing-your-own">Writing your own<a class="headerlink" href="#writing-your-own" title="Permanent link">&para;</a></h2>
@@ -1041,13 +1045,19 @@ names them instead:</p>
 <td><code>clinical-notes</code></td>
 <td>there are no notes; a note lacks text, a LOINC type, a date or an encounter; a note has no answer key (<code>context.related</code>); no condition or medication request names a note's encounter; a visit's notes mention fewer than 90% of the conditions and medication requests recorded at it</td>
 </tr>
+<tr>
+<td><code>story</code></td>
+<td><code>patient-story</code></td>
+<td>there isn't exactly one Patient; there is a Person; a date is a year or year-month, or after the generator's <code>ANCHOR</code>; the generator declares no <code>ANCHOR</code>; the Patient's name appears outside a name element (notes, narrative, other text) other than a reference's display; a resource id appears outside its <code>id</code> and references; a value is <code>[]</code>, <code>{}</code> or <code>""</code></td>
+</tr>
 </tbody>
 </table>
 <p><code>generate</code> runs the checks of the skills it chose and feeds failures back to the model; if
 attempts run out, it keeps the valid data and lists them in <code>probe_problems</code>. With an agent,
 <code>list_skills</code> shows each skill's <code>checks</code>, and the agent passes them to <code>run_generator</code>
 (or <code>fhir-synth run --check notes</code>). The checks are code in <code>fhir_synth.validation.skill_checks</code>;
-a name that isn't there logs a warning and is skipped.</p>
+a name that isn't there logs a warning and is skipped. Besides the resources, a check gets the
+run's context: the generator's <code>ANCHOR</code>, which <code>story</code> compares dates against.</p>
 <p>Load them with <code>--skills-dir</code> on <code>mcp</code>, <code>skills</code> or <code>generate</code>. Write codes you have checked
 against the code system. A wrong code in a skill turns into a wrong code in every generator
 that reads it.</p>
