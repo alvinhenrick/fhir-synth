@@ -2,6 +2,19 @@
 
 <!-- version list -->
 
+## v2.12.0 (2026-12-16)
+
+### Documentation
+
+- V2.11.3 eval results
+  ([`c4475f6`](https://github.com/alvinhenrick/fhir-synth/commit/c4475f6ee3b738238be726dd069c640171de1f22))
+
+### Features
+
+- Patient-story skill, its story check, and the generator's ANCHOR in run output
+  ([`fd64120`](https://github.com/alvinhenrick/fhir-synth/commit/fd641209db3497529f3defff752c3cc66544cdc9))
+
+
 ## v2.11.3 (2026-12-15)
 
 ### Bug Fixes
