@@ -206,9 +206,9 @@ validate(resources)  # {"ok": ..., "errors": [...], "us_core_compliance": ...}
 
 ## How well does it work?
 
-`eval/` has 27 cases with checkable expectations: diabetes labs, Medicare claims, pediatric
-immunizations, longitudinal COPD, care teams, clinical notes with an answer key, and population
-mixes scored against published prevalence and lab-control figures. A run passes only if it's
+`eval/` has 28 cases with checkable expectations: diabetes labs, Medicare claims, pediatric
+immunizations, longitudinal COPD, care teams, clinical notes with an answer key, a patient story
+to load onto an existing patient, and population mixes scored against published prevalence and lab-control figures. A run passes only if it's
 valid, deterministic, on request, clinically consistent (ages, event order, trajectories), holds
 up at 500–1,000 patients, and, where the case has them, matches the population figures and has
 notes that agree with the coded data.

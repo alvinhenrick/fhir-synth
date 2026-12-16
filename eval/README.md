@@ -1,6 +1,6 @@
 # fhir-synth eval
 
-27 cases in `cases.yaml`, built on [Pydantic Evals](https://ai.pydantic.dev/evals/): each case
+28 cases in `cases.yaml`, built on [Pydantic Evals](https://ai.pydantic.dev/evals/): each case
 is a `Case`, the arm is the task, and the scores are evaluators.
 
 - **valid**: the run passes fhir-synth's own validation: models, references, terminology
@@ -17,6 +17,10 @@ is a `Case`, the arm is the task, and the scores are evaluators.
 - **notes**: on clinical-note cases, the notes agree with the coded data, mention the
   encounter's conditions and medications, carry a complete answer key, and don't all read
   the same (`notes.py`).
+- **story**: on the patient-story case, the run passes the package's `story` check: one
+  placeholder Patient, no Person, full dates on or before `ANCHOR`, the name only in
+  Patient.name, ids only as ids and references, nothing empty. Scored at the requested n,
+  whether or not `generate` chose the patient-story skill.
 - **plausible** (optional, `--judge MODEL`): an LLM judge reads one sampled patient per case.
   It's advisory only: judges drift, so it never gates anything.
 
@@ -34,8 +38,8 @@ python eval/run_eval.py --arm generate --model deepseek/deepseek-chat
 
 Each case runs 3 times (`--repeat 3`, the default), because the model writes a different
 generator every time and one run hides that. A run *passes* when every gate does: valid,
-deterministic, adherence and realism 1.0, holds at scale, and fidelity and notes 1.0 where
-the case has them. `summarize.py` reports runs passed and the cases that passed every run.
+deterministic, adherence and realism 1.0, holds at scale, and fidelity, notes and story 1.0
+where the case has them. `summarize.py` reports runs passed and the cases that passed every run.
 Each run's generator is kept as `results/generate/<case>/gen-<k>.py`.
 
 **host**: a coding agent (Claude Code, Codex, Cursor, ...) writes the generator using

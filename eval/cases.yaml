@@ -3,6 +3,7 @@
 #   types    — resource types that must appear at least once
 #   codes    — groups of acceptable codes; each group must be hit by at least one
 #              Coding anywhere in the output. "E11*" means prefix match.
+#   story    — the run must pass the package's `story` check (patient-story skill), scored at n.
 cases:
   - id: t2dm-a1c
     prompt: "5 patients with type 2 diabetes, each with 3 HbA1c observations over the past year"
@@ -287,3 +288,16 @@ cases:
       - {type: Condition}
       - {type: DocumentReference}
     notes: true
+
+  - id: patient-story
+    prompt: "A story to load onto a test patient we already have: about a year of primary care for newly diagnosed type 2 diabetes, with the HbA1c results, the medication started, the clinic and the doctor, and a progress note for the latest visit"
+    n: 1
+    types: [Patient, Organization, Practitioner, Encounter, Condition, Observation, MedicationRequest, DocumentReference]
+    codes: [["44054006", "E11*"], ["4548-4"], ["11506-3"]]
+    per_patient:
+      - {type: Condition, codes: ["44054006", "E11*"]}
+      - {type: Observation, codes: ["4548-4"], min: 2}
+      - {type: Encounter, min: 2}
+      - {type: MedicationRequest}
+      - {type: DocumentReference, codes: ["11506-3"]}
+    story: true

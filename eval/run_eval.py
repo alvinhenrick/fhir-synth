@@ -45,7 +45,7 @@ from pydantic_evals.evaluators import (  # noqa: E402
     Evaluator,
     EvaluatorContext,
 )
-from score import run_passed, score  # noqa: E402
+from score import run_passed, score, story  # noqa: E402
 
 from fhir_synth.runner import RunReport, run_generator  # noqa: E402
 
@@ -174,6 +174,8 @@ def make_task(arm: str, model: str, cases: dict[str, dict[str, Any]], args: argp
             row["attempt_history"] = list(_history) if arm == "generate" else []
             if case.get("notes"):
                 row.update(notes(report.resources) if report.ok else {"notes": 0.0})
+            if case.get("story"):
+                row.update(story(report) if report.ok else {"story": 0.0})
             if not report.ok:
                 row["error"] = "; ".join(report.problems)[:300]
             elif not args.no_scale:

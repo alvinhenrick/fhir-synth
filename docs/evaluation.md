@@ -24,6 +24,7 @@ passes only when every gate holds:
 | **scales** | The same generator, rerun at 500 or 1,000 patients, still passes. |
 | **fidelity** | Where the request leaves the population unspecified, the 1,000-patient run matches published figures: Census age × sex mix, NHIS diagnosed prevalence by age band, NHANES HbA1c control. A gap counts only beyond 3 standard errors. |
 | **notes** | On clinical-note cases, notes agree with the coded data, mention the encounter's conditions and medications, carry a complete answer key, and don't all read the same. |
+| **story** | On the patient-story case, the run passes the `story` check: one placeholder Patient, no Person, full dates on or before `ANCHOR`, the name only in Patient.name, ids only as ids and references, nothing empty. |
 
 Every reference value in
 [`reference.yaml`](https://github.com/alvinhenrick/fhir-synth/blob/main/eval/reference.yaml)
@@ -52,8 +53,8 @@ Runs before 2.9 were scored without these checks; the results below say which is
 
 ## The cases
 
-27 requests in
-[`cases.yaml`](https://github.com/alvinhenrick/fhir-synth/blob/main/eval/cases.yaml), in four
+28 requests in
+[`cases.yaml`](https://github.com/alvinhenrick/fhir-synth/blob/main/eval/cases.yaml), in five
 groups:
 
 - **Clinical scenarios (14).** Diabetes labs, hypertension meds, pediatric immunizations,
@@ -67,6 +68,9 @@ groups:
   control, so the generator has to get them from the skills' reference tables.
 - **Clinical notes (3).** Diabetes progress notes, ED admission and discharge notes, and notes
   written for NLP testing with an answer key.
+- **Patient story (1).** A year of diabetes care around one placeholder patient, to load onto
+  a test patient who already exists elsewhere. Added in 2.12, after the runs below: their
+  totals are out of 27 cases.
 
 ## Two ways to author
 

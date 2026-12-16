@@ -28,7 +28,7 @@ def gates_failed(r: dict) -> list[str]:
     out = [] if r.get("deterministic") else ["deterministic"]
     out += [k for k in ("adherence", "realism") if r.get(k, 0.0) < 1.0]
     out += ["scales"] if r.get("scale_ok") is False else []
-    return out + [k for k in ("fidelity", "notes") if r.get(k, 1.0) < 1.0]
+    return out + [k for k in ("fidelity", "notes", "story") if r.get(k, 1.0) < 1.0]
 
 
 def main() -> None:
@@ -121,6 +121,9 @@ def main() -> None:
                     print(f"- {tag} notes {check}: {r['notes_detail'].get(check, '')[:160]}")
             if "fidelity" in failed:
                 print(f"- {tag} fidelity: {', '.join(r.get('fidelity_failed', []))}")
+            if "story" in failed:
+                for problem in r.get("story_problems", []):
+                    print(f"- {tag} story: {problem[:160]}")
             if "adherence" in failed and r.get("missing_types"):
                 print(f"- {tag} missing types: {', '.join(r['missing_types'])}")
 
