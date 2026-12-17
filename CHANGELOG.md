@@ -2,6 +2,24 @@
 
 <!-- version list -->
 
+## v2.12.1 (2026-12-17)
+
+### Bug Fixes
+
+- **notes**: A clinician's name is not another patient's
+  ([`997bbc2`](https://github.com/alvinhenrick/fhir-synth/commit/997bbc2206ba71d5e0b93cee1863f1a5e2bbf6a3))
+
+### Chores
+
+- **eval**: Add a patient-story case, scored by the story check
+  ([`3a96e1e`](https://github.com/alvinhenrick/fhir-synth/commit/3a96e1e8ad8c8d5e476bf23928074b5d9de38b8c))
+
+### Documentation
+
+- V2.12.0 eval results
+  ([`0831a9c`](https://github.com/alvinhenrick/fhir-synth/commit/0831a9c1be49346239ad144fd0a02d555b42bcaf))
+
+
 ## v2.12.0 (2026-12-16)
 
 ### Documentation
