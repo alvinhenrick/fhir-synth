@@ -69,8 +69,8 @@ groups:
 - **Clinical notes (3).** Diabetes progress notes, ED admission and discharge notes, and notes
   written for NLP testing with an answer key.
 - **Patient story (1).** A year of diabetes care around one placeholder patient, to load onto
-  a test patient who already exists elsewhere. Added in 2.12, after the runs below: their
-  totals are out of 27 cases.
+  a test patient who already exists elsewhere. Added in 2.12: runs before v2.12.0 are out of
+  27 cases.
 
 ## Two ways to author
 
@@ -97,6 +97,7 @@ Under these checks, December 14, 2026:
 | Headless loop, v2.9.2 | DeepSeek (`deepseek-chat`) | 60/81 (74%) | 13/27 | $0.37 |
 | Headless loop, v2.11.1 | DeepSeek (`deepseek-chat`) | 63/81 (78%) | 13/27 | $0.36 |
 | Headless loop, v2.11.3 | DeepSeek (`deepseek-chat`) | 68/81 (84%) | 17/27 | $0.68 |
+| Headless loop, v2.12.0 | DeepSeek (`deepseek-chat`) | 70/84 (83%) | 17/28 | $0.47 |
 
 The v2.9.2 run scored 55/81 as it ran. Six failures were the eval's own bugs, fixed in 2.9.3: the
 500-patient rerun scaled fixed counts as proportions ("5 of them have died" became exactly 125
@@ -158,6 +159,21 @@ which doesn't account for it. The eval records dollars, not tokens, so it can't 
 whether the prompt, the reply or DeepSeek's prompt cache changed. Treat the cost column as
 unexplained until it does.
 
+**v2.12.0** adds the patient-story skill and its case. On the 27 cases it shares with v2.11.3
+it passes the same 68 of 81, with 17 cases passing every run: nothing in 2.12 touches a cohort
+request, and the cases that moved (t2dm-a1c up two, copd-trajectory down one) are inside the
+swing. The new case passed 2 of 3. `generate` chose the patient-story skill every time, and
+the third run passed the story check too, then failed at 500 patients: its notes say "Seen by
+Dr. William Harris", and with 500 generated patients one of them had that name, which the
+note gate reads as a note naming another patient. That's the gate mistaking a clinician for a
+patient, not the story.
+
+The run finished in two parts: the DeepSeek account ran out of credit after 17 cases, and the
+other 11 were rerun once it was topped up. Cost came back down to $0.47 for 84 runs, with
+calls per run unchanged (2.5): each call cost about $0.0022, against $0.0035 for v2.11.3 and
+$0.0018 for v2.11.1, with prompts that only grew. That points at DeepSeek's side (pricing or
+prompt caching) rather than fhir-synth, but without token counts it stays a guess.
+
 Earlier runs, under the cohort-level checks, December 11–12:
 
 | Author | Model | Runs passed | Cases passing every run | Cost per full run |
@@ -189,15 +205,17 @@ references or dates, and no run needed its references repaired. In v2.11.1, 30 f
 were rejected; model-class errors, the biggest group before, dropped to 2 of the 27 with a
 recorded reason.
 
-**What still fails most** (v2.11.3):
+**What still fails most** (v2.12.0):
 
-- **Clinical notes.** 4 of the 13 failures. A note names a symptom its answer key leaves out,
-  notes read too much alike, a recall miss, and one generator ran out of operations at 500
-  patients.
-- **Per-patient rules at 500 patients.** `t2dm-a1c` fails on 2 and 6 patients out of 500, and
-  one `peds-immunizations` run leaves 35 of 491 children without a due vaccine.
-- **Trajectories.** `copd-trajectory` and `t2dm-longitudinal` each have one run where 6 of 10
-  patients don't move the required way.
+- **Fixed counts.** "5 of them have died" and "5 pregnant women" came back as 0 in three runs
+  (`deceased-elderly` once, `prenatal` twice).
+- **Notes.** 5 of the 14 failures: an invented SNOMED code that survived three tries, a recall
+  miss, two runs that ended invalid, and the clinician-named-like-a-patient case above.
+- **Per-patient rules and population mix at scale.** 36 of 475 children without a due vaccine,
+  56 of 1,000 diabetes patients without a medication, and one US-adults run off the age mix
+  and hypertension prevalence.
+- **Trajectories.** Two `copd-trajectory` runs with 5 and 8 of 10 patients off the required
+  direction.
 
 `summarize.py` prints every miss with its reason, and the generator that caused it is kept for
 replay.
