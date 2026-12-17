@@ -156,6 +156,22 @@ def test_namesake_is_not_another_patient() -> None:
     assert check_notes(res) == []
 
 
+def test_clinician_sharing_a_patients_name_is_not_another_patient() -> None:
+    res = _cohort()
+    pid1 = _doc(res, 1)["subject"]["reference"].split("/")[1]
+    _rename(res, pid1, "William", "Harris")
+    _set_text(res, "Seen by Dr. William Harris.\n" + _get_text(res))
+    assert "identity" in _categories(res)  # no such clinician: it names Patient/pid1
+    res.append(
+        {
+            "resourceType": "Practitioner",
+            "id": "dr-harris",
+            "name": [{"family": "Harris", "given": ["William"], "prefix": ["Dr."]}],
+        }
+    )
+    assert check_notes(res) == []
+
+
 def test_other_name_must_match_whole_words() -> None:
     res = _cohort()
     pid1 = _doc(res, 1)["subject"]["reference"].split("/")[1]

@@ -6,7 +6,8 @@ not matters of style:
 - structure:  text that doesn't decode; an encounter that belongs to another patient; a note
               dated outside its encounter (discharge notes may trail by 2 days)
 - identity:   a stated age or sex ("62-year-old female", "62 yo F") that doesn't match the
-              Patient at the note date; another patient's full name in the text
+              Patient at the note date; another patient's full name in the text (unless a
+              Practitioner in the output has that name: "Dr. William Harris" is the clinician)
 - numbers:    a value written next to a known analyte (HbA1c 7.4%, BP 132/84, HR, weight, BMI,
               eGFR, LDL, SpO2) that matches none of the patient's Observations dated on or
               before the note. Goals and thresholds ("goal <7%") are skipped
@@ -211,6 +212,9 @@ def note_problems(resources: list[Resource]) -> list[tuple[str, str, str]]:
         if r.get("resourceType") == "Observation" and (pid := patient_of(r)):
             obs_by_pt.setdefault(pid, []).append(r)
     names = {pid: _full_names(p) for pid, p in patients.items()}
+    clinicians = {
+        n for r in resources if r.get("resourceType") == "Practitioner" for n in _full_names(r)
+    }
     in_encounter: dict[str, list[Resource]] = {}
     for r in resources:
         if r.get("resourceType") in ("Condition", "MedicationRequest"):
@@ -267,7 +271,9 @@ def note_problems(resources: list[Resource]) -> list[tuple[str, str, str]]:
             g = patient.get("gender")
             if (g == "male" and sex_s in FEMALE) or (g == "female" and sex_s in MALE):
                 add("identity", f"says {sex_s!r}; the patient's gender is {g}")
-        own = set(names[pid])  # a namesake in a big cohort is still this patient's own name
+        # a namesake in a big cohort is still this patient's own name, and a clinician's name
+        # is the clinician's even when a generated patient shares it
+        own = set(names[pid]) | clinicians
         for other, full in names.items():
             hit = next(
                 (
