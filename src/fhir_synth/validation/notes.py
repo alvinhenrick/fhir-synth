@@ -23,8 +23,6 @@ Whether a note mentions everything it should, and how varied notes are, are qual
 questions; the eval measures those (eval/notes.py).
 """
 
-from __future__ import annotations
-
 import base64
 import re
 from datetime import date, datetime, timedelta

@@ -8,8 +8,6 @@ Requires the `llm` extra (`litellm`). Any LiteLLM model string works,
 including Bedrock/Vertex/Azure via their standard environment variables.
 """
 
-from __future__ import annotations
-
 import json
 import re
 from dataclasses import dataclass, field

@@ -1,7 +1,5 @@
 """Grouping, bundles, NDJSON and meta stamping."""
 
-from __future__ import annotations
-
 from pathlib import Path
 
 from fhir_synth.output import (

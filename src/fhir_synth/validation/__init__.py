@@ -1,8 +1,6 @@
 """Validate FHIR resources: model validity, references, terminology, timeline, plausibility, notes,
 US Core."""
 
-from __future__ import annotations
-
 from typing import Any
 
 from fhir_synth.validation.fhir import (

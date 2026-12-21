@@ -4,8 +4,6 @@ Each check takes the resources and its params from cases.yaml and returns (passe
 `temporal` runs on every case; the rest only where a case lists them.
 """
 
-from __future__ import annotations
-
 from collections import defaultdict
 from datetime import date, datetime
 from typing import Any

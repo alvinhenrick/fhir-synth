@@ -1,7 +1,5 @@
 """The runner rejects events outside the patient's life and periods that run backwards."""
 
-from __future__ import annotations
-
 from typing import Any
 
 from fhir_synth.validation import check_timeline, validate

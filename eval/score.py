@@ -11,8 +11,6 @@ Two independent axes:
               not generate() chose the patient-story skill.
 """
 
-from __future__ import annotations
-
 from typing import Any
 
 from realism import patient_contract, realism

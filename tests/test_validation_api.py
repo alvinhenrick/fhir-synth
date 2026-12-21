@@ -1,7 +1,5 @@
 """The compact validate() report and payload parsing."""
 
-from __future__ import annotations
-
 import json
 
 from fhir_synth.validation import parse_payload, validate

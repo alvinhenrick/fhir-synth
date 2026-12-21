@@ -8,8 +8,6 @@ run" counts cases that passed all of theirs, which is what a user running it onc
 on. Rows written before batches existed count as a batch of one.
 """
 
-from __future__ import annotations
-
 import json
 import sys
 from collections import defaultdict

@@ -11,8 +11,6 @@ at n=20 would swamp everything. Tolerances are tied to the standard error, so a 
 only when the gap is bigger than chance explains.
 """
 
-from __future__ import annotations
-
 import math
 from functools import cache
 from pathlib import Path

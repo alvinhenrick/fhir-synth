@@ -1,8 +1,6 @@
 """The population block agents copy (references/population.md) must match the eval's
 reference values, run in the sandbox, and produce data that passes the fidelity checks."""
 
-from __future__ import annotations
-
 import random
 import re
 import sys

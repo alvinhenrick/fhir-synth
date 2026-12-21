@@ -1,7 +1,5 @@
 """Fidelity checks: a cohort drawn from the reference passes; skewed cohorts fail the right check."""
 
-from __future__ import annotations
-
 import random
 import sys
 from datetime import date

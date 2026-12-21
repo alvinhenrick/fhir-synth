@@ -1,7 +1,5 @@
 """Executor protocol, result type and backend factory."""
 
-from __future__ import annotations
-
 import enum
 import json
 from dataclasses import dataclass, field

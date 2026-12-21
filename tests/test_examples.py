@@ -1,7 +1,5 @@
 """What a first user runs works: the example generators and `fhir-synth --version`."""
 
-from __future__ import annotations
-
 from pathlib import Path
 
 import pytest

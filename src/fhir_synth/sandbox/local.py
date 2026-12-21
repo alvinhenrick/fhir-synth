@@ -5,8 +5,6 @@ network or process access. A guardrail against accidents, not a security
 boundary against a hostile author — use the docker backend for that.
 """
 
-from __future__ import annotations
-
 import ast
 import re
 from collections.abc import Callable

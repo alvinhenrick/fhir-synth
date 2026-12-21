@@ -1,7 +1,5 @@
 """The fhir-synth skill's contract example is code models copy: it has to run and pass."""
 
-from __future__ import annotations
-
 import re
 from pathlib import Path
 

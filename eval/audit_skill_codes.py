@@ -11,8 +11,6 @@ what the skill says. Run this after editing a skill:
 Uses tx.fhir.org (HL7's public FHIR terminology server), read-only. Only codes are sent.
 """
 
-from __future__ import annotations
-
 import argparse
 import json
 import re

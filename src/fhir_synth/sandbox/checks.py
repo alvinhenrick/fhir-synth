@@ -6,8 +6,6 @@ Fast, deterministic feedback for the author (human or agent): syntax, the
 not here.
 """
 
-from __future__ import annotations
-
 import ast
 import importlib.util
 import re

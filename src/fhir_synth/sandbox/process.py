@@ -4,8 +4,6 @@ No import allowlist, full speed. For generator scripts you have reviewed and
 committed — e.g. replaying one at n=50_000. Never for fresh LLM output.
 """
 
-from __future__ import annotations
-
 import subprocess
 import sys
 

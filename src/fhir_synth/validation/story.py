@@ -10,8 +10,6 @@ Whether every reference resolves is the runner's own gate (reference repair and 
 so it isn't repeated here.
 """
 
-from __future__ import annotations
-
 import base64
 import binascii
 import re

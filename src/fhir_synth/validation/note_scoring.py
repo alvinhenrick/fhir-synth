@@ -22,8 +22,6 @@ Text matching can't judge whether a note asserts something false ("no diabetes" 
 provisional until baselines exist.
 """
 
-from __future__ import annotations
-
 import re
 from dataclasses import dataclass
 from typing import Any

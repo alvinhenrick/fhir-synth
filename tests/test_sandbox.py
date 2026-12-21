@@ -1,7 +1,5 @@
 """Static checks and execution backends."""
 
-from __future__ import annotations
-
 import pytest
 
 from fhir_synth.sandbox import check_script, fix_common_imports, get_executor, strip_future_imports

@@ -8,8 +8,6 @@ fhir-synth generate "10 diabetic patients" --model <litellm-model>   # needs [ll
 fhir-synth mcp                             # MCP server over stdio
 """
 
-from __future__ import annotations
-
 import json
 import sys
 from pathlib import Path

@@ -6,8 +6,6 @@ runner rejects it like any other invalid data. Dates are compared at the coarser
 precisions: an onset of "1970" isn't before a birthDate of "1970-06-01".
 """
 
-from __future__ import annotations
-
 from typing import Any
 
 Resource = dict[str, Any]
