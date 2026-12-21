@@ -925,7 +925,7 @@ rerun it with a different <code>n</code> or <code>seed</code> whenever you need 
 <li><strong>Reproducible.</strong> Same <code>n</code> and <code>seed</code> give the same bytes. Bugs found against the data can be replayed.</li>
 <li><strong>Reviewable.</strong> A 150-line script is easier to check than 10,000 JSON resources.</li>
 <li><strong>Cheap at scale.</strong> The LLM is involved once. Going from 10 patients to 10,000 is a rerun.</li>
-<li><strong>Typed.</strong> Resources are built with <a href="https://github.com/nazrulworld/fhir.resources"><code>fhir.resources</code></a> models, so a wrong field fails while the generator runs.</li>
+<li><strong>Validated.</strong> Every resource is checked against its <a href="https://github.com/nazrulworld/fhir.resources"><code>fhir.resources</code></a> model, and every bad field is reported with its path.</li>
 </ul>
 <h2 id="how-well-does-it-work">How well does it work?<a class="headerlink" href="#how-well-does-it-work" title="Permanent link">&para;</a></h2>
 <p>The repo's <a href="https://github.com/alvinhenrick/fhir-synth/tree/main/eval"><code>eval/</code></a> has 28 cases
@@ -937,7 +937,8 @@ deterministic, on request, clinically consistent (ages, event order, trajectorie
 at 500–1,000 patients, and, where the case has them, matches the population figures and has
 notes that agree with the coded data.</p>
 <ul>
-<li><strong>A coding agent with the skills</strong> (Claude Sonnet): every case passes.</li>
+<li><strong>A coding agent with the skills</strong> (Claude Sonnet in Claude Code): passed all 27 cases it was
+  run on, one run each (December 2026). The patient-story case hasn't been run this way yet.</li>
 <li><strong>The headless loop</strong> (DeepSeek, 3 runs per case): under the patient-level checks added
   in 2.9, 70 of 84 runs pass (83%) as of 2.12.0, with 17 of 28 cases passing all three.
   Fixed counts and clinical notes fail most often.</li>

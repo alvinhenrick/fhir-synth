@@ -1044,7 +1044,8 @@ reasoning. fhir-synth brings FHIR knowledge and a strict judge. No LLM runs insi
 <li><code>n</code> is the number of patients (or the top-level entity the request is about).</li>
 <li>All randomness comes from <code>random.Random(seed)</code> and a seeded Faker. IDs come from that RNG, and dates
   from a fixed anchor.</li>
-<li>Resources are built with <code>fhir.resources</code> models and returned as plain dicts.</li>
+<li>Resources are written as plain FHIR JSON dicts; the runner validates each against its
+  <code>fhir.resources</code> model.</li>
 </ul>
 <h2 id="components">Components<a class="headerlink" href="#components" title="Permanent link">&para;</a></h2>
 <table>
@@ -1065,7 +1066,7 @@ reasoning. fhir-synth brings FHIR knowledge and a strict judge. No LLM runs insi
 </tr>
 <tr>
 <td><strong>Runner</strong></td>
-<td>The judge: checks, runs, checks determinism, repairs references, validates</td>
+<td>The judge: checks, runs, checks determinism, repairs references, validates, runs any skill checks asked for</td>
 </tr>
 <tr>
 <td><strong>Sandbox</strong></td>
@@ -1089,8 +1090,8 @@ reasoning. fhir-synth brings FHIR knowledge and a strict judge. No LLM runs insi
 all agree on what "ok" means.</p>
 <h2 id="the-runner">The runner<a class="headerlink" href="#the-runner" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart LR
-    G["gen.py"] --&gt; C["checks"] --&gt; E["execute&lt;br/&gt;n, seed"] --&gt; D["execute again&lt;br/&gt;same digest?"] --&gt; V["repair refs&lt;br/&gt;validate"] --&gt; OK(["ok: true&lt;br/&gt;write run dir"])
-    C &amp; E &amp; D &amp; V -- fail --&gt; F(["ok: false&lt;br/&gt;stage + problems"])
+    G["gen.py"] --&gt; C["checks"] --&gt; E["execute&lt;br/&gt;n, seed"] --&gt; D["execute again&lt;br/&gt;same digest?"] --&gt; V["repair refs&lt;br/&gt;validate"] --&gt; S["skill checks&lt;br/&gt;if asked"] --&gt; OK(["ok: true&lt;br/&gt;write run dir"])
+    C &amp; E &amp; D &amp; V &amp; S -- fail --&gt; F(["ok: false&lt;br/&gt;stage + problems"])
     F -. "agent fixes, reruns" .-&gt; G</code></pre>
 <p>A failure reports the stage it stopped at and a list of problems, each written so the agent can fix
 it without guessing: the line, what's wrong, and what to use instead. Determinism is enforced twice.
@@ -1147,10 +1148,16 @@ It isn't a security boundary against a hostile author. Use <code>docker</code> f
 </ul>
 <h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
 <ul>
+<li>Nothing checks the data against the request. The runner judges validity and consistency; whether
+  the data has the mix or trajectory asked for is only measured by the eval, with hand-written
+  checks. Model-written checks were tried and failed good data about half the time
+  (<code>design/skill-checks.md</code>).</li>
 <li>Terminology checks are offline: they reject codes that can't be right, not real codes used for the
   wrong concept.</li>
+<li>Plausibility only covers the codes and units in its tables, and note checks match text; neither
+  judges clinical correctness.</li>
 <li>US Core coverage is advisory.</li>
-<li>R4B and STU3.</li>
+<li>R4B and STU3; no R5.</li>
 </ul>
 
 
