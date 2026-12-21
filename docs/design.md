@@ -36,7 +36,8 @@ def generate_resources(n: int = 10, seed: int = 0) -> list[dict]: ...
 - `n` is the number of patients (or the top-level entity the request is about).
 - All randomness comes from `random.Random(seed)` and a seeded Faker. IDs come from that RNG, and dates
   from a fixed anchor.
-- Resources are built with `fhir.resources` models and returned as plain dicts.
+- Resources are written as plain FHIR JSON dicts; the runner validates each against its
+  `fhir.resources` model.
 
 ## Components
 
@@ -44,7 +45,7 @@ def generate_resources(n: int = 10, seed: int = 0) -> list[dict]: ...
 |---|---|
 | **Skills** | Markdown knowledge the agent reads: the `fhir-synth` meta-skill (workflow, contract, FHIR traps) plus domain skills (labs, meds, claims, SDOH, EMPI, ...) |
 | **Spec** | Field names, types, cardinality and exact import paths for any resource type |
-| **Runner** | The judge: checks, runs, checks determinism, repairs references, validates |
+| **Runner** | The judge: checks, runs, checks determinism, repairs references, validates, runs any skill checks asked for |
 | **Sandbox** | Where generator code runs |
 | **Validation** | Model validity, reference integrity, offline terminology (required value sets, LOINC/SNOMED/NPI check digits, code formats), a timeline check (nothing before birth or after death), plausibility (values outside physiological limits, systolic below diastolic, sex- or age-impossible codes, an observation dated before its encounter), and clinical notes that contradict the coded data. US Core coverage and plausibility warnings are reported but advisory |
 | **Output** | NDJSON, optional per-patient transaction Bundles, and `run.json` |
@@ -57,8 +58,8 @@ all agree on what "ok" means.
 
 ```mermaid
 flowchart LR
-    G["gen.py"] --> C["checks"] --> E["execute<br/>n, seed"] --> D["execute again<br/>same digest?"] --> V["repair refs<br/>validate"] --> OK(["ok: true<br/>write run dir"])
-    C & E & D & V -- fail --> F(["ok: false<br/>stage + problems"])
+    G["gen.py"] --> C["checks"] --> E["execute<br/>n, seed"] --> D["execute again<br/>same digest?"] --> V["repair refs<br/>validate"] --> S["skill checks<br/>if asked"] --> OK(["ok: true<br/>write run dir"])
+    C & E & D & V & S -- fail --> F(["ok: false<br/>stage + problems"])
     F -. "agent fixes, reruns" .-> G
 ```
 
@@ -101,7 +102,13 @@ It isn't a security boundary against a hostile author. Use `docker` for that.
 
 ## Limits
 
+- Nothing checks the data against the request. The runner judges validity and consistency; whether
+  the data has the mix or trajectory asked for is only measured by the eval, with hand-written
+  checks. Model-written checks were tried and failed good data about half the time
+  (`design/skill-checks.md`).
 - Terminology checks are offline: they reject codes that can't be right, not real codes used for the
   wrong concept.
+- Plausibility only covers the codes and units in its tables, and note checks match text; neither
+  judges clinical correctness.
 - US Core coverage is advisory.
-- R4B and STU3.
+- R4B and STU3; no R5.

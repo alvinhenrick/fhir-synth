@@ -106,7 +106,7 @@ def generate_resources(n: int = 10, seed: int = 0) -> list[dict]:
     rng = random.Random(seed)
     fake = Faker(); fake.seed_instance(seed)
     ...
-    return [resource.model_dump(exclude_none=True, mode="json") for resource in out]
+    return resources  # plain FHIR JSON dicts: {"resourceType": "Patient", "id": ..., ...}
 ```
 
 Same `n` and `seed` → identical output. That rules out `uuid4()`, `datetime.now()`, the global `random`
@@ -114,8 +114,9 @@ module and Faker's relative-date helpers. Use `uuid.UUID(int=rng.getrandbits(128
 anchor date instead. `fhir-synth run` enforces this twice: a static check catches the common mistakes
 with a fix hint, and a second execution catches the rest.
 
-Resources are built with [`fhir.resources`](https://github.com/nazrulworld/fhir.resources) Pydantic models,
-so type errors surface while the generator runs, not when you load the data.
+Resources are plain dicts. fhir-synth validates every one against its
+[`fhir.resources`](https://github.com/nazrulworld/fhir.resources) model after the run and reports every
+bad field with its path, so the agent fixes them all in one pass instead of one per attempt.
 
 ## What's in the box
 
@@ -125,7 +126,7 @@ so type errors surface while the generator runs, not when you load the data.
 |---|---|
 | `list_skills`, `get_skill` | Clinical knowledge: codes, distributions, FHIR traps |
 | `fhir_spec` | Fields, types, cardinality and import paths for resource types |
-| `run_generator` | Check, run twice, repair references, validate, write a run dir |
+| `run_generator` | Check, run twice, repair references, validate, run any skill checks asked for, write a run dir |
 | `validate_fhir` | Validate any FHIR JSON, Bundle or NDJSON you already have |
 
 Skills are also served through the [MCP skills extension](https://github.com/modelcontextprotocol/ext-skills)
@@ -139,7 +140,8 @@ Each is a folder with a `SKILL.md`. Add your own with `--skills-dir`.
 **CLI**
 
 ```bash
-fhir-synth run SCRIPT [-n N] [--seed S] [--out DIR] [--bundles] [--meta meta.yaml] [-e local|docker|process]
+fhir-synth run SCRIPT [-n N] [--seed S] [-v R4B|STU3] [--out DIR] [--bundles] [--meta meta.yaml]
+                      [-e local|docker|process] [--check notes|story] [--prompt TEXT] [--sample K]
 fhir-synth validate PATH              # JSON, Bundle or NDJSON
 fhir-synth spec Encounter Observation # what fhir_spec returns
 fhir-synth skills [NAME]              # list, or print one
@@ -213,7 +215,8 @@ valid, deterministic, on request, clinically consistent (ages, event order, traj
 up at 500–1,000 patients, and, where the case has them, matches the population figures and has
 notes that agree with the coded data.
 
-- **A coding agent with the skills** (Claude Sonnet): every case passes.
+- **A coding agent with the skills** (Claude Sonnet in Claude Code): passed all 27 cases it was
+  run on, one run each (December 2026). The patient-story case hasn't been run this way yet.
 - **The headless loop** (DeepSeek, 3 runs per case): under the patient-level checks added
   in 2.9, 70 of 84 runs pass (83%) as of 2.12.0, with 17 of 28 cases passing all three.
   Fixed counts and clinical notes fail most often.
@@ -223,11 +226,23 @@ and what the numbers don't tell you, and [eval/README.md](eval/README.md) for ho
 
 ## Limits worth knowing
 
-- Terminology checks are offline. They catch codes that can't be right (bad LOINC/SNOMED/NPI check
-  digits, malformed ICD-10/RxNorm/CVX/CPT, `code` fields outside their required value set), but a
-  real code used for the wrong concept still passes. There's no terminology server.
+- **Nothing checks the data against your request.** Every run is checked for valid FHIR, codes,
+  plausible values, dates in order and notes that agree with the coded data. Whether it has the
+  30% with CKD or the falling HbA1c you asked for isn't checked at run time; only the eval does
+  that, with checks written by hand. (Checks written by a model from the request failed good
+  data about half the time; see `design/skill-checks.md`.) Put the numbers you care about in the
+  request and look at the output.
+- **Terminology checks are offline.** They catch codes that can't be right (bad LOINC/SNOMED/NPI
+  check digits, malformed ICD-10/RxNorm/CVX/CPT, `code` fields outside their required value set),
+  but a real code used for the wrong concept still passes. The code tables in the built-in skills
+  are verified against a terminology server; a generator can still use codes that aren't in them.
+- **Plausibility covers what it has data for.** Values outside physiological limits, wrong units,
+  sex-specific codes on the wrong sex and similar are rejected, but only for the codes and units
+  in its tables. Passing means nothing it knows how to check is wrong.
+- **Note checks match text.** They catch a wrong value, age, sex or another patient's name in a
+  note; they don't judge whether the note is clinically right.
 - US Core compliance is reported but advisory.
-- R4B and STU3 only.
+- R4B and STU3 only; no R5.
 
 ## Development
 

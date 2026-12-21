@@ -28,7 +28,7 @@ No LLM runs inside fhir-synth unless you ask for one ([headless mode](guide/head
 - **Reproducible.** Same `n` and `seed` give the same bytes. Bugs found against the data can be replayed.
 - **Reviewable.** A 150-line script is easier to check than 10,000 JSON resources.
 - **Cheap at scale.** The LLM is involved once. Going from 10 patients to 10,000 is a rerun.
-- **Typed.** Resources are built with [`fhir.resources`](https://github.com/nazrulworld/fhir.resources) models, so a wrong field fails while the generator runs.
+- **Validated.** Every resource is checked against its [`fhir.resources`](https://github.com/nazrulworld/fhir.resources) model, and every bad field is reported with its path.
 
 ## How well does it work?
 
@@ -41,7 +41,8 @@ deterministic, on request, clinically consistent (ages, event order, trajectorie
 at 500–1,000 patients, and, where the case has them, matches the population figures and has
 notes that agree with the coded data.
 
-- **A coding agent with the skills** (Claude Sonnet): every case passes.
+- **A coding agent with the skills** (Claude Sonnet in Claude Code): passed all 27 cases it was
+  run on, one run each (December 2026). The patient-story case hasn't been run this way yet.
 - **The headless loop** (DeepSeek, 3 runs per case): under the patient-level checks added
   in 2.9, 70 of 84 runs pass (83%) as of 2.12.0, with 17 of 28 cases passing all three.
   Fixed counts and clinical notes fail most often.

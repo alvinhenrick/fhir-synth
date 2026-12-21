@@ -7,16 +7,18 @@ from fhir_synth import run_generator, validate
 from fhir_synth.runner import write_run
 
 code = Path("gen.py").read_text()
-report = run_generator(code, n=100, seed=1, executor="local", meta={"source": "http://example.org"})
+report = run_generator(code, n=100, seed=1, executor="local", meta={"source": "http://example.org"},
+                       checks=["notes"])  # optional skill checks
 
 report.ok                 # bool
-report.stage              # checks | execute | determinism | validate | done
+report.stage              # checks | execute | determinism | validate | skill checks | done
 report.problems           # list[str], each actionable
 report.resources          # list[dict]
 report.validation         # {"ok", "resource_counts", "errors", "us_core_compliance", ...}
 report.deterministic      # True, False, or None if the check was skipped
+report.anchor             # the generator's ANCHOR as "YYYY-MM-DD", or None
 
-write_run(report, code, Path("runs/cohort"), bundles=True)
+write_run(report, code, Path("runs/cohort"), bundles=True, prompt="the request, if you have it")
 
 validate(resources)       # same summary shape for any list of resource dicts
 ```
