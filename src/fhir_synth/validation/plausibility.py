@@ -11,8 +11,6 @@ and units missing from the data files aren't checked: passing means nothing we k
 is wrong, not that the record is plausible. See design/plausibility-gate.md.
 """
 
-from __future__ import annotations
-
 import csv
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field

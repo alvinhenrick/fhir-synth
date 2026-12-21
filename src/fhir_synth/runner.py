@@ -7,8 +7,6 @@ This is the one operation every surface (CLI, MCP, headless `generate`) shares.
 No LLM involved.
 """
 
-from __future__ import annotations
-
 import hashlib
 import json
 import time

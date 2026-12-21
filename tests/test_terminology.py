@@ -1,7 +1,5 @@
 """Offline terminology checks: real codes pass, invented ones fail, with fixes in the message."""
 
-from __future__ import annotations
-
 import pytest
 
 from fhir_synth.runner import run_generator

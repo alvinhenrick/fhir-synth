@@ -6,8 +6,6 @@ running daemon. The image (python-slim + fhir.resources + faker + dateutil) is
 built once on first use.
 """
 
-from __future__ import annotations
-
 import shutil
 import subprocess
 from importlib.metadata import version

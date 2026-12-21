@@ -1,7 +1,5 @@
 """Shape and write generated resources: meta stamping, NDJSON, per-patient bundles."""
 
-from __future__ import annotations
-
 import json
 from collections import defaultdict, deque
 from collections.abc import Iterator

@@ -12,8 +12,6 @@ Skills are served three ways, same content:
 Run with `fhir-synth mcp` (see `fhir-synth mcp --help` for flags).
 """
 
-from __future__ import annotations
-
 import hashlib
 import json
 import mimetypes

@@ -21,8 +21,6 @@ against eval/reference.yaml), n=500 otherwise. The generator is the product, so 
 hold up at scale.
 """
 
-from __future__ import annotations
-
 import argparse
 import json
 import sys

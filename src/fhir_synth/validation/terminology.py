@@ -12,8 +12,6 @@ What this can't do: tell a real-but-wrong code (a valid LOINC for the wrong test
 one. That needs a terminology server or per-case expectations.
 """
 
-from __future__ import annotations
-
 import re
 from collections.abc import Callable, Iterator
 from typing import Any

@@ -1,7 +1,5 @@
 """Skill checks: a skill's own rules, run when the skill is in use (design/skill-checks.md)."""
 
-from __future__ import annotations
-
 import logging
 
 import pytest

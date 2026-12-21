@@ -19,8 +19,6 @@ plainly that a per-patient rule holds for every patient, so "about 30% have X" i
 check.
 """
 
-from __future__ import annotations
-
 import argparse
 import json
 import sys

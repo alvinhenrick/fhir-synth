@@ -10,8 +10,6 @@ generators that pass at seed 0 and fail at another seed. No model is called. The
 go to results/multiseed.json.
 """
 
-from __future__ import annotations
-
 import argparse
 import json
 import sys

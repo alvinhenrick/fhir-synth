@@ -1,7 +1,5 @@
 """Shared fixtures: a known-good generator script that follows the v2 contract."""
 
-from __future__ import annotations
-
 import pytest
 
 GOOD_GENERATOR = """

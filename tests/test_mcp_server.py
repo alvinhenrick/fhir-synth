@@ -1,7 +1,5 @@
 """MCP server over the real protocol, in-process."""
 
-from __future__ import annotations
-
 import asyncio
 import hashlib
 import json

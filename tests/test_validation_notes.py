@@ -1,7 +1,5 @@
 """The runner flags notes that contradict the coded data, and leaves everything else alone."""
 
-from __future__ import annotations
-
 import base64
 import sys
 from pathlib import Path

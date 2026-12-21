@@ -1,8 +1,6 @@
 """Offline guard on codes written in the skills: every LOINC code has a valid check digit.
 Meaning and activity need a terminology server: eval/audit_skill_codes.py."""
 
-from __future__ import annotations
-
 import re
 from pathlib import Path
 

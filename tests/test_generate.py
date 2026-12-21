@@ -1,7 +1,5 @@
 """Headless generation loop with a scripted fake LLM (no network)."""
 
-from __future__ import annotations
-
 import json
 from typing import Any
 

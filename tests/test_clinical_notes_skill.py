@@ -1,7 +1,5 @@
 """The clinical-notes skill's pattern runs in the sandbox and produces notes the eval accepts."""
 
-from __future__ import annotations
-
 import re
 import sys
 from pathlib import Path

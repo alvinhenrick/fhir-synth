@@ -1,7 +1,5 @@
 """Note consistency checks: consistent, varied notes pass; each kind of disagreement fails its check."""
 
-from __future__ import annotations
-
 import base64
 import copy
 import random

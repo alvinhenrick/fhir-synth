@@ -13,8 +13,6 @@ the run passes. Skills only name checks, so this signature is internal: adding a
 CheckContext gives every check more to go on without changing any of them.
 """
 
-from __future__ import annotations
-
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import Any

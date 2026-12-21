@@ -1,7 +1,5 @@
 """The care-team skill's CareTeam example validates, and a CarePlan points at it by reference."""
 
-from __future__ import annotations
-
 import re
 from pathlib import Path
 from typing import Any

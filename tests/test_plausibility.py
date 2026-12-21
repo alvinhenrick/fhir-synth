@@ -1,7 +1,5 @@
 """Plausibility checks: values and codes that can't be true for their patient."""
 
-from __future__ import annotations
-
 from importlib.resources import files
 from typing import Any
 

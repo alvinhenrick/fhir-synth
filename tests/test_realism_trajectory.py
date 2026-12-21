@@ -1,7 +1,5 @@
 """The eval's trajectory check: one series per code, and no data is a failure."""
 
-from __future__ import annotations
-
 import sys
 from pathlib import Path
 
