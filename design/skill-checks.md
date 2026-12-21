@@ -40,7 +40,11 @@ Goals:
 
 Non-goals:
 - A general rules engine, or checks written by the model. The contract experiment showed
-  model-written checks fail good data about half the time.
+  model-written checks fail good data about half the time. Version 2 (2026-12-20: two scorer
+  gaps fixed, codes limited to the skills' tables, clearer per-patient wording) still agreed
+  with the hand-written checks on only 48 of 90 runs. Most misses named one exact code where
+  valid data used another for the same concept; hand checks accept a group (prefixes plus
+  alternatives), which a model doesn't do reliably.
 - Judging whether a note is clinically right ("no diabetes" vs "diabetes"). Text matching
   can't; that stays with the plausibility judge.
 - Checks for other skills now. The mechanism allows them; each needs its own evidence first.
