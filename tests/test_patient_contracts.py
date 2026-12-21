@@ -167,3 +167,30 @@ def test_min_age_months_exempts_children_not_yet_due() -> None:
     res.append(child("missed", "2019-01-01"))
     ok, detail = patient_contract(res, dict(rule, min_age_months=15))
     assert not ok and "1/2" in detail
+
+
+def test_patient_rule_counts_the_patient_itself() -> None:
+    from realism import patient_contract
+
+    assert patient_contract(patients(), {"type": "Patient", "min": 1})[0]
+    assert not patient_contract(patients(), {"type": "Patient", "min": 2})[0]
+
+
+def test_date_rules_read_each_types_own_date() -> None:
+    from realism import patient_contract
+
+    def visit(pid: str, start: str) -> dict:
+        return {
+            "resourceType": "Encounter",
+            "id": f"{pid}-{start}",
+            "subject": {"reference": f"Patient/{pid}"},
+            "period": {"start": start},
+        }
+
+    res = patients() + [visit(p, d) for p in ("a", "b") for d in ("2024-01-02", "2024-07-01")]
+    rule = {"type": "Encounter", "min": 2, "distinct_dates": True, "within_days": 365}
+    assert patient_contract(res, rule)[0]
+    res.append(visit("a", "2024-07-01"))  # same day twice
+    assert not patient_contract(res, rule)[0]
+    res[-1] = visit("a", "2022-01-01")  # outside the window
+    assert not patient_contract(res, rule)[0]

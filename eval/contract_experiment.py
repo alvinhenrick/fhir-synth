@@ -10,7 +10,13 @@ quote isn't in the request is dropped, so the contract can't invent requirements
 Then every kept headless generator (results/generate/<case>/gen-*.py) is run once and scored
 twice: with the hand-written checks and with the model's. The question is how often the two
 verdicts agree, and where they don't, which side was wrong. Results go to
-results/contract-experiment.json.
+results/contract-experiment-v2.json.
+
+Version 2 (version 1 agreed on 35 of 85 runs, every disagreement a model check failing good
+data): codes must come from the built-in skills' own code tables, which the model is given; a
+check naming any other code is dropped, like one with a missing quote. And the prompt says
+plainly that a per-patient rule holds for every patient, so "about 30% have X" is a cohort
+check.
 """
 
 from __future__ import annotations
@@ -26,6 +32,7 @@ import yaml
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 
+from audit_skill_codes import codes_in_skills  # noqa: E402
 from notes import notes  # noqa: E402
 from score import run_passed, score  # noqa: E402
 
@@ -37,8 +44,16 @@ the code that generates the data. Write only checks the request states or direct
 don't add requirements it doesn't make. Every check carries "quote": the exact words of the
 request it comes from.
 
-Codes are lists; a trailing * matches a prefix (ICD-10-CM "E11*"). Use standard codes: SNOMED CT
-and ICD-10-CM for conditions, LOINC for observations and note types, CVX for vaccines.
+Codes are lists of bare codes, never with the system name ("44054006", not "SNOMED CT 44054006").
+Use only codes from the code list at the end; a check with any other code is thrown away. A
+trailing * matches a prefix (ICD-10-CM "E11*") and must be a prefix of a listed code. When no
+listed code fits, leave codes out: a rule on the resource type alone is better than a guess.
+
+per_patient rules hold for EVERY patient. Use them only for what every patient has: "each",
+"every", "all", or what defines the cohort ("patients with asthma": each has asthma). When the
+request says only some patients have something ("about 30%", "2 of them", "every hypertensive
+patient has", "some", "a representative sample"), write a realism check (proportion,
+count_with_condition, each_has with a condition), never a per_patient rule.
 
 Return one JSON object:
 {"per_patient": [...], "realism": [...]}
@@ -79,9 +94,38 @@ def extract_json(text: str) -> dict[str, Any] | None:
     return obj if isinstance(obj, dict) else None
 
 
+def code_list() -> tuple[str, set[str]]:
+    """The skills' codes, one per line with the line it came from, and the bare codes."""
+    found = codes_in_skills()
+    lines = [
+        f"{system} {code}: {line[:100]}" for (system, code), (_, line) in sorted(found.items())
+    ]
+    return "\n".join(lines), {code for _, code in found}
+
+
+CODES, ALLOWED = code_list()
+
+
+def unknown_codes(check: dict[str, Any]) -> list[str]:
+    """Codes in *check* that aren't in the skills' tables (a prefix* must start one)."""
+    bad = []
+    for key in ("codes", "condition"):
+        for c in check.get(key) or []:
+            c = str(c)
+            ok = any(a.startswith(c[:-1]) for a in ALLOWED) if c.endswith("*") else c in ALLOWED
+            if not ok:
+                bad.append(c)
+    return bad
+
+
 def write_contract(model: str, case: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
-    """Ask *model* for the case's checks; drop any whose quote isn't in the request."""
-    reply = _complete(model, SYSTEM, f"Request ({case['n']} patients): {case['prompt']}")
+    """Ask *model* for the case's checks; drop any whose quote isn't in the request or that
+    names a code the skills don't list."""
+    reply = _complete(
+        model,
+        f"{SYSTEM}\nCode list:\n{CODES}",
+        f"Request ({case['n']} patients): {case['prompt']}",
+    )
     raw = extract_json(reply) or {}
     prompt = case["prompt"].lower()
     kept: dict[str, Any] = {"per_patient": [], "realism": []}
@@ -91,10 +135,12 @@ def write_contract(model: str, case: dict[str, Any]) -> tuple[dict[str, Any], li
             if not isinstance(check, dict):
                 continue
             quote = str(check.pop("quote", "")).lower().strip(" .\"'")
-            if quote and quote in prompt:
-                kept[key].append(check)
-            else:
+            if not (quote and quote in prompt):
                 dropped.append(f"{key}: {json.dumps(check)} (quote {quote!r})")
+            elif bad := unknown_codes(check):
+                dropped.append(f"{key}: {json.dumps(check)} (codes not in the skills: {bad})")
+            else:
+                kept[key].append(check)
     return kept, dropped
 
 
@@ -133,7 +179,7 @@ def main() -> None:
     for case in cases:
         if args.only and case["id"] not in args.only:
             continue
-        cache = HERE / "results" / "contracts" / f"{case['id']}.json"
+        cache = HERE / "results" / "contracts-v2" / f"{case['id']}.json"
         if cache.exists():
             contract, dropped = json.loads(cache.read_text())
         else:
@@ -159,7 +205,7 @@ def main() -> None:
         print(f"{case['id']}: {len(contract['per_patient'])} per-patient, "
               f"{len(contract['realism'])} realism, {len(dropped)} dropped", flush=True)  # fmt: skip
     print(f"\nagreement {agree}/{total}")
-    (HERE / "results" / "contract-experiment.json").write_text(json.dumps(out, indent=1))
+    (HERE / "results" / "contract-experiment-v2.json").write_text(json.dumps(out, indent=1))
 
 
 if __name__ == "__main__":

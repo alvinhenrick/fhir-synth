@@ -43,6 +43,19 @@ def _dates(r: dict[str, Any]) -> list[date]:
     return [d for d in out if d]
 
 
+def _when(r: dict[str, Any]) -> Any:
+    """The date a record happened: an Observation's effective time, an Encounter's start, a
+    prescription's authoredOn, and so on. None when it has none."""
+    for f in ("effectiveDateTime", "authoredOn", "occurrenceDateTime", "performedDateTime",
+              "onsetDateTime", "recordedDate", "date", "issued"):  # fmt: skip
+        if r.get(f):
+            return r[f]
+    for f in _PERIOD_FIELDS:
+        if start := (r.get(f) or {}).get("start"):
+            return start
+    return None
+
+
 def _patient_of(r: dict[str, Any]) -> str | None:
     for f in _SUBJECT_FIELDS:
         ref = (r.get(f) or {}).get("reference", "")
@@ -86,6 +99,9 @@ def _patients(res: Resources) -> dict[str, dict[str, Any]]:
 
 def _by_patient(res: Resources, rtype: str) -> dict[str, Resources]:
     out: dict[str, Resources] = defaultdict(list)
+    if rtype == "Patient":  # a Patient has no subject: it is its own record
+        out.update({pid: [p] for pid, p in _patients(res).items()})
+        return out
     for r in res:
         if r.get("resourceType") == rtype and (pid := _patient_of(r)):
             out[pid].append(r)
@@ -297,10 +313,7 @@ def patient_contract(res: Resources, rule: dict[str, Any]) -> tuple[bool, str]:
             len(records) == rule["count"] if "count" in rule else len(records) >= rule.get("min", 1)
         )
         if anchor or rule.get("distinct_dates"):
-            dates = [
-                r.get("effectiveDateTime") or (r.get("effectivePeriod") or {}).get("start")
-                for r in records
-            ]
+            dates = [_when(r) for r in records]
             days = [_d(d) for d in dates if isinstance(d, str) and len(d) >= 10]
             if len(days) != len(records) or None in days:
                 ok = False
