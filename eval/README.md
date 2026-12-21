@@ -3,7 +3,8 @@
 28 cases in `cases.yaml`, built on [Pydantic Evals](https://ai.pydantic.dev/evals/): each case
 is a `Case`, the arm is the task, and the scores are evaluators.
 
-- **valid**: the run passes fhir-synth's own validation: models, references, terminology
+- **valid**: the run passes fhir-synth's own validation: models, references, terminology,
+  timeline, plausibility and note consistency
 - **deterministic**: two runs with the same seed give the same output
 - **adherence**: right patient count, requested resource types, requested codes
 - **realism**: the data behaves like the request: prevalence within range, per-patient
@@ -57,6 +58,12 @@ the same result; measuring the host arm's variance means briefing fresh agents a
 python eval/run_eval.py --arm host --model <agent-and-model>
 python eval/summarize.py
 ```
+
+## Contract experiment
+
+`contract_experiment.py` asks whether a model can write a case's checks from the prompt alone,
+and scores the kept generators with both sets. It doesn't gate anything; the result (no, not
+yet) is in `design/skill-checks.md`.
 
 ## Known limits
 

@@ -10,7 +10,6 @@ import random
 import uuid
 
 from faker import Faker
-from fhir.resources.R4B.patient import Patient
 
 ANCHOR = datetime(2025, 1, 1, tzinfo=timezone.utc)
 
@@ -23,10 +22,12 @@ def generate_resources(n: int = 10, seed: int = 0) -> list[dict]:
     def new_id() -> str:
         return str(uuid.UUID(int=rng.getrandbits(128), version=4))
 
-    out = []
+    resources: list[dict] = []
     for _ in range(n):
-        out.append(Patient(id=new_id(), gender=rng.choice(["male", "female"]), ...))
-    return [r.model_dump(exclude_none=True, mode="json") for r in out]
+        resources.append(
+            {"resourceType": "Patient", "id": new_id(), "gender": rng.choice(["male", "female"])}
+        )
+    return resources
 ```
 
 Rules:
@@ -35,7 +36,9 @@ Rules:
 - Same `n` and `seed` must give identical output. Use `rng` and `fake` only, never the
   global `random`, `uuid4()`, `datetime.now()`, `date.today()` or Faker's relative-date
   helpers. Derive dates from a fixed `ANCHOR`.
-- Return plain dicts, via `model_dump(exclude_none=True, mode="json")`.
+- Return plain FHIR JSON dicts. fhir-synth validates each against its `fhir.resources` model
+  after the run and reports every bad field with its path. Model objects still work if you
+  `.model_dump(exclude_none=True, mode="json")` them, but they stop at the first bad field.
 
 The full guidance the agent reads, including FHIR field-name traps and the sandbox import
 list, is the built-in `fhir-synth` skill: `fhir-synth skills fhir-synth`.
@@ -53,8 +56,8 @@ The pipeline, and the `stage` a failure reports:
 
 ```mermaid
 flowchart LR
-    G["gen.py"] --> C["checks"] --> E["execute<br/>n, seed"] --> D["execute again<br/>same digest?"] --> V["repair refs<br/>validate"] --> OK(["ok: true<br/>write run dir"])
-    C & E & D & V -- fail --> F(["ok: false<br/>stage + problems"])
+    G["gen.py"] --> C["checks"] --> E["execute<br/>n, seed"] --> D["execute again<br/>same digest?"] --> V["repair refs<br/>validate"] --> S["skill checks<br/>if asked"] --> OK(["ok: true<br/>write run dir"])
+    C & E & D & V & S -- fail --> F(["ok: false<br/>stage + problems"])
     F -. "agent fixes, reruns" .-> G
 ```
 
@@ -112,6 +115,7 @@ the eval, not enforced here. See the `clinical-notes` skill.
 ```
 runs/brave-phoenix/
   generator.py        the exact script
+  prompt.txt          with --prompt: the request it was written for
   resources.ndjson    one resource per line
   run.json            ok, stage, problems, validation summary, deterministic,
                       code_sha256, n, seed, anchor, seconds
