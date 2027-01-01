@@ -115,6 +115,33 @@ def test_prompt_preview_and_offline_replay(tmp_path: Path, good_generator: str) 
     assert (first / "resources.ndjson").read_bytes() == (replay / "resources.ndjson").read_bytes()
 
 
+def test_run_command_reruns_at_200_patients(tmp_path: Path) -> None:
+    from typer.testing import CliRunner
+
+    from fhir_synth.cli import app
+
+    # Fine for 150 patients; past that it adds a made-up SNOMED code.
+    script = tmp_path / "gen.py"
+    script.write_text(
+        "def generate_resources(n: int = 3, seed: int = 0) -> list[dict]:\n"
+        "    out = [{'resourceType': 'Patient', 'id': f'p{i}', 'gender': 'male',\n"
+        "            'birthDate': '1970-01-01'} for i in range(n)]\n"
+        "    if n > 150:\n"
+        "        out.append({'resourceType': 'Condition', 'id': 'c',\n"
+        "                    'subject': {'reference': 'Patient/p0'},\n"
+        "                    'code': {'coding': [{'system': 'http://snomed.info/sct',\n"
+        "                                         'code': '85221008'}]}})\n"
+        "    return out\n"
+    )
+    base = ["run", str(script), "-n", "5", "--out", str(tmp_path / "out")]
+    result = CliRunner().invoke(app, base)
+    assert result.exit_code == 1
+    out = json.loads(result.stdout)
+    assert "n=200, seed=1 (it passed with n=5, seed=0)" in out["stage"]
+    assert any("85221008" in p for p in out["problems"]) and "run_dir" in out
+    assert CliRunner().invoke(app, [*base, "--probe-n", "0"]).exit_code == 0
+
+
 def test_non_json_value_is_a_problem_not_a_crash() -> None:
     code = (
         "import datetime\n"

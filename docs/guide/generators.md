@@ -49,15 +49,15 @@ list, is the built-in `fhir-synth` skill: `fhir-synth skills fhir-synth`.
 fhir-synth run gen.py [-n N] [--seed S] [-v R4B|STU3] [-e local|docker|process]
                       [--out DIR] [--bundles] [--meta meta.yaml]
                       [--no-determinism-check] [--timeout SECONDS]
-                      [--check NAME ...]
+                      [--check NAME ...] [--probe-n N]
 ```
 
 The pipeline, and the `stage` a failure reports:
 
 ```mermaid
 flowchart LR
-    G["gen.py"] --> C["checks"] --> E["execute<br/>n, seed"] --> D["execute again<br/>same digest?"] --> V["repair refs<br/>validate"] --> S["skill checks<br/>if asked"] --> OK(["ok: true<br/>write run dir"])
-    C & E & D & V & S -- fail --> F(["ok: false<br/>stage + problems"])
+    G["gen.py"] --> C["checks"] --> E["execute<br/>n, seed"] --> D["execute again<br/>same digest?"] --> V["repair refs<br/>validate"] --> S["skill checks<br/>if asked"] --> P["rerun at 200<br/>seed + 1"] --> OK(["ok: true<br/>write run dir"])
+    C & E & D & V & S & P -- fail --> F(["ok: false<br/>stage + problems"])
     F -. "agent fixes, reruns" .-> G
 ```
 
@@ -68,6 +68,7 @@ flowchart LR
 | `determinism` | Run again; fail if the output digest differs |
 | `validate` | Repair dangling references; validate every resource against its model, reference integrity, the offline terminology checks, the timeline check, the plausibility checks and the note checks. US Core gaps and plausibility warnings are reported but don't fail the run |
 | `skill checks` | Only with `--check`: the named checks of the skills the generator follows, e.g. `--check notes` for clinical-notes (every note has an encounter and an answer key, and mentions what was recorded at its visit). See [skill checks](skills.md#checks) |
+| rerun | A run below `--probe-n` patients (default 200) that passed runs again at that size with `seed + 1`, without the determinism check. Code in a branch only some patients reach, such as an empty list or a made-up code, passes a small run and fails a big one. Its failure reports the stage it reached there, e.g. `stage 'execute' when run with n=200, seed=1 (it passed with n=15, seed=0)`, and the data asked for is still written. `--probe-n 0` turns it off |
 | `done` | Write the run directory |
 
 Exit code is 1 on failure, so it works in CI.
