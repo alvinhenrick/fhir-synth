@@ -2,6 +2,30 @@
 
 <!-- version list -->
 
+## v2.12.2 (2027-01-01)
+
+### Bug Fixes
+
+- **mcp**: Rerun run_generator at 200 patients; add pregnancy glucose codes
+  ([`197ce8b`](https://github.com/alvinhenrick/fhir-synth/commit/197ce8b23ae6691b0560ab4a209f3e2265e09265))
+
+### Chores
+
+- Drop `from __future__ import annotations`
+  ([`d3130ba`](https://github.com/alvinhenrick/fhir-synth/commit/d3130ba1cc4b486e941fd4eaeff5846ffe73e3ba))
+
+- **eval**: Automate the host arm over MCP; add three patient-story cases
+  ([`317217d`](https://github.com/alvinhenrick/fhir-synth/commit/317217d74cbd39e1fb44bd68d31a668211ac1947))
+
+- **eval**: Fix two per-patient scorer gaps; contract experiment v2
+  ([`46943d1`](https://github.com/alvinhenrick/fhir-synth/commit/46943d1fdf53a9a28ffbf06e6403c6ac80f12842))
+
+### Documentation
+
+- Bring the README and docs up to date
+  ([`d70f6e4`](https://github.com/alvinhenrick/fhir-synth/commit/d70f6e47e3517d977ce2d0a4e13f9151a3cad040))
+
+
 ## v2.12.1 (2026-12-17)
 
 ### Bug Fixes
