@@ -82,9 +82,17 @@ def run(
         list[str] | None,
         typer.Option(help="Skill check to run (repeatable), e.g. --check notes."),
     ] = None,
+    probe_n: Annotated[
+        int,
+        typer.Option(min=0, help="Rerun a pass at this many patients, seed + 1. 0 = off."),
+    ] = 200,
 ) -> None:
-    """Check, run and validate a generator script; write NDJSON. Exit 1 if not ok."""
-    from fhir_synth.runner import run_generator, write_run
+    """Check, run and validate a generator script; write NDJSON. Exit 1 if not ok.
+
+    A run below --probe-n patients that passes is run again at --probe-n with seed + 1,
+    because code in a branch only some patients reach fails only in bigger runs.
+    """
+    from fhir_synth.runner import probe_at_scale, run_generator, write_run
 
     code = script.read_text()
     report = run_generator(
@@ -99,12 +107,27 @@ def run(
         checks=check,
     )
     summary = report.summary(sample=sample)
+    if report.ok:
+        where, problems = probe_at_scale(
+            code,
+            report,
+            n=n,
+            seed=seed,
+            probe_n=probe_n,
+            fhir_version=fhir_version,
+            executor=executor,
+            meta=_load_meta(meta),
+            timeout=timeout,
+        )
+        if problems:
+            summary.update(ok=False, stage=f"{where} (it passed with n={n}, seed={seed})")
+            summary["problems"] = problems
     if report.resources:
         summary["run_dir"] = str(
             write_run(report, code, out or create_run_dir(), bundles=bundles, prompt=prompt)
         )
     _emit(summary)
-    raise typer.Exit(0 if report.ok else 1)
+    raise typer.Exit(0 if summary["ok"] else 1)
 
 
 @app.command()

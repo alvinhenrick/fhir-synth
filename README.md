@@ -142,6 +142,7 @@ Each is a folder with a `SKILL.md`. Add your own with `--skills-dir`.
 ```bash
 fhir-synth run SCRIPT [-n N] [--seed S] [-v R4B|STU3] [--out DIR] [--bundles] [--meta meta.yaml]
                       [-e local|docker|process] [--check notes|story] [--prompt TEXT] [--sample K]
+                      [--probe-n N]                # a pass below N (200) reruns at N, seed + 1
 fhir-synth validate PATH              # JSON, Bundle or NDJSON
 fhir-synth spec Encounter Observation # what fhir_spec returns
 fhir-synth skills [NAME]              # list, or print one
