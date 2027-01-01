@@ -126,7 +126,7 @@ bad field with its path, so the agent fixes them all in one pass instead of one 
 |---|---|
 | `list_skills`, `get_skill` | Clinical knowledge: codes, distributions, FHIR traps |
 | `fhir_spec` | Fields, types, cardinality and import paths for resource types |
-| `run_generator` | Check, run twice, repair references, validate, run any skill checks asked for, write a run dir |
+| `run_generator` | Check, run twice, repair references, validate, run any skill checks asked for, rerun at 200 patients, write a run dir |
 | `validate_fhir` | Validate any FHIR JSON, Bundle or NDJSON you already have |
 
 Skills are also served through the [MCP skills extension](https://github.com/modelcontextprotocol/ext-skills)
@@ -208,15 +208,16 @@ validate(resources)  # {"ok": ..., "errors": [...], "us_core_compliance": ...}
 
 ## How well does it work?
 
-`eval/` has 28 cases with checkable expectations: diabetes labs, Medicare claims, pediatric
-immunizations, longitudinal COPD, care teams, clinical notes with an answer key, a patient story
-to load onto an existing patient, and population mixes scored against published prevalence and lab-control figures. A run passes only if it's
+`eval/` has 31 cases with checkable expectations: diabetes labs, Medicare claims, pediatric
+immunizations, longitudinal COPD, care teams, clinical notes with an answer key, patient stories
+(diabetes, pregnancy, a child's asthma flare, a heart failure admission) to load onto an existing patient, and population mixes scored against published prevalence and lab-control figures. A run passes only if it's
 valid, deterministic, on request, clinically consistent (ages, event order, trajectories), holds
 up at 500–1,000 patients, and, where the case has them, matches the population figures and has
 notes that agree with the coded data.
 
-- **A coding agent with the skills** (Claude Sonnet in Claude Code): passed all 27 cases it was
-  run on, one run each (December 2026). The patient-story case hasn't been run this way yet.
+- **A coding agent with the skills** (Claude Sonnet in Claude Code, over MCP, 3 runs per case):
+  93 of 93 runs pass on 31 cases, as of the 200-patient rerun in `run_generator` (December 31,
+  2026). Before that rerun it was 91 of 93.
 - **The headless loop** (DeepSeek, 3 runs per case): under the patient-level checks added
   in 2.9, 70 of 84 runs pass (83%) as of 2.12.0, with 17 of 28 cases passing all three.
   Fixed counts and clinical notes fail most often.

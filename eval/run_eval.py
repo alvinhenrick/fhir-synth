@@ -3,8 +3,8 @@
     # headless: fhir-synth's own LLM loop (needs the llm extra + a key)
     python eval/run_eval.py --arm generate --model deepseek/deepseek-chat
 
-    # host agent: score gen.py files an agent (Claude Code, Codex, ...) wrote to
-    # eval/results/host/<case-id>/gen.py — see eval/README.md for the agent brief
+    # host agent: score the generators an agent wrote to eval/results/host/<case-id>/gen-<k>.py
+    # (eval/run_host.py writes them with Claude Code; eval/README.md has the brief)
     python eval/run_eval.py --arm host --model claude-code-sonnet
 
     # optional: an LLM judge reads one sampled patient per case (advisory, costs tokens)
@@ -14,8 +14,9 @@
 
 Built on Pydantic Evals: each case in cases.yaml is a `Case`, the arm is the task, and the
 scores are evaluators. The headless arm runs each case 3 times (`--repeat`), because the
-model writes a different generator each time; summarize.py reports how many runs pass. A
-host gen.py is scored once: rescoring the same file measures nothing. Every case runs at its own n with seed=0 and the determinism check
+model writes a different generator each time; summarize.py reports how many runs pass. The
+host arm scores gen-1.py to gen-<repeat>.py, one agent session each (a lone gen.py counts as
+run 1). Every case runs at its own n with seed=0 and the determinism check
 on. Then the generator is rerun bigger: n=1,000 for cases with `fidelity` checks (scored
 against eval/reference.yaml), n=500 otherwise. The generator is the product, so it has to
 hold up at scale.
@@ -96,8 +97,11 @@ def run_generate(case: dict[str, Any], model: str, run: int) -> tuple[RunReport,
     return result.report, result.attempts, result.code
 
 
-def run_host(case: dict[str, Any]) -> tuple[RunReport, int, str]:
-    gen = HERE / "results" / "host" / case["id"] / "gen.py"
+def run_host(case: dict[str, Any], run: int) -> tuple[RunReport, int, str]:
+    folder = HERE / "results" / "host" / case["id"]
+    gen = folder / f"gen-{run}.py"
+    if not gen.exists() and run == 1:
+        gen = folder / "gen.py"  # one hand-briefed session, before run_host.py
     if not gen.exists():
         raise RuntimeError(f"agent produced no {gen}")
     code = gen.read_text()
@@ -166,7 +170,7 @@ def make_task(arm: str, model: str, cases: dict[str, dict[str, Any]], args: argp
         }
         try:
             report, attempts, code = (
-                run_generate(case, model, run) if arm == "generate" else run_host(case)
+                run_generate(case, model, run) if arm == "generate" else run_host(case, run)
             )
             row.update(ok=report.ok, stage=report.stage, attempts=attempts, **score(report, case))
             row["attempt_history"] = list(_history) if arm == "generate" else []
@@ -248,7 +252,7 @@ def main() -> None:
     ap.add_argument("--no-scale", action="store_true", help="skip the bigger rerun (and fidelity)")
     ap.add_argument("--judge", default=None, help="pydantic-ai model for the advisory LLM judge")
     ap.add_argument("--concurrency", type=int, default=1, help="cases run at once (host arm)")
-    ap.add_argument("--repeat", type=int, default=3, help="runs per case (headless arm)")
+    ap.add_argument("--repeat", type=int, default=3, help="runs per case")
     args = ap.parse_args()
 
     raw = yaml.safe_load((HERE / "cases.yaml").read_text())["cases"]
@@ -263,8 +267,6 @@ def main() -> None:
     if args.arm == "generate":
         _track_cost()  # one running total, so cost per case needs concurrency 1
         args.concurrency = 1
-    else:
-        args.repeat = 1  # the same gen.py scores the same every time
 
     evaluators: list[Evaluator[CaseInput, Row, Row]] = [Scores()]
     if args.judge:
