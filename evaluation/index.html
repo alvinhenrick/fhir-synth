@@ -783,6 +783,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Results">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#host-claude-sonnet-over-mcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Host: Claude Sonnet over MCP
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#headless-deepseek" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Headless: DeepSeek
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -948,6 +976,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Results">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#host-claude-sonnet-over-mcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Host: Claude Sonnet over MCP
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#headless-deepseek" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Headless: DeepSeek
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1042,7 +1098,7 @@ passes only when every gate holds:</p>
 </tr>
 <tr>
 <td><strong>story</strong></td>
-<td>On the patient-story case, the run passes the <code>story</code> check: one placeholder Patient, no Person, full dates on or before <code>ANCHOR</code>, the name only in Patient.name, ids only as ids and references, nothing empty.</td>
+<td>On the patient-story cases, the run passes the <code>story</code> check: one placeholder Patient, no Person, full dates on or before <code>ANCHOR</code>, the name only in Patient.name, ids only as ids and references, nothing empty.</td>
 </tr>
 </tbody>
 </table>
@@ -1067,7 +1123,7 @@ but still pass. The headless loop sends repairs back to the model as a problem t
 keeps the repaired output only if attempts run out.
 Runs before 2.9 were scored without these checks; the results below say which is which.</p>
 <h2 id="the-cases">The cases<a class="headerlink" href="#the-cases" title="Permanent link">&para;</a></h2>
-<p>28 requests in
+<p>31 requests in
 <a href="https://github.com/alvinhenrick/fhir-synth/blob/main/eval/cases.yaml"><code>cases.yaml</code></a>, in five
 groups:</p>
 <ul>
@@ -1082,19 +1138,69 @@ groups:</p>
   control, so the generator has to get them from the skills' reference tables.</li>
 <li><strong>Clinical notes (3).</strong> Diabetes progress notes, ED admission and discharge notes, and notes
   written for NLP testing with an answer key.</li>
-<li><strong>Patient story (1).</strong> A year of diabetes care around one placeholder patient, to load onto
-  a test patient who already exists elsewhere. Added in 2.12: runs before v2.12.0 are out of
-  27 cases.</li>
+<li><strong>Patient stories (4).</strong> One placeholder patient's history, to load onto a test patient who
+  already exists elsewhere: a year of diabetes care, a first pregnancy through delivery, a
+  9-year-old's asthma flare with an ED visit and follow-up, and a heart failure admission with
+  a discharge summary. The first was added in 2.12 (runs before v2.12.0 are out of 27 cases),
+  the other three after 2.12.1 (runs before then are out of 28).</li>
 </ul>
 <h2 id="two-ways-to-author">Two ways to author<a class="headerlink" href="#two-ways-to-author" title="Permanent link">&para;</a></h2>
-<p><strong>Host.</strong> A coding agent writes the generator with only the CLI and the skills, the way you'd
-use fhir-synth from Claude Code or Codex. Each case gets a fresh session and the same brief:
-start with <code>fhir-synth skills fhir-synth</code>, check with <code>fhir-synth run</code>, stop when it reports
-ok, at most 4 runs. Each generator is scored once.</p>
+<p><strong>Host.</strong> A coding agent writes the generator with the MCP tools and the skills, the way you'd
+use fhir-synth from Claude Code. <code>eval/run_host.py</code> starts a fresh <code>claude -p</code> session per run
+with only the fhir-synth MCP server and file tools, and without your own settings or
+instructions. Every session gets the same brief: start with <code>get_skill("fhir-synth")</code>, check
+with <code>run_generator</code>, stop when it reports ok, at most 4 runs. Each case runs 3 times, and the
+session log records which tools each run called.</p>
 <p><strong>Headless.</strong> fhir-synth's own loop calls a model, runs the generator, feeds problems back,
 and tries again, up to 3 attempts. The model writes a different generator every time, so
 each case runs 3 times and the eval reports both runs passed and cases that passed all three.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<h3 id="host-claude-sonnet-over-mcp">Host: Claude Sonnet over MCP<a class="headerlink" href="#host-claude-sonnet-over-mcp" title="Permanent link">&para;</a></h3>
+<p>December 31, 2026, 31 cases, 3 fresh sessions each:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Runs passed</th>
+<th>Cases passing every run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Before the fixes below</td>
+<td>91/93 (98%)</td>
+<td>29/31</td>
+</tr>
+<tr>
+<td>After</td>
+<td>93/93</td>
+<td>31/31</td>
+</tr>
+</tbody>
+</table>
+<p>All four patient stories passed their story checks on every run. Every session called
+<code>run_generator</code>; five needed a second or third call after it flagged something. A session took
+20 to 100 seconds, notes and stories the longest (two more ran long while the Mac slept), and all 93 came to about $20 at API prices.</p>
+<p>Both failures were real:</p>
+<ul>
+<li><code>prenatal</code> run 3 crashed at 500 patients. A pregnancy earlier than the first visit week left
+  an empty list, and the next line indexed it. The agent had only checked at 15 patients.
+  <code>run_generator</code> now reruns a passing generator at 200 patients with <code>seed + 1</code>, as the
+  headless loop already did; on the failing generator it reports the crash, and on the other
+  two it passes.</li>
+<li><code>story-pregnancy</code> run 1 coded the glucose challenge as <code>14771-0</code>, a fasting glucose in
+  mmol/L, with the display text of <code>1504-0</code>. Every gate passed: the code exists, and nothing
+  compares display text to the code. No skill listed the gestational diabetes screening codes;
+  <code>vitals-and-labs</code> now does. All three fresh runs used <code>1504-0</code>.</li>
+</ul>
+<p>Both cases were rerun with fresh sessions: <code>prenatal</code> passed 3 of 3, <code>story-pregnancy</code> 2 of 3.
+The third failed on the case itself: it coded the pregnancy as SNOMED <code>72892002</code> "Normal
+pregnancy", which the case didn't list, and its last prenatal visit fell on the delivery day,
+which a "visits on distinct dates" rule rejected. Both are clinically fine, so the case now
+accepts that code and drops that rule. The old wrong-glucose generator still fails the case.</p>
+<p>The other 87 runs came from sessions before the 200-patient rerun existed; they passed the
+eval's own 500-patient rerun.</p>
+<h3 id="headless-deepseek">Headless: DeepSeek<a class="headerlink" href="#headless-deepseek" title="Permanent link">&para;</a></h3>
 <p>Version 2.9 changed what a pass means, so its runs aren't comparable with the earlier ones.
 Every patient now has to meet the request, not just the cohort, and the 500-patient rerun
 repeats those checks. A generator that gave one patient three HbA1c results and four patients
@@ -1272,9 +1378,9 @@ prompt caching) rather than fhir-synth, but without token counts it stays a gues
 </thead>
 <tbody>
 <tr>
-<td>Host (Claude Code)</td>
+<td>Host (Claude Code, CLI)</td>
 <td>Claude Sonnet</td>
-<td>27/27</td>
+<td>27/27, one run each</td>
 <td>27/27</td>
 <td>not measured</td>
 </tr>
@@ -1375,8 +1481,9 @@ so a failure can be read and replayed. The host brief and scoring steps are in
 <li><strong>Small samples.</strong> Three runs per case is enough to see a pattern, not to rank two close
   versions. After one fix, a rerun of 7 cases saw a case the fix couldn't touch drop from
   3/3 to 2/3.</li>
-<li><strong>Host variance isn't measured.</strong> Each host generator is scored once. Measuring spread
-  means briefing fresh agents again.</li>
+<li><strong>Host runs are scored against a case set that passed them.</strong> Three runs per case found two
+  real bugs and one case rule of mine that was wrong. 93 of 93 says the path is solid on these
+  31 requests, not that a fourth run couldn't fail.</li>
 <li><strong>Self-graded.</strong> The cases and the realism checks were written by the same project they
   score. The population figures are external; everything else is the author's judgment of
   what a request means.</li>

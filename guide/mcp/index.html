@@ -972,6 +972,11 @@ and what to use instead.</p>
 </table>
 <p><code>run_generator</code> writes to <code>--runs-dir</code>. Pass <code>path</code> when the agent has written the file to
 disk: the run then validates the same file you'll commit.</p>
+<p>A run below 200 patients that passes is run again at 200 with <code>seed + 1</code>, without the
+determinism check. Code in a branch only some patients reach, such as an empty list or a
+made-up code, passes a small run and fails a big one. If the bigger run fails, the result has
+<code>ok: false</code>, a <code>stage</code> naming that run, and its <code>problems</code>; the data you asked for is still
+written to <code>run_dir</code>.</p>
 <h2 id="skills-extension">Skills extension<a class="headerlink" href="#skills-extension" title="Permanent link">&para;</a></h2>
 <p>The server also implements the <a href="https://github.com/modelcontextprotocol/ext-skills">MCP skills extension</a>
 (<code>io.modelcontextprotocol/skills</code>, SEP-2640):</p>
