@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v2.12.3 (2027-01-01)
+
+### Bug Fixes
+
+- **cli**: Rerun fhir-synth run at 200 patients too
+  ([`074a9df`](https://github.com/alvinhenrick/fhir-synth/commit/074a9df3be8d89d25a9f18ae578764375921a3c8))
+
+
 ## v2.12.2 (2027-01-01)
 
 ### Bug Fixes
