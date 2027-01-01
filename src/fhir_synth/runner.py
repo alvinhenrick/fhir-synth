@@ -189,6 +189,37 @@ def run_generator(
     )
 
 
+PROBE_N = 200
+
+
+def _patients(report: RunReport) -> int:
+    return int(report.validation.get("resource_counts", {}).get("Patient", 0))
+
+
+def probe_at_scale(
+    code: str, report: RunReport, *, n: int | None, seed: int, probe_n: int = PROBE_N, **run: Any
+) -> tuple[str, list[str]]:
+    """Run a generator that passed at *n* again at *probe_n* patients and seed + 1.
+
+    Code in a branch only some patients reach, such as a made-up code or an empty list,
+    passes a small run and fails a big one, and a branch can hide behind one seed.
+    Returns where it failed and the problems, or ("", []) when it holds or wasn't needed.
+    """
+    if not probe_n or (n is not None and n >= probe_n):
+        return "", []
+    big = run_generator(code, n=probe_n, seed=seed + 1, check_determinism=False, **run)
+    problems = list(big.problems)
+    if big.ok and n is not None and _patients(report) == n and _patients(big) != probe_n:
+        # n counted patients at the requested size, so it must at probe size too
+        problems.append(
+            f"n={probe_n} produced {_patients(big)} Patient resources; generate "
+            "exactly n (don't cap the count with a fixed list or range)"
+        )
+    if not problems:
+        return "", []
+    return f"stage '{big.stage}' when run with n={probe_n}, seed={seed + 1}", problems
+
+
 def write_run(
     report: RunReport, code: str, out_dir: Path, *, bundles: bool = False, prompt: str | None = None
 ) -> Path:

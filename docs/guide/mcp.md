@@ -44,6 +44,12 @@ and what to use instead.
 `run_generator` writes to `--runs-dir`. Pass `path` when the agent has written the file to
 disk: the run then validates the same file you'll commit.
 
+A run below 200 patients that passes is run again at 200 with `seed + 1`, without the
+determinism check. Code in a branch only some patients reach, such as an empty list or a
+made-up code, passes a small run and fails a big one. If the bigger run fails, the result has
+`ok: false`, a `stage` naming that run, and its `problems`; the data you asked for is still
+written to `run_dir`.
+
 ## Skills extension
 
 The server also implements the [MCP skills extension](https://github.com/modelcontextprotocol/ext-skills)

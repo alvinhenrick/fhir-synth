@@ -138,6 +138,27 @@ def test_run_generator_tool_reports_problems(tmp_path: Path) -> None:
     assert not out["ok"] and out["stage"] == "checks" and "run_dir" not in out
 
 
+# Fine for the first 150 patients; patient 150 onward hits a made-up SNOMED code.
+RARE_BRANCH = """
+def generate_resources(n: int = 3, seed: int = 0) -> list[dict]:
+    out = [{"resourceType": "Patient", "id": f"p{i}", "gender": "male",
+            "birthDate": "1970-01-01"} for i in range(n)]
+    if n > 150:
+        out.append({"resourceType": "Condition", "id": "c", "subject": {"reference": "Patient/p0"},
+                    "code": {"coding": [{"system": "http://snomed.info/sct", "code": "85221008"}]}})
+    return out
+"""
+
+
+def test_run_generator_tool_reruns_at_200_patients(tmp_path: Path) -> None:
+    out = _json(
+        _run(lambda c: c.call_tool("run_generator", {"code": RARE_BRANCH, "n": 5}), tmp_path)
+    )
+    assert not out["ok"] and "n=200, seed=1 (it passed with n=5, seed=0)" in out["stage"]
+    assert any("85221008" in p for p in out["problems"])
+    assert "run_dir" in out  # the data asked for is still written
+
+
 def test_validate_fhir_tool(tmp_path: Path) -> None:
     payload = json.dumps({"resourceType": "Patient", "id": "p", "birthDate": "yesterday"})
     out = _json(_run(lambda c: c.call_tool("validate_fhir", {"payload": payload}), tmp_path))

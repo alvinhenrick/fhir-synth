@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from fhir_synth.runner import RunReport, run_generator
+from fhir_synth.runner import PROBE_N, RunReport, probe_at_scale, run_generator
 from fhir_synth.skills import Skill, SkillLoader
 from fhir_synth.spec import set_fhir_version, spec_summary
 from fhir_synth.validation.skill_checks import CheckContext, run_checks
@@ -59,10 +59,6 @@ def _complete(model: str, system: str, user: str) -> str:
         messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
     )
     return resp.choices[0].message.content or ""
-
-
-def _patients(report: RunReport) -> int:
-    return int(report.validation.get("resource_counts", {}).get("Patient", 0))
 
 
 _OPEN_FENCE = r"```(?:python|py)?\s*\n"
@@ -140,7 +136,7 @@ def generate(
     skill_dirs: list[Path] | None = None,
     max_attempts: int = 3,
     meta: dict[str, Any] | None = None,
-    probe_n: int = 200,
+    probe_n: int = PROBE_N,
 ) -> GenerateResult:
     """Ask *model* for a generator, run it, feed problems back, repeat.
 
@@ -162,7 +158,6 @@ def generate(
     report: RunReport | None = None
     names = [s.name for s in chosen]
     skill_checks = [c for s in chosen for c in s.checks]
-    probe = probe_n if probe_n and (n is None or n < probe_n) else 0
     # The last attempt that passed at n but not at probe_n: kept so a worse retry can't
     # leave the caller with nothing valid.
     fallback: GenerateResult | None = None
@@ -190,28 +185,18 @@ def generate(
             if checked := run_checks(skill_checks, report.resources, context):
                 where.append(f"skill checks ({', '.join(dict.fromkeys(skill_checks))})")
                 late += checked
-            if probe:
-                big = run_generator(
-                    code,
-                    n=probe,
-                    seed=seed + 1,  # another seed too: some branches hide behind one seed
-                    fhir_version=fhir_version,
-                    executor=executor,
-                    meta=meta,
-                    check_determinism=False,
-                )
-                big_problems = list(big.problems)
-                if big.ok and _patients(report) == n and _patients(big) != probe:
-                    # n counted patients at the requested size, so it must at probe size too
-                    big_problems.append(
-                        f"n={probe} produced {_patients(big)} Patient resources; generate "
-                        "exactly n (don't cap the count with a fixed list or range)"
-                    )
-                if big_problems:
-                    where.append(
-                        f"stage '{big.stage}' when run with n={probe}, seed={seed + 1} "
-                        f"(it passed with n={n}, seed={seed})"
-                    )
+            big_stage, big_problems = probe_at_scale(
+                code,
+                report,
+                n=n,
+                seed=seed,
+                probe_n=probe_n,
+                fhir_version=fhir_version,
+                executor=executor,
+                meta=meta,
+            )
+            if big_problems:
+                where.append(f"{big_stage} (it passed with n={n}, seed={seed})")
                 late += big_problems
             if not late:
                 return result(code, report, attempt)
