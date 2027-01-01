@@ -24,7 +24,7 @@ passes only when every gate holds:
 | **scales** | The same generator, rerun at 500 or 1,000 patients, still passes. |
 | **fidelity** | Where the request leaves the population unspecified, the 1,000-patient run matches published figures: Census age × sex mix, NHIS diagnosed prevalence by age band, NHANES HbA1c control. A gap counts only beyond 3 standard errors. |
 | **notes** | On clinical-note cases, notes agree with the coded data, mention the encounter's conditions and medications, carry a complete answer key, and don't all read the same. |
-| **story** | On the patient-story case, the run passes the `story` check: one placeholder Patient, no Person, full dates on or before `ANCHOR`, the name only in Patient.name, ids only as ids and references, nothing empty. |
+| **story** | On the patient-story cases, the run passes the `story` check: one placeholder Patient, no Person, full dates on or before `ANCHOR`, the name only in Patient.name, ids only as ids and references, nothing empty. |
 
 Every reference value in
 [`reference.yaml`](https://github.com/alvinhenrick/fhir-synth/blob/main/eval/reference.yaml)
@@ -53,7 +53,7 @@ Runs before 2.9 were scored without these checks; the results below say which is
 
 ## The cases
 
-28 requests in
+31 requests in
 [`cases.yaml`](https://github.com/alvinhenrick/fhir-synth/blob/main/eval/cases.yaml), in five
 groups:
 
@@ -68,22 +68,62 @@ groups:
   control, so the generator has to get them from the skills' reference tables.
 - **Clinical notes (3).** Diabetes progress notes, ED admission and discharge notes, and notes
   written for NLP testing with an answer key.
-- **Patient story (1).** A year of diabetes care around one placeholder patient, to load onto
-  a test patient who already exists elsewhere. Added in 2.12: runs before v2.12.0 are out of
-  27 cases.
+- **Patient stories (4).** One placeholder patient's history, to load onto a test patient who
+  already exists elsewhere: a year of diabetes care, a first pregnancy through delivery, a
+  9-year-old's asthma flare with an ED visit and follow-up, and a heart failure admission with
+  a discharge summary. The first was added in 2.12 (runs before v2.12.0 are out of 27 cases),
+  the other three after 2.12.1 (runs before then are out of 28).
 
 ## Two ways to author
 
-**Host.** A coding agent writes the generator with only the CLI and the skills, the way you'd
-use fhir-synth from Claude Code or Codex. Each case gets a fresh session and the same brief:
-start with `fhir-synth skills fhir-synth`, check with `fhir-synth run`, stop when it reports
-ok, at most 4 runs. Each generator is scored once.
+**Host.** A coding agent writes the generator with the MCP tools and the skills, the way you'd
+use fhir-synth from Claude Code. `eval/run_host.py` starts a fresh `claude -p` session per run
+with only the fhir-synth MCP server and file tools, and without your own settings or
+instructions. Every session gets the same brief: start with `get_skill("fhir-synth")`, check
+with `run_generator`, stop when it reports ok, at most 4 runs. Each case runs 3 times, and the
+session log records which tools each run called.
 
 **Headless.** fhir-synth's own loop calls a model, runs the generator, feeds problems back,
 and tries again, up to 3 attempts. The model writes a different generator every time, so
 each case runs 3 times and the eval reports both runs passed and cases that passed all three.
 
 ## Results
+
+### Host: Claude Sonnet over MCP
+
+December 31, 2026, 31 cases, 3 fresh sessions each:
+
+| | Runs passed | Cases passing every run |
+|---|---|---|
+| Before the fixes below | 91/93 (98%) | 29/31 |
+| After | 93/93 | 31/31 |
+
+All four patient stories passed their story checks on every run. Every session called
+`run_generator`; five needed a second or third call after it flagged something. A session took
+20 to 100 seconds, notes and stories the longest (two more ran long while the Mac slept), and all 93 came to about $20 at API prices.
+
+Both failures were real:
+
+- `prenatal` run 3 crashed at 500 patients. A pregnancy earlier than the first visit week left
+  an empty list, and the next line indexed it. The agent had only checked at 15 patients.
+  `run_generator` now reruns a passing generator at 200 patients with `seed + 1`, as the
+  headless loop already did; on the failing generator it reports the crash, and on the other
+  two it passes.
+- `story-pregnancy` run 1 coded the glucose challenge as `14771-0`, a fasting glucose in
+  mmol/L, with the display text of `1504-0`. Every gate passed: the code exists, and nothing
+  compares display text to the code. No skill listed the gestational diabetes screening codes;
+  `vitals-and-labs` now does. All three fresh runs used `1504-0`.
+
+Both cases were rerun with fresh sessions: `prenatal` passed 3 of 3, `story-pregnancy` 2 of 3.
+The third failed on the case itself: it coded the pregnancy as SNOMED `72892002` "Normal
+pregnancy", which the case didn't list, and its last prenatal visit fell on the delivery day,
+which a "visits on distinct dates" rule rejected. Both are clinically fine, so the case now
+accepts that code and drops that rule. The old wrong-glucose generator still fails the case.
+
+The other 87 runs came from sessions before the 200-patient rerun existed; they passed the
+eval's own 500-patient rerun.
+
+### Headless: DeepSeek
 
 Version 2.9 changed what a pass means, so its runs aren't comparable with the earlier ones.
 Every patient now has to meet the request, not just the cohort, and the 500-patient rerun
@@ -178,7 +218,7 @@ Earlier runs, under the cohort-level checks, December 11–12:
 
 | Author | Model | Runs passed | Cases passing every run | Cost per full run |
 |---|---|---|---|---|
-| Host (Claude Code) | Claude Sonnet | 27/27 | 27/27 | not measured |
+| Host (Claude Code, CLI) | Claude Sonnet | 27/27, one run each | 27/27 | not measured |
 | Headless loop, v2.7.0 | DeepSeek | 69/81 (85%) | 17/27 | $0.33 |
 | Headless loop, v2.7.1 | DeepSeek | 68/81 (84%) | 17/27 | $0.35 |
 | Headless loop, v2.7.4 | DeepSeek | 66/81 (81%) | 19/27 | $0.37 |
@@ -241,8 +281,9 @@ so a failure can be read and replayed. The host brief and scoring steps are in
 - **Small samples.** Three runs per case is enough to see a pattern, not to rank two close
   versions. After one fix, a rerun of 7 cases saw a case the fix couldn't touch drop from
   3/3 to 2/3.
-- **Host variance isn't measured.** Each host generator is scored once. Measuring spread
-  means briefing fresh agents again.
+- **Host runs are scored against a case set that passed them.** Three runs per case found two
+  real bugs and one case rule of mine that was wrong. 93 of 93 says the path is solid on these
+  31 requests, not that a fourth run couldn't fail.
 - **Self-graded.** The cases and the realism checks were written by the same project they
   score. The population figures are external; everything else is the author's judgment of
   what a request means.

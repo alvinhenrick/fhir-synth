@@ -1,6 +1,6 @@
 # fhir-synth eval
 
-28 cases in `cases.yaml`, built on [Pydantic Evals](https://ai.pydantic.dev/evals/): each case
+31 cases in `cases.yaml`, built on [Pydantic Evals](https://ai.pydantic.dev/evals/): each case
 is a `Case`, the arm is the task, and the scores are evaluators.
 
 - **valid**: the run passes fhir-synth's own validation: models, references, terminology,
@@ -18,7 +18,7 @@ is a `Case`, the arm is the task, and the scores are evaluators.
 - **notes**: on clinical-note cases, the notes agree with the coded data, mention the
   encounter's conditions and medications, carry a complete answer key, and don't all read
   the same (`notes.py`).
-- **story**: on the patient-story case, the run passes the package's `story` check: one
+- **story**: on the patient-story cases, the run passes the package's `story` check: one
   placeholder Patient, no Person, full dates on or before `ANCHOR`, the name only in
   Patient.name, ids only as ids and references, nothing empty. Scored at the requested n,
   whether or not `generate` chose the patient-story skill.
@@ -43,21 +43,27 @@ deterministic, adherence and realism 1.0, holds at scale, and fidelity, notes an
 where the case has them. `summarize.py` reports runs passed and the cases that passed every run.
 Each run's generator is kept as `results/generate/<case>/gen-<k>.py`.
 
-**host**: a coding agent (Claude Code, Codex, Cursor, ...) writes the generator using
-only the CLI and skills. Give the agent this brief once per case, in a fresh session,
-from a scratch directory:
+**host**: a coding agent writes the generator over MCP. `run_host.py` starts one fresh
+`claude -p` session per run, in a scratch directory, with only the fhir-synth MCP server and
+Read/Write/Edit, and without your settings or CLAUDE.md. Each gets this brief:
 
-> Use fhir-synth to write `eval/results/host/<case-id>/gen.py` for this request:
-> "<prompt from cases.yaml>". Start with `fhir-synth skills fhir-synth`, and check your
-> work with `fhir-synth run <path>`. Stop when it reports ok, after at most 4 runs.
+> Use the fhir-synth MCP tools to write `gen.py` for this request: "<prompt from cases.yaml>".
+> Start with get_skill("fhir-synth"), and check your work with run_generator(path="gen.py").
+> Stop when it reports ok, after at most 4 runs.
 
-Then score what the agents wrote. Each gen.py is scored once, since rescoring a file gives
-the same result; measuring the host arm's variance means briefing fresh agents again.
+It needs `claude` signed in (`claude auth login`). The generator is saved as
+`results/host/<case>/gen-<k>.py`, and one line per session goes to `results/host/sessions.jsonl`:
+seconds, turns, cost, and the tools it called. Rerunning skips runs already saved, so an
+interrupted run picks up where it stopped. Then score what the agents wrote:
 
 ```bash
-python eval/run_eval.py --arm host --model <agent-and-model>
+python eval/run_host.py --model sonnet          # 3 sessions per case; --only CASE ... for some
+python eval/run_eval.py --arm host --model claude-code-sonnet-mcp
 python eval/summarize.py
 ```
+
+For another agent, brief it the same way and save its generators as `gen-<k>.py`; a lone
+`gen.py` counts as run 1.
 
 ## Contract experiment
 

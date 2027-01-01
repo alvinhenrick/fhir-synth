@@ -29,8 +29,8 @@ from mcp_types import INVALID_PARAMS, PaginatedRequestParams, RequestParams
 from fhir_synth import __version__
 from fhir_synth.naming import create_run_dir
 from fhir_synth.output import read_resources
+from fhir_synth.runner import probe_at_scale, write_run
 from fhir_synth.runner import run_generator as _run_generator
-from fhir_synth.runner import write_run
 from fhir_synth.skills import Skill, SkillLoader
 from fhir_synth.spec import import_guide, set_fhir_version, spec_summary
 from fhir_synth.validation import parse_payload, validate
@@ -233,6 +233,8 @@ def build_server(
         Optional `prompt` saves the synthetic scenario in prompt.txt. Omit private details.
         `checks` runs the named skill checks (the `checks` list_skills shows for the skills
         you used, e.g. ["notes"] for clinical-notes); their problems fail the run.
+        A run that passes below 200 patients is run again at 200 with seed + 1, because
+        branches only some patients reach can fail; its problems fail the run too.
         Returns ok, the stage it stopped at, problems to fix, counts, a 3-resource sample
         and the run directory holding generator.py, resources.ndjson and run.json.
         """
@@ -252,6 +254,13 @@ def build_server(
             checks=checks,
         )
         result = report.summary(sample=3)
+        if report.ok:
+            where, problems = probe_at_scale(
+                src, report, n=n, seed=seed, fhir_version=fhir_version, executor=executor, meta=meta
+            )
+            if problems:
+                result.update(ok=False, stage=f"{where} (it passed with n={n}, seed={seed})")
+                result["problems"] = problems
         if report.resources:
             run_dir = write_run(
                 report, src, create_run_dir(runs_dir), bundles=bundles, prompt=prompt

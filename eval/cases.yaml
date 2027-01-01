@@ -301,3 +301,47 @@ cases:
       - {type: MedicationRequest}
       - {type: DocumentReference, codes: ["11506-3"]}
     story: true
+
+  - id: story-pregnancy
+    prompt: "A story to load onto a test patient we already have: a first pregnancy from the first prenatal visit to the delivery, with blood pressure and weight at each prenatal visit, the glucose screening result, the obstetrician and the hospital, and the delivery admission"
+    n: 1
+    types: [Patient, Organization, Practitioner, Condition, Encounter, Observation]
+    codes: [["77386006", "72892002", "Z33*", "Z34*", "O09*", "Z3A*"], ["85354-9", "8480-6"], ["29463-7"], ["1504-0", "2345-7", "1558-6"]]
+    per_patient:
+      - {type: Condition, codes: ["77386006", "72892002", "Z33*", "Z34*", "O09*", "Z3A*"]}
+      - {type: Encounter, min: 3}
+      - {type: Observation, codes: ["85354-9", "8480-6"], min: 2}
+      - {type: Observation, codes: ["29463-7"], min: 2}
+      - {type: Observation, codes: ["1504-0", "2345-7", "1558-6"]}
+    realism:
+      - {check: all_gender, gender: female}
+    story: true
+
+  - id: story-peds-asthma
+    prompt: "A story to load onto a test patient we already have: a 9-year-old with asthma, an emergency department visit for a flare with oxygen saturation and the treatment given, the controller inhaler prescribed at discharge, and a follow-up visit with their pediatrician two weeks later"
+    n: 1
+    types: [Patient, Practitioner, Condition, Encounter, Observation, MedicationRequest]
+    codes: [["195967001", "J45*"], ["59408-5", "2708-6"]]
+    per_patient:
+      - {type: Condition, codes: ["195967001", "J45*"]}
+      - {type: Encounter, min: 2, distinct_dates: true}
+      - {type: Observation, codes: ["59408-5", "2708-6"]}
+      - {type: MedicationRequest}
+    realism:
+      - {check: ages, min: 9, max: 9}
+    story: true
+
+  - id: story-hf-admission
+    prompt: "A story to load onto a test patient we already have: a 72-year-old admitted to hospital for a heart failure exacerbation, with the admission and discharge dates, BNP results, the medications at discharge, and a discharge summary"
+    n: 1
+    types: [Patient, Organization, Condition, Encounter, Observation, MedicationRequest, DocumentReference]
+    codes: [["84114007", "42343007", "I50*"], ["30934-4", "33762-6"], ["18842-5"]]
+    per_patient:
+      - {type: Condition, codes: ["84114007", "42343007", "I50*"]}
+      - {type: Encounter}
+      - {type: Observation, codes: ["30934-4", "33762-6"]}
+      - {type: MedicationRequest}
+      - {type: DocumentReference, codes: ["18842-5"]}
+    realism:
+      - {check: ages, min: 72, max: 72}
+    story: true

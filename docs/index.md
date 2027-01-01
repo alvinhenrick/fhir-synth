@@ -32,17 +32,18 @@ No LLM runs inside fhir-synth unless you ask for one ([headless mode](guide/head
 
 ## How well does it work?
 
-The repo's [`eval/`](https://github.com/alvinhenrick/fhir-synth/tree/main/eval) has 28 cases
+The repo's [`eval/`](https://github.com/alvinhenrick/fhir-synth/tree/main/eval) has 31 cases
 with checkable expectations: diabetes labs, Medicare claims, pediatric immunizations,
-longitudinal COPD, care teams, clinical notes with an answer key, a patient story to load onto
-an existing patient, and population mixes scored
+longitudinal COPD, care teams, clinical notes with an answer key, patient stories (diabetes,
+pregnancy, a child's asthma flare, a heart failure admission) to load onto an existing patient, and population mixes scored
 against published prevalence and lab-control figures. A run passes only if it's valid,
 deterministic, on request, clinically consistent (ages, event order, trajectories), holds up
 at 500–1,000 patients, and, where the case has them, matches the population figures and has
 notes that agree with the coded data.
 
-- **A coding agent with the skills** (Claude Sonnet in Claude Code): passed all 27 cases it was
-  run on, one run each (December 2026). The patient-story case hasn't been run this way yet.
+- **A coding agent with the skills** (Claude Sonnet in Claude Code, over MCP, 3 runs per case):
+  93 of 93 runs pass on 31 cases, as of the 200-patient rerun in `run_generator` (December 31,
+  2026). Before that rerun it was 91 of 93.
 - **The headless loop** (DeepSeek, 3 runs per case): under the patient-level checks added
   in 2.9, 70 of 84 runs pass (83%) as of 2.12.0, with 17 of 28 cases passing all three.
   Fixed counts and clinical notes fail most often.

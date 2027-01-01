@@ -35,6 +35,9 @@ Use realistic lab results with proper reference ranges:
 - COVID-19: LOINC 94500-6 (PCR), 94558-4 (antigen)
 - Pregnancy: gestational age 18185-9 (wk), fundal height 11881-0 (cm), fetal heart rate
   55283-6 (/min)
+- Gestational diabetes screening (24–28 weeks, mg/dL): 1-hour 50 g glucose challenge
+  1504-0 (positive at 130–140 or more), then if positive a 75 g OGTT: fasting 1558-6,
+  2-hour 1518-0. These are the mass (mg/dL) codes; the mmol/L codes are different LOINCs.
 - Include referenceRange with low/high values and text (e.g. "4.5-11.0 x10^9/L").
 - Flag abnormal results with interpretation codes.
 
